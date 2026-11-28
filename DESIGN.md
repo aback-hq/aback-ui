@@ -564,6 +564,7 @@ components:
     hover: "border category accent at 70% + 4% accent wash (dark 60% / 6%)"
     hoverTransform: "none"
     rounded: "{rounded.card}"
+    gridGap: 0                                    # cards in a grid touch and share one 1px border (6.8); the hovered card comes to the front
   category-tile:
     backgroundColor: "{colors.surface}"
     borderColor: "{colors.hairline}"
@@ -573,6 +574,7 @@ components:
     nameTypography: "14px / 600"
     countTypography: "{typography.body-sm}"
     hover: "{components.tool-card.hover}"
+    gridGap: 0                                    # same joined grid as tool cards (6.8)
   jump-chip:
     backgroundColor: "{colors.surface}"
     borderColor: "{colors.hairline}"
@@ -1292,22 +1294,42 @@ Tailwind defaults: `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536. Mobile 
 
 | Context | Classes |
 |---|---|
-| Homepage category tiles | `grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5` |
-| Tool cards (popular, home per category) | `Grid cols={3} gap="md"`, popular adds `2xl:grid-cols-4` |
+| Homepage category tiles | `grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5`, joined (6.8) |
+| Tool cards (popular, home per category) | `Grid cols={3}`, popular adds `2xl:grid-cols-4`; joined (6.8), no gap |
 | Hub jump list | `flex flex-wrap gap-2` |
 | Features (4 items) | `grid grid-cols-1 md:grid-cols-2 gap-6` |
 | Use cases (6 items) | `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4` (or wider gaps; items carry no box) |
-| Related tools | `grid grid-cols-1 sm:grid-cols-2 gap-4` |
+| Related tools | `grid grid-cols-1 sm:grid-cols-2`, joined (6.8) |
 | Name-only link lists (hubs) | `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1.5 text-sm` |
-| Stat tiles | `grid grid-cols-2 sm:grid-cols-4 gap-3` |
+| Stat tiles | `grid grid-cols-2 sm:grid-cols-4`, joined (6.8) |
 | Options panel | `grid grid-cols-1 md:grid-cols-3 gap-4` |
-| Blog cards | `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4` (index uses `gap-5`) |
+| Blog cards | `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`, joined (6.8) |
 | Sponsor strip (phones) | featured `grid gap-2 sm:grid-cols-2`, standard `grid gap-2 sm:grid-cols-2` in a `border bg-card/50 p-3` panel |
 | Chips | `flex flex-wrap gap-2` |
 
 ### 6.7 Z-index
 
 From `src/config/theme.ts` plus the shell: footer 10, rail 20, sidebar and rail divider 30, navbar and sponsor bar 40, modal backdrop 45, modal 50 (the search dialog overlay and panel use `z-50`), popover 60, tooltip 70, toast 80, max 100. Reading-progress bars currently use `z-[200]` and `z-[9999]`; new work uses `max` (100).
+
+### 6.8 Card grids: joined, no gaps
+
+Cards that sit together in a grid touch: there is no gap between them, and neighbours share one 1px hairline, so a group reads as one block (owner, 2026-11-22). This covers every grid of bordered cards: tool cards (popular, most used, per category, hubs, all tools), category tiles, related tools, task cards, blog cards and stat tiles. It does not cover items without a box (features, use cases), chips and pills, name-only link lists, or sponsor slots (each ad stays a separate box).
+
+Recipe, as shipped on Aback Tools (`src/app/globals.css`; `ToolCard` carries the `tool-card` class). Another product uses the same rule with its own card class:
+
+```css
+.grid:has(> .tool-card) { gap: 0; padding: 1px 0 0 1px; }
+.grid:has(> .tool-card) > .tool-card {
+  margin: -1px 0 0 -1px;  /* overlap the neighbour's border: every line is 1px */
+  position: relative;
+  height: auto;           /* not h-full: let the grid stretch the card, or rows show a 2px line */
+  align-self: stretch;
+}
+.grid:has(> .tool-card) > .tool-card:hover,
+.grid:has(> .tool-card) > .tool-card:focus-visible { z-index: 1; }  /* the accent border shows on all four sides */
+```
+
+Keep the rule unlayered so it beats the grid's `gap-*` utilities. Browsers without `:has()` keep the old gaps, which is an acceptable fallback. Check at desktop and phone width: every line 1px (columns and rows), no doubled outer edge, no sideways scroll.
 
 ---
 
@@ -1569,9 +1591,9 @@ All controls: 36px height (normative alignment), `text-sm`, placeholder in `text
 
 ### 11.5 Directory components
 
-**ToolCard** (`tools/ToolCard.tsx`): the whole card is the link (`data-slot="card"`). `group flex h-full gap-3 border border-border bg-card p-4 text-card-foreground` plus the category's `hover` recipe; focus `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`. Children: the tool icon, bare, `mt-0.5 h-5 w-5 shrink-0` in the category's `text` colour, `stroke={1.75}`; then `flex min-w-0 flex-col gap-1` with the title (`CardTitle level`, `text-[15px] font-semibold leading-snug`) and description (`line-clamp-2 text-[13px] leading-relaxed`, muted). Hover changes colour only, with no transition; no lift, no shadow, no badge. (Aback UI: `Item` with `accent`.)
+**ToolCard** (`tools/ToolCard.tsx`): the whole card is the link (`data-slot="card"`). `group flex h-full gap-3 border border-border bg-card p-4 text-card-foreground` plus the category's `hover` recipe; focus `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`. Children: the tool icon, bare, `mt-0.5 h-5 w-5 shrink-0` in the category's `text` colour, `stroke={1.75}`; then `flex min-w-0 flex-col gap-1` with the title (`CardTitle level`, `text-[15px] font-semibold leading-snug`) and description (`line-clamp-2 text-[13px] leading-relaxed`, muted). Hover changes colour only, with no transition; no lift, no shadow, no badge. (Aback UI: `Item` with `accent`.) In a grid, cards have no gap and share one 1px border (6.8); `ToolCard` carries the `tool-card` class for this.
 
-**Category tile** (homepage, `home/HomeHero.tsx`): `flex h-full items-center gap-3 border border-border bg-card px-4 py-3.5` plus the category `hover`; 20px icon (`stroke 1.75`, category `text`); name `block text-sm font-semibold leading-tight`; count `mt-0.5 block text-xs text-muted-foreground` ("N tools"). Tiles are sorted by tool count, largest first.
+**Category tile** (homepage, `home/HomeHero.tsx`): `flex h-full items-center gap-3 border border-border bg-card px-4 py-3.5` plus the category `hover`; 20px icon (`stroke 1.75`, category `text`); name `block text-sm font-semibold leading-tight`; count `mt-0.5 block text-xs text-muted-foreground` ("N tools"). Tiles are sorted by tool count, largest first, and sit in a joined grid (6.8).
 
 **CategoryHeader** (`tools/CategoryHeader.tsx`): `flex items-center gap-3`, the category icon bare at 24px in its accent (`stroke 1.75`), then `SectionHeader` (H2 `text-xl font-semibold`, description muted). A linked header turns its H2 `text-primary` on hover. On a hub page it does not link to the page itself and does not repeat the H1.
 
@@ -1988,6 +2010,7 @@ Engineering rules: Tailwind utilities only (no CSS modules except complex animat
 - Let a card's hover take its own category colour.
 - Use `text-primary-700 dark:text-primary-400` for resting body links.
 - Build structure with 1px hairlines and white cards on the cool canvas; reserve Separator for shell chrome.
+- Join cards that sit together: no gap, one shared 1px border (6.8).
 - Use `Stack gap="lg"` as the only wrapper on tool pages and keep the canonical section order.
 - Reuse `@/components/common` and `@/components/ui`, and check Aback UI (abackui.com) before writing a new shared component.
 - Pair every light colour with its dark value and test both themes, dark being true black.
@@ -1997,6 +2020,7 @@ Engineering rules: Tailwind utilities only (no CSS modules except complex animat
 - Update this file, Appendix D and `docs/STATUS.md` with every design change.
 
 ### Don't
+- Don't put gaps between cards in a grid, or let neighbouring borders double up to 2px.
 - Don't write `rounded`, `rounded-xs`, `rounded-*-full` or inline `borderRadius` in UI chrome.
 - Don't put icons in tinted boxes, or colour titles and body text with a category accent.
 - Don't use a different category's colour (or brand blue) for a card's hover.
@@ -2118,6 +2142,7 @@ Newest first. Every design change adds a line here in the same commit.
 
 | Date | Change | Where |
 |---|---|---|
+| 2026-11-22 | Card grids joined: no gaps, neighbouring cards share one 1px border, the hovered card comes to the front (6.8). Shipped on Aback Tools for tool cards; category tiles, related tools, blog cards and stat tiles follow | Aback Tools `production` (`d9d8460dd`, `70591c898`) |
 | 2026-11-17 | This file rewritten for the revamp: Aback UI (abackui.com, `@aback-ui/ui`, `@aback-ui/tokens`, `aback-ui` CLI, 0.6.0) named as the system with install rules and this repo's adoption status; new token values; category accents; bare icons; new shell, search, homepage, hub and sponsor specs; contrast re-measured; backlog split into revamp findings and the October audit; product family appendix | `DESIGN.md` |
 | 2026-11-15 | Boxed current-page link in the navbar; Developers unlinked from navbar and footer | `production` (`afe462fee`) |
 | 2026-11-15 | Interface revamp: cool neutrals and white cards, Aback Blue `--primary`, true black dark mode, category accents, bare icons, search-first navbar, top-pinned search dialog, centred homepage hero with the blue streak, category tiles, hub jump lists, breadcrumbs above titles, flat blog cards with a brand rule, light by default with the reveal toggle, new logo lockup, filled-blue override for legacy buttons | `ui-revamp`, merged into `production` |
