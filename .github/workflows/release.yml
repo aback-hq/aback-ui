@@ -80,14 +80,16 @@ jobs:
 
       # npm authenticates each publish through the trusted publisher set up
       # for the package on npmjs.com; no npm token is stored in the repository.
+      # Verbose logging prints npm's reason when it refuses the GitHub login
+      # (a 404 on publish); npm redacts credentials in its logs.
       - name: Publish tokens
-        run: npm publish --access public
+        run: npm publish --access public --loglevel verbose
         working-directory: packages/tokens
 
       - name: Publish UI
-        run: npm publish --access public
+        run: npm publish --access public --loglevel verbose
         working-directory: packages/ui
 
       - name: Publish CLI
-        run: npm publish --access public
+        run: npm publish --access public --loglevel verbose
         working-directory: packages/cli
