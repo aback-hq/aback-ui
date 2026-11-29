@@ -157,7 +157,7 @@ const gridColumns = {
 export interface StatGridProps extends React.ComponentProps<"div"> {
   /** Columns at the widest breakpoint. Always one column on phones. */
   columns?: keyof typeof gridColumns;
-  /** Draws the stats as one joined panel with hairline dividers. */
+  /** Draws the stats with no gap, neighbours sharing one 1px border. */
   joined?: boolean;
 }
 
@@ -170,7 +170,7 @@ function StatGrid({ columns = 3, joined = false, className, ...props }: StatGrid
         "grid",
         gridColumns[columns],
         joined
-          ? "gap-px border border-border bg-border [&>[data-slot=stat]]:border-0"
+          ? "gap-0 pt-px pl-px *:relative *:-mt-px *:-ml-px *:h-auto *:self-stretch [&>*:hover]:z-1 [&>*:focus-within]:z-1"
           : "gap-3",
         className,
       )}

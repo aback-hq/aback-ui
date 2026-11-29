@@ -194,7 +194,8 @@ export function SearchHeroBlock({
               </a>
             ) : null}
           </div>
-          <ul className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
+          {/* Joined tiles: no gap, neighbours share one 1px border. */}
+          <ul className="grid grid-cols-1 gap-0 pt-px pl-px *:relative *:-mt-px *:-ml-px *:h-auto *:self-stretch [&>*:hover]:z-1 [&>*:focus-within]:z-1 min-[420px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
             {categories.map((category) => (
               <li key={category.href}>
                 <Item variant="outline" align="center" accent={category.accent} className="h-full px-4 py-3.5" asChild>

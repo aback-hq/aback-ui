@@ -29,6 +29,24 @@ describe("Alert", () => {
     expect(screen.getByText("Note")).toHaveAttribute("data-variant", "muted");
   });
 
+  it("stacks a title written straight inside it over the description", () => {
+    render(
+      <Alert data-testid="alert">
+        <svg aria-hidden="true" />
+        <AlertTitle>Saved</AlertTitle>
+        <AlertDescription>Your changes are live.</AlertDescription>
+      </Alert>,
+    );
+
+    // jsdom has no layout, so check for the grid that does the stacking.
+    const alert = screen.getByTestId("alert");
+    expect(alert).toHaveClass(
+      "[&:has(>[data-slot=alert-title])]:grid",
+      "[&:has(>svg):has(>[data-slot=alert-title])]:grid-cols-[auto_minmax(0,1fr)]",
+      "[&>svg~[data-slot]]:col-start-2",
+    );
+  });
+
   it("renders title and description in their own slots", () => {
     render(
       <Alert>

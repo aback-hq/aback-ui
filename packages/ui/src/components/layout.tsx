@@ -118,22 +118,41 @@ const gridColumns = {
   6: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6",
 } as const;
 
+/**
+ * A joined grid has no gap: each cell is pulled up and left by 1px, so
+ * neighbouring borders overlap and every line is one hairline. The grid pads
+ * 1px back on the top and left to keep its outer edge in place. Cells stretch
+ * to the row (an h-full cell would leave a 2px line under it), and a hovered
+ * or focused cell comes to the front so its border shows on all four sides.
+ */
+const joinedGridClasses =
+  "gap-0 pt-px pl-px *:relative *:-mt-px *:-ml-px *:h-auto *:self-stretch [&>*:hover]:z-1 [&>*:focus-within]:z-1";
+
 export interface GridProps extends LayoutProps {
   /** Columns at the widest breakpoint. Narrower screens step down to one or two. */
   columns?: keyof typeof gridColumns;
+  /** Ignored when `joined` is set. */
   gap?: LayoutGap;
+  /**
+   * Draws the cells with no gap, sharing one 1px border between neighbours.
+   * Every direct child has to draw its own border on all four sides, such as
+   * a Card, an outline Item, or an `<li>` holding one at full height.
+   */
+  joined?: boolean;
 }
 
 /** A responsive card grid that starts at one column on phones. */
-function Grid({ columns = 3, gap = "md", asChild = false, className, ...props }: GridProps) {
+function Grid({ columns = 3, gap = "md", joined = false, asChild = false, className, ...props }: GridProps) {
   const Comp = asChild ? Slot.Root : "div";
   return (
     <Comp
       data-slot="grid"
-      className={cn("grid", gridColumns[columns], gapClasses[gap], className)}
+      data-joined={joined ? "" : undefined}
+      className={cn("grid", gridColumns[columns], joined ? joinedGridClasses : gapClasses[gap], className)}
       {...props}
     />
   );
 }
+
 
 export { Container, Grid, Group, Stack };

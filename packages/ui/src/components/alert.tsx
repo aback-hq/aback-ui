@@ -4,7 +4,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 
 const alertVariants = cva(
-  "relative flex w-full items-start gap-2.5 border p-3 text-sm [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:translate-y-0.5",
+  [
+    "relative flex w-full items-start gap-2.5 border p-3 text-sm [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:translate-y-0.5",
+    // A title and description written straight inside the alert, with no
+    // wrapping div, stack in one column beside the icon instead of sitting
+    // side by side in the row.
+    "[&:has(>[data-slot=alert-title])]:grid [&:has(>[data-slot=alert-title])]:grid-cols-[minmax(0,1fr)] [&:has(>[data-slot=alert-title])]:gap-x-2.5 [&:has(>[data-slot=alert-title])]:gap-y-0.5",
+    "[&:has(>svg):has(>[data-slot=alert-title])]:grid-cols-[auto_minmax(0,1fr)] [&:has(>[data-slot=alert-title])>svg]:row-span-2 [&>svg~[data-slot]]:col-start-2",
+  ].join(" "),
   {
     variants: {
       variant: {

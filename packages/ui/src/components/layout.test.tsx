@@ -27,6 +27,22 @@ describe("layout primitives", () => {
     expect(container.querySelector("[data-slot='grid']")).toHaveClass("lg:grid-cols-4", "gap-2");
   });
 
+  it("joins the cells of a grid so neighbours share one border", () => {
+    render(
+      <Grid columns={3} gap="lg" joined asChild>
+        <ul aria-label="Cards">
+          <li>One</li>
+          <li>Two</li>
+        </ul>
+      </Grid>,
+    );
+    const grid = screen.getByRole("list", { name: "Cards" });
+    expect(grid).toHaveAttribute("data-joined");
+    expect(grid).toHaveClass("gap-0", "pt-px", "pl-px", "*:-mt-px", "*:-ml-px", "lg:grid-cols-3");
+    // The gap prop gives way to the joined layout.
+    expect(grid).not.toHaveClass("gap-6");
+  });
+
   it("renders the child element with asChild", () => {
     render(
       <Container asChild>

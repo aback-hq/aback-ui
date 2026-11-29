@@ -45,7 +45,10 @@ describe("Stat", () => {
       </StatGrid>,
     );
     const grid = container.querySelector("[data-slot='stat-grid']");
-    expect(grid).toHaveClass("xl:grid-cols-4", "gap-px");
+    // Joined: no gap, and each stat overlaps its neighbour by 1px so they
+    // share one border instead of sitting on a grey background.
+    expect(grid).toHaveClass("xl:grid-cols-4", "gap-0", "*:-mt-px", "*:-ml-px");
+    expect(grid).not.toHaveClass("bg-border");
   });
 
   it("has no detectable accessibility violations", async () => {

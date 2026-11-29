@@ -64,7 +64,7 @@ export function NotFoundBlock({
             <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Popular destinations
             </h2>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-3 grid grid-cols-1 gap-0 pt-px pl-px *:relative *:-mt-px *:-ml-px *:h-auto *:self-stretch [&>*:hover]:z-1 [&>*:focus-within]:z-1 sm:grid-cols-2">
               {links.map((link) => (
                 <li key={link.href}>
                   <a

@@ -46,7 +46,9 @@ export function FeatureGridBlock({
     <section aria-labelledby={headingId} className="mx-auto w-full max-w-6xl px-4 py-16 md:px-6 lg:py-20">
       <SectionHeading eyebrow={eyebrow} title={title} description={description} headingId={headingId} />
 
-      <ul className={cn("mt-10 grid gap-px border border-border bg-border", columnClasses[columns])}>
+      {/* Joined cells: each one draws its own border and they overlap by 1px,
+          so a short last row ends where its cells end. */}
+      <ul className={cn("mt-10 grid grid-cols-1 gap-0 pt-px pl-px *:relative *:-mt-px *:-ml-px *:h-auto *:self-stretch [&>*:hover]:z-1 [&>*:focus-within]:z-1", columnClasses[columns])}>
         {features.map((feature) => {
           const body = (
             <>
@@ -70,7 +72,7 @@ export function FeatureGridBlock({
           );
 
           return (
-            <li key={feature.title} className="bg-card">
+            <li key={feature.title} className="border border-border bg-card">
               {feature.href ? (
                 <a
                   href={feature.href}
