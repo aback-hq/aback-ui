@@ -7,7 +7,7 @@ export function ArrowLinkExample() {
         <p className="text-sm text-muted-foreground">On this site and on another one:</p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <ArrowLink href="/docs/components">View all components</ArrowLink>
-          <ArrowLink href="https://github.com/devvrat-hans/aback-ui" external>
+          <ArrowLink href="https://github.com/aback-hq/aback-ui" external>
             Source on GitHub
           </ArrowLink>
         </div>

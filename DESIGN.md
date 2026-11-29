@@ -810,7 +810,7 @@ Every Aback product draws from one design system: **Aback UI**.
 | CLI | npm **`aback-ui`** (`init`, `add`, `diff`, `doctor`, `list`, `view`; copies component source into a project; the registry is bundled, so it works offline) |
 | Blocks | 17 page blocks through the CLI (`search-hero`, `site-header`, `site-footer`, `hero`, `feature-grid`, `faq`, `newsletter`, `not-found`, `article-layout`, `pricing`, `sign-in`, `dashboard-shell` and more) |
 | Current release | **0.7.0** (November 2026) for all three packages. Pre-1.0: a minor version can change an API; the changelog gives migration notes |
-| Source | `github.com/devvrat-hans/aback-ui` (local checkout `~/aback-ui`), MIT for code. The Aback name, mark and Aback Blue are Aback Group trademarks |
+| Source | `github.com/aback-hq/aback-ui` (local checkout `~/aback-ui`), MIT for code. The Aback name, mark and Aback Blue are Aback Group trademarks |
 | Normative contract | `aback-ui/DESIGN.md` and `aback-ui/AGENTS.md` |
 
 Aback Tools is where most of the system came from. The 0.5.0 and 0.6.0 releases were drawn from this site's 2026-11-15 interface revamp: `SearchTrigger` (from `SearchBar`), `Item` with `accent` (from the tool cards and category colours), `ThemeToggle transition="reveal"` (from the theme switch), `ThemeScript defaultTheme` (from light as the default), the `search-hero` block (from the homepage) and the 0.6.0 theme values. The hex values in the front matter of this file are exactly the 0.6.0 `tokens.css` values; `src/app/globals.css` writes the same colours in oklch.

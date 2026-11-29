@@ -7,12 +7,12 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/devvrat-hans/aback-ui.git",
+    "url": "git+https://github.com/aback-hq/aback-ui.git",
     "directory": "packages/tokens"
   },
   "homepage": "https://abackui.com/docs/tokens",
   "bugs": {
-    "url": "https://github.com/devvrat-hans/aback-ui/issues"
+    "url": "https://github.com/aback-hq/aback-ui/issues"
   },
   "engines": {
     "node": ">=20.9.0"

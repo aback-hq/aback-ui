@@ -11,7 +11,7 @@ export function LinkListExample() {
           Theming
         </LinkListItem>
         <LinkListItem
-          href="https://github.com/devvrat-hans/aback-ui"
+          href="https://github.com/aback-hq/aback-ui"
           description="Issues, discussions, and the source."
           external
         >

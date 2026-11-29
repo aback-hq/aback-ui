@@ -34,7 +34,7 @@ Do not publish packages, deploy the public site, or push tags without explicit o
 
 Tagged pushes run `.github/workflows/release.yml`. It re-runs every check, then verifies the tag matches the three package versions before publishing to npm. Publish order is tokens, then UI, then the CLI, because UI depends on the theme contract and the CLI carries the registry built from the same source.
 
-The workflow uses npm trusted publishing (OIDC): it declares `id-token: write`, runs Node 24 with npm 11, and stores no npm token. Each package needs a trusted publisher on npmjs.com (package Settings, Trusted Publisher, GitHub Actions) with owner `devvrat-hans`, repository `aback-ui`, and workflow `release.yml`. npm only allows this for packages that already exist, so the first release is published by hand.
+The workflow uses npm trusted publishing (OIDC): it declares `id-token: write`, runs Node 24 with npm 11, and stores no npm token. Each package needs a trusted publisher on npmjs.com (package Settings, Trusted Publisher, GitHub Actions) with owner `aback-hq`, repository `aback-ui`, and workflow `release.yml`. The repository moved from the `devvrat-hans` account to the `aback-hq` organization in November 2026; a trusted publisher that still names the old owner makes the publish step fail with `E404 Not Found`, and the `repository` URL in each `package.json` must name the new owner too, or npm rejects the provenance. npm only allows this for packages that already exist, so the first release is published by hand.
 
 ## First release
 
@@ -50,11 +50,11 @@ Done for 0.2.0 and 0.2.1 in October 2026, by hand from the owner's npm account. 
 
 ## Current distribution status
 
-- npm: `@aback-ui/tokens`, `@aback-ui/ui`, and `aback-ui` are published at 0.7.0, with provenance. `aback-ui@0.2.0` is deprecated, because its `init` failed in new Next.js apps.
+- npm: `@aback-ui/tokens`, `@aback-ui/ui`, and `aback-ui` are published at 0.6.0, with provenance. `aback-ui@0.2.0` is deprecated, because its `init` failed in new Next.js apps.
 - CLI: installs from the registry bundled in its package; `npx aback-ui@latest init` and `add` were verified in a fresh `create-next-app` project against the published 0.2.1 and 0.2.2.
 - Registry: also hosted at https://abackui.com/r for mirrors and tools.
 - Site: live at https://abackui.com (also https://aback-ui.aback-projects.workers.dev).
-- Trusted publishing: configured for all three packages (owner `devvrat-hans`, repository `aback-ui`, workflow `release.yml`, direct publish allowed). 0.2.2 was the first release published by the workflow from a `v0.2.2` tag, and 0.3.0 through 0.7.0 followed from their `v*` tags in November 2026. A release is now: bump the three versions and `CLI_VERSION`, update the changelog, commit, then push a matching `v*` tag.
+- Trusted publishing: configured for all three packages (owner `aback-hq`, repository `aback-ui`, workflow `release.yml`, direct publish allowed). 0.2.2 was the first release published by the workflow from a `v0.2.2` tag, and 0.3.0 through 0.6.0 followed from their `v*` tags in November 2026. A release is now: bump the three versions and `CLI_VERSION`, update the changelog, commit, then push a matching `v*` tag.
 
 ## Deploying the website
 

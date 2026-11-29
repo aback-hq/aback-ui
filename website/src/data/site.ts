@@ -9,7 +9,7 @@ export const site = {
   /** The CLI as it is run with npx. Pinning @latest keeps the bundled registry current. */
   cli: "aback-ui@latest",
   author: "Aback Group",
-  repository: "https://github.com/devvrat-hans/aback-ui",
+  repository: "https://github.com/aback-hq/aback-ui",
   npm: "https://www.npmjs.com/package/@aback-ui/ui",
   /**
    * Whether aback-ui, @aback-ui/ui, and @aback-ui/tokens are on npm. While
