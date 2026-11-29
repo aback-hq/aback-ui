@@ -62,7 +62,7 @@ export function Logo({
       {showText ? (
         <span className={cn(textSize, "whitespace-nowrap leading-none tracking-[-0.02em]")}>
           <span className="font-semibold">Aback</span>{" "}
-          <span className="font-normal text-foreground/55">UI</span>
+          <span className="font-normal text-muted-foreground">UI</span>
         </span>
       ) : null}
     </Link>

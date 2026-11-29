@@ -4,14 +4,17 @@ import {
   IconAccessible,
   IconArrowRight,
   IconArrowUpRight,
+  IconBuildingSkyscraper,
+  IconCircleCheck,
   IconCode,
   IconLayoutGrid,
+  IconPackage,
   IconPalette,
+  IconTerminal2,
 } from "@tabler/icons-react";
 
 import {
   ArrowLink,
-  Badge,
   Button,
   Item,
   ItemContent,
@@ -23,6 +26,7 @@ import {
 import { BlockThumbnail } from "@/components/block-thumbnail";
 import { Code } from "@/components/code";
 import { FaqList } from "@/components/faq-list";
+import { HomeHeroScene } from "@/components/home-hero-scene";
 import { HomeSearch } from "@/components/home-search";
 import { HomeShowcase } from "@/components/home-showcase";
 import { JsonLd } from "@/components/json-ld";
@@ -31,7 +35,7 @@ import { blocks } from "@/data/blocks";
 import { categoryAccents, categoryAnchor } from "@/data/category-accents";
 import { componentGroups, components } from "@/data/component-catalog";
 import { homeFaq } from "@/data/faq";
-import { products } from "@/data/products";
+import { products, shownUsedIn } from "@/data/products";
 import { getRoute } from "@/data/routes";
 import { site } from "@/data/site";
 import { cliSchema, faqSchema, librarySchema, webPageSchema } from "@/lib/schema";
@@ -67,6 +71,32 @@ const features = [
     title: "Square by design",
     description:
       "Zero radius, one-pixel hairlines, and depth from borders before shadow. A precise instrument.",
+  },
+];
+
+/** Buttons on the blue stage: white for the one action, an outline for the second (after Aback Sign). */
+const STAGE_PRIMARY =
+  "h-12 bg-white px-6 text-[15px] text-primary-800 hover:bg-primary-50 dark:bg-primary-400 dark:text-primary-950 dark:hover:bg-primary-300";
+const STAGE_SECONDARY =
+  "h-12 border-stage-line bg-transparent px-6 text-[15px] text-stage-foreground hover:bg-white/10 hover:text-stage-foreground dark:bg-transparent";
+
+const inProduction = components.filter((item) => shownUsedIn(item.meta?.usedIn).length > 0).length;
+
+const proof = [
+  {
+    icon: IconTerminal2,
+    title: "One command per component",
+    text: "npx aback-ui add copies the canonical source into your project. Edit it like your own code.",
+  },
+  {
+    icon: IconPackage,
+    title: "Or one npm package",
+    text: "Import from @aback-ui/ui with full types, and take updates with a version bump.",
+  },
+  {
+    icon: IconBuildingSkyscraper,
+    title: "Proven in production",
+    text: `${inProduction} of the ${components.length} components already ship in ${products.length} live Aback products.`,
   },
 ];
 
@@ -127,96 +157,113 @@ export default function HomePage() {
           faqSchema(homeFaq.map(({ question, answer }) => ({ question, answer }))),
         ]}
       />
-      <section aria-labelledby="home-title" className="relative isolate overflow-hidden">
-        {/* One faint horizontal streak of the action blue, wider than it is
-            tall and with no edge, after the Aback Tools home page. It follows
-            the theme because it mixes the theme's own --primary. */}
-        <div aria-hidden="true" className="hero-streak pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem]" />
-        <div className="container-page flex flex-col items-center pt-12 pb-16 text-center sm:pt-20 sm:pb-20">
-          <Link
-            href="/docs/changelog"
-            className="group inline-flex items-center gap-2 border border-border bg-card py-1 pl-1 pr-3 text-xs font-medium text-foreground outline-none transition-colors duration-200 hover:border-primary-300 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:hover:border-primary-700"
-          >
-            <Badge variant="brand">v{uiPackage.version}</Badge>
-            What&apos;s new
-            <IconArrowRight
-              aria-hidden="true"
-              className="size-3.5 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-            />
-          </Link>
+      <section aria-labelledby="home-title" className="relative isolate overflow-hidden bg-stage text-stage-foreground">
+        <div className="container-page grid grid-cols-1 gap-x-12 gap-y-20 pb-24 pt-14 sm:pt-20 lg:grid-cols-12 lg:items-center lg:pb-28 lg:pt-20">
+          <div className="lg:col-span-6 xl:col-span-5">
+            <Link
+              href="/docs/changelog"
+              className="group inline-flex items-center gap-2 border border-stage-line px-3 py-1.5 text-sm font-medium text-stage-muted outline-none transition-colors duration-200 hover:bg-white/10 hover:text-stage-foreground focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              <span className="font-mono text-xs text-stage-foreground">v{uiPackage.version}</span>
+              <span aria-hidden="true" className="h-3.5 w-px bg-stage-line" />
+              What&apos;s new
+              <IconArrowRight
+                aria-hidden="true"
+                className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              />
+            </Link>
 
-          <h1
-            id="home-title"
-            className="mt-7 max-w-4xl text-[2.1rem] font-semibold leading-[1.1] tracking-[-0.035em] text-balance text-foreground sm:text-[3.5rem] sm:leading-[1.04]"
-          >
-            The building blocks for serious applications.
-          </h1>
+            <h1 id="home-title" className="type-display mt-7 text-balance">
+              The building blocks for serious{" "}
+              <span className="text-primary-200 dark:text-primary-400">applications.</span>
+            </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
-            <span className="font-semibold text-foreground">{components.length}</span> accessible React
-            components and <span className="font-semibold text-foreground">{blocks.length}</span> blocks,
-            installed by your own CLI as source you own, or imported from npm.
-          </p>
+            <p className="type-lede mt-7 max-w-xl text-pretty text-stage-muted">
+              {components.length} accessible React components and {blocks.length} blocks. Copy the source into
+              your project with one command, or import them from npm.
+            </p>
 
-          <HomeSearch
-            placeholder={`Search ${components.length} components, ${blocks.length} blocks, and the docs`}
-            className="mt-9 max-w-2xl"
-          />
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+              <Button size="lg" className={STAGE_PRIMARY} asChild>
+                <Link href="/docs/installation">
+                  Get started
+                  <IconArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" className={STAGE_SECONDARY} asChild>
+                <Link href="/docs/components">Browse components</Link>
+              </Button>
+            </div>
 
-          <p className="mt-5 flex max-w-2xl flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
-            <span className="text-muted-foreground">Popular:</span>
-            {popularLinks.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="font-medium text-foreground/80 outline-none transition-colors duration-200 hover:text-link focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                {item.title}
-              </Link>
-            ))}
-          </p>
-
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <Button size="lg" asChild>
-              <Link href="/docs/installation">
-                Get started
-                <IconArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" className="bg-card" asChild>
-              <Link href="/docs/components">Browse components</Link>
-            </Button>
+            <ul className="mt-8 flex flex-col gap-2.5 text-[15px] text-stage-muted sm:flex-row sm:flex-wrap sm:gap-x-6">
+              {["Free and MIT licensed", "React 19 and Tailwind CSS v4", "No account needed"].map((fact) => (
+                <li key={fact} className="flex items-center gap-2">
+                  <IconCircleCheck aria-hidden="true" className="size-4 shrink-0" />
+                  {fact}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="mt-6 w-full max-w-xl text-left">
-            <PackageCommand args={buttonCommand} className="bg-card" />
+          <div className="relative lg:col-span-6 xl:col-span-7">
+            <HomeHeroScene />
+            <p className="sr-only">
+              A team members screen built from Aback UI components: a search field, a table of four people
+              with role and status badges, and pagination. Beside it, a terminal adds the dialog component
+              with the Aback UI CLI, and a confirmation dialog asks whether to remove a member.
+            </p>
           </div>
-
-          <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-            {["React 19", "Tailwind CSS v4", "Radix UI", "MIT licensed"].map((fact) => (
-              <li key={fact} className="flex items-center gap-2">
-                <span aria-hidden="true" className="size-1 bg-primary" />
-                {fact}
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
+      <section aria-label="Why Aback UI" className="border-b border-border bg-card">
+        <ul className="container-page grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
+          {proof.map((item) => (
+            <li key={item.title} className="flex gap-4 py-8 md:px-8 md:py-10 md:first:pl-0 md:last:pr-0">
+              <item.icon aria-hidden="true" stroke={1.75} className="mt-0.5 size-6 shrink-0 text-brand-icon" />
+              <div>
+                <h2 className="text-base font-semibold text-foreground">{item.title}</h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section aria-labelledby="browse-heading" className="border-b border-separator">
-        <div className="container-page pb-16 lg:pb-20">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 id="browse-heading" className="text-xl font-semibold tracking-tight text-foreground">
-              Browse by category
-            </h2>
-            <Link
-              href="/docs/components"
-              className="text-sm font-medium text-muted-foreground outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              All {components.length} components
-            </Link>
+        <div className="container-page py-16 lg:py-20">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-5">
+              <h2 id="browse-heading" className="text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl">
+                Find a component
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-pretty text-muted-foreground">
+                Search the components, blocks, and docs, or start from a category.
+              </p>
+            </div>
+            <div className="lg:col-span-7">
+              <HomeSearch placeholder={`Search ${components.length} components, ${blocks.length} blocks, and the docs`} />
+              <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                <span className="text-muted-foreground">Popular:</span>
+                {popularLinks.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="font-medium text-foreground/80 outline-none transition-colors duration-200 hover:text-link focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  >
+                    {item.title}
+                  </Link>
+                ))}
+                <Link
+                  href="/docs/components"
+                  className="font-medium text-link outline-none underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:ml-auto"
+                >
+                  All {components.length} components
+                </Link>
+              </p>
+            </div>
           </div>
-          <ul className="mt-5 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid-joined mt-10 grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4">
             {componentGroups.map((group) => {
               const { icon: Icon, accent } = categoryAccents[group.category];
               return (
@@ -384,7 +431,7 @@ export default function HomePage() {
             description="The system codifies what these interfaces needed under real forms, dense data, long content, and narrow screens."
             link={{ href: "/built-with", label: "See what ships where" }}
           />
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <ul className="grid-joined mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {products.map((product) => {
               const used = components.filter((item) => item.meta?.usedIn?.includes(product.slug)).length;
               return (

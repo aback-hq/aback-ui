@@ -42,7 +42,7 @@ export default function NotFound() {
           <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
             Popular destinations
           </p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="grid-joined mt-3 grid grid-cols-1 sm:grid-cols-2">
             {[
               { href: "/docs/installation", title: "Installation", description: "Add the theme and your first component." },
               { href: "/docs/registry", title: "Registry", description: "How source-copy installation works." },

@@ -16,6 +16,7 @@
     "usedIn": [
       "aback-tools",
       "aback-launch",
+      "aback-sign",
       "dronacharya"
     ]
   },

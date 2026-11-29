@@ -1,5 +1,5 @@
 export interface Product {
-  slug: "aback-tools" | "aback-launch" | "aback-group" | "aback-chess" | "aback-pdf" | "aback-images" | "dronacharya";
+  slug: "aback-tools" | "aback-launch" | "aback-group" | "aback-chess" | "aback-pdf" | "aback-images" | "aback-sign" | "dronacharya";
   name: string;
   url: string;
   tagline: string;
@@ -68,18 +68,30 @@ const allProducts: Product[] = [
     detail: "A large tool catalogue with the same shell, search, and workbench patterns.",
   },
   {
+    slug: "aback-sign",
+    name: "Aback Sign",
+    url: "https://abacksign.com",
+    tagline: "Sign documents. Automate agreements. Keep control.",
+    description:
+      "Document signing with signing order, a completion certificate, and an evidence trail. It installs Aback UI from npm and uses more than thirty of its components, from Dialog and Table to Dropzone and Toast. Its blue hero is the one on this site.",
+    detail: "Built on the npm packages, from forms to the signing flow.",
+  },
+  {
     slug: "dronacharya",
     name: "Dronacharya",
     url: "https://dronacharya.ai",
     tagline: "Practise the test that's actually in front of you.",
     description:
-      "An exam and placement practice platform. Its timed test papers shaped Countdown, and its shared interface package carries its own buttons, badges, cards, keycaps, and meters.",
+      "Exam and placement practice across dronacharya.ai, Exams, and Campus. Its timed papers shaped Countdown, and its buttons, badges, cards, keycaps, score bars, and section headings shaped the matching components. Since its November 2026 redesign it has a look of its own.",
     detail: "Timed tests and practice patterns from an exam platform.",
   },
 ];
 
-/** Hidden for now at the owner's request (2026-11-15). */
-const hiddenProducts = new Set<Product["slug"]>(["dronacharya"]);
+/**
+ * Products kept in the registry data but left off the site. Dronacharya was
+ * hidden on 2026-11-15 and shown again after its 2026-11-28 redesign.
+ */
+const hiddenProducts = new Set<Product["slug"]>([]);
 
 export const products: Product[] = allProducts.filter((product) => !hiddenProducts.has(product.slug));
 

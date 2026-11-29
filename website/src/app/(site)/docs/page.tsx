@@ -104,7 +104,7 @@ export default function DocsIntroductionPage() {
           title="Two ways to use it"
           description="Pick per project, or mix them. Both use the same components and the same theme."
         >
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid-joined grid grid-cols-1 lg:grid-cols-2">
             <div className="flex flex-col gap-4 border border-border bg-card p-5">
               <div className="flex items-center gap-3">
                 <span className="flex size-9 items-center justify-center bg-brand-chip text-brand-icon">

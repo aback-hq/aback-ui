@@ -131,6 +131,25 @@ describe("Aback tokens", () => {
     }
   });
 
+  it("text and the focus ring read on the stage and inverse surfaces in both themes", () => {
+    for (const tokens of [light, dark]) {
+      for (const [text, surface] of [
+        ["--stage-foreground", "--stage"],
+        ["--stage-muted", "--stage"],
+        ["--inverse-foreground", "--inverse"],
+        ["--inverse-muted", "--inverse"],
+        ["--inverse-foreground", "--inverse-card"],
+        ["--inverse-muted", "--inverse-card"],
+      ] as const) {
+        expect(contrastRatio(value(tokens, text), value(tokens, surface)), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+      }
+      // Inside these surfaces --focus-ring becomes --stage-muted.
+      for (const surface of ["--stage", "--inverse", "--inverse-card"]) {
+        expect(contrastRatio(value(tokens, "--stage-muted"), value(tokens, surface)), surface).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
   it("muted text reaches 4.5:1 on the muted and accent fills in both themes", () => {
     for (const tokens of [light, dark]) {
       for (const surface of ["--muted", "--accent"]) {

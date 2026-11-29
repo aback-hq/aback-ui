@@ -94,11 +94,19 @@ export default async function ComponentPage({ params }: PageProps) {
           { label: item.title },
         ]}
       >
-        <Badge variant="outline">
-          {usedIn.length
-            ? `Used in ${usedIn.map((product) => productName(product)).join(", ")}`
-            : "New shared pattern"}
-        </Badge>
+        {/* A count, not the list of names: six names in one badge pushed the
+            page wider than a phone. The names are in "Used in production". */}
+        {usedIn.length ? (
+          <a
+            href="#used-in"
+            title={usedIn.map((product) => productName(product)).join(", ")}
+            className="inline-flex items-center gap-1.5 border border-border px-2.5 py-0.5 text-xs font-semibold leading-4 text-foreground outline-none transition-colors hover:border-primary-300 hover:text-link focus-visible:ring-2 focus-visible:ring-focus-ring dark:hover:border-primary-700"
+          >
+            Used in {usedIn.length} Aback {usedIn.length === 1 ? "product" : "products"}
+          </a>
+        ) : (
+          <Badge variant="outline">New shared pattern</Badge>
+        )}
         <span className="flex flex-wrap items-center gap-2 lg:ml-auto">
           <CopyButton
             value={componentMarkdown(item.name)}
@@ -304,7 +312,7 @@ export default async function ComponentPage({ params }: PageProps) {
           description="The Aback products whose interfaces shaped this component."
         >
           {usedIn.length ? (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid-joined grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               {products
                 .filter((product) => usedIn.includes(product.slug))
                 .map((product) => (
@@ -335,7 +343,7 @@ export default async function ComponentPage({ params }: PageProps) {
 
         {doc.related.length ? (
           <DocsSection id="related" title="Related">
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid-joined grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               {doc.related.map((relatedSlug) => {
                 const related = getComponent(relatedSlug);
                 if (!related) return null;

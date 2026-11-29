@@ -17,7 +17,8 @@
   "docs": "https://abackui.com/docs/components/toast",
   "meta": {
     "usedIn": [
-      "aback-chess"
+      "aback-chess",
+      "aback-sign"
     ]
   },
   "files": [

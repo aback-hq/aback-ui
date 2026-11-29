@@ -45,6 +45,7 @@
           "aback-chess",
           "aback-pdf",
           "aback-images",
+          "aback-sign",
           "dronacharya"
         ]
       }
@@ -66,7 +67,8 @@
           "aback-tools",
           "aback-launch",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -87,7 +89,8 @@
           "aback-tools",
           "aback-launch",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -131,7 +134,8 @@
         "usedIn": [
           "aback-tools",
           "aback-launch",
-          "aback-pdf"
+          "aback-pdf",
+          "aback-sign"
         ]
       }
     },
@@ -156,7 +160,8 @@
           "aback-tools",
           "aback-launch",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -181,7 +186,8 @@
           "aback-launch",
           "aback-chess",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -205,7 +211,8 @@
           "aback-tools",
           "aback-launch",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -231,6 +238,7 @@
           "aback-group",
           "aback-pdf",
           "aback-images",
+          "aback-sign",
           "dronacharya"
         ]
       }
@@ -254,6 +262,7 @@
           "aback-group",
           "aback-pdf",
           "aback-images",
+          "aback-sign",
           "dronacharya"
         ]
       }
@@ -277,7 +286,8 @@
         "usedIn": [
           "aback-launch",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -317,7 +327,8 @@
       ],
       "meta": {
         "usedIn": [
-          "aback-launch"
+          "aback-launch",
+          "aback-sign"
         ]
       }
     },
@@ -412,7 +423,8 @@
           "aback-group",
           "aback-chess",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -457,7 +469,8 @@
       "meta": {
         "usedIn": [
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -481,7 +494,8 @@
         "usedIn": [
           "aback-tools",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -501,7 +515,8 @@
         "usedIn": [
           "aback-launch",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -525,7 +540,8 @@
           "aback-tools",
           "aback-launch",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -546,7 +562,8 @@
           "aback-tools",
           "aback-launch",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -568,7 +585,8 @@
       "meta": {
         "usedIn": [
           "aback-tools",
-          "aback-launch"
+          "aback-launch",
+          "aback-sign"
         ]
       }
     },
@@ -649,7 +667,8 @@
         "usedIn": [
           "aback-chess",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -692,7 +711,8 @@
           "aback-group",
           "aback-chess",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -762,7 +782,8 @@
       ],
       "meta": {
         "usedIn": [
-          "aback-chess"
+          "aback-chess",
+          "aback-sign"
         ]
       }
     },
@@ -825,7 +846,8 @@
           "aback-tools",
           "aback-launch",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -868,7 +890,8 @@
         "usedIn": [
           "aback-tools",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -912,7 +935,8 @@
       "meta": {
         "usedIn": [
           "aback-tools",
-          "aback-launch"
+          "aback-launch",
+          "aback-sign"
         ]
       }
     },
@@ -949,7 +973,8 @@
       "meta": {
         "usedIn": [
           "aback-tools",
-          "aback-launch"
+          "aback-launch",
+          "aback-sign"
         ]
       }
     },
@@ -1061,7 +1086,8 @@
           "aback-launch",
           "aback-group",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -1083,7 +1109,8 @@
           "aback-launch",
           "aback-group",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -1246,7 +1273,12 @@
       "docs": "https://abackui.com/docs/components/pagination",
       "registryDependencies": [
         "https://abackui.com/r/utils.json"
-      ]
+      ],
+      "meta": {
+        "usedIn": [
+          "aback-sign"
+        ]
+      }
     },
     {
       "name": "collapsible",
@@ -1375,6 +1407,7 @@
         "usedIn": [
           "aback-tools",
           "aback-launch",
+          "aback-sign",
           "dronacharya"
         ]
       }
@@ -1461,7 +1494,8 @@
       ],
       "meta": {
         "usedIn": [
-          "aback-group"
+          "aback-group",
+          "aback-sign"
         ]
       }
     },
@@ -1525,7 +1559,8 @@
         "usedIn": [
           "aback-chess",
           "aback-pdf",
-          "aback-images"
+          "aback-images",
+          "aback-sign"
         ]
       }
     },
@@ -1546,7 +1581,8 @@
       ],
       "meta": {
         "usedIn": [
-          "aback-chess"
+          "aback-chess",
+          "aback-sign"
         ]
       }
     },

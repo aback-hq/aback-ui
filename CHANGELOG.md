@@ -4,16 +4,32 @@ All notable changes are recorded here. The project is pre-1.0; minor versions ma
 
 ## Unreleased
 
-Website only; nothing in the npm packages changed.
+The package changes below are on abackui.com's registry now, so `npx aback-ui add` copies them; they reach `@aback-ui/ui` and `@aback-ui/tokens` on npm with the next release.
 
 ### Added
 
-- abackui.com loads Google Tag Manager (container `GTM-54WS83PN`) on every page, at the owner's request. The colour converter's note now says only that the colours you enter are not sent anywhere.
+- `Grid joined`: the cells sit with no gap and neighbours share one 1px border, after the Aback Tools card grids (DESIGN.md 6.8). Each cell is pulled up and left by a pixel, and a hovered or focused cell comes to the front so its border shows on all four sides. Unlike a `gap-px` grid over a grey background, a short last row ends where its cells end.
+- Stage and inverse colour tokens, from the Aback Sign hero: `--stage`, `--stage-foreground`, `--stage-muted`, and `--stage-line` for the one blue panel a marketing page may carry, and `--inverse`, `--inverse-foreground`, `--inverse-muted`, `--inverse-border`, and `--inverse-card` for its one dark band, each with light and dark values and a `bg-stage` / `bg-inverse` style utility. Inside either surface `--focus-ring` turns pale, because the action blue would not show on them.
 
 ### Changed
 
+- `StatGrid joined` uses the joined recipe instead of `gap-px` over a border-coloured background, and keeps each Stat's own border, so a tone border (success, warning) shows on every side.
+- The `search-hero` block's category tiles, the `not-found` block's destinations, and the `feature-grid` block's cells are joined grids.
+
+### Fixed
+
+- `InputGroup` is marked `"use client"`. It attaches a mouse handler, so rendering it from a React Server Component failed with "Event handlers cannot be passed to Client Component props".
+- An `Alert` whose `AlertTitle` and `AlertDescription` are written straight inside it, with no wrapping `div`, stacks the title over the description beside the icon. Before, the two sat side by side.
+
+### Website
+
+- abackui.com loads Google Tag Manager (container `GTM-54WS83PN`) on every page, at the owner's request. The colour converter's note now says only that the colours you enter are not sent anywhere.
+- The home page opens with the Aback Sign hero: a blue stage with the headline, the two actions, and three facts, beside a scene built from real Aback UI components (a team table, the terminal that added Dialog, and the dialog in use). A proof strip follows, then a "Find a component" section with the search field, popular links, and the category tiles, now joined.
+- Card grids across the site are joined: the home page's categories and products, the component catalogue, Related and Used in, the guide pagers and link cards, Built with, the blog's related posts, and the 404 page.
+- On phones, component pages and the catalogue no longer scroll sideways. The "Used in" badge is now a count that links to the product list, and the catalogue's and the docs introduction's grids can shrink below their content.
+- Aback Sign joins the products, from the components it imports from npm. Dronacharya is shown again after its redesign, with an updated description. Aback PDF and Aback Images joined the Built with page, the home page, and the "Used in" labels earlier in this cycle, and the footer lists every product.
+- The logo's "UI" uses the muted text colour, which passes AA contrast in light mode (it was 55% of the foreground).
 - The theming guide's `styles/aback.css` example, the web app manifest's background, and the social cards use the 0.6.0 colours: a `#f9fafb` light canvas and a true black dark one.
-- Aback PDF and Aback Images join the Built with page, the home page's products, and the "Used in" labels, from the patterns in their own sources. Dronacharya is hidden on the site for now; its registry metadata is unchanged.
 - The website builds with Next.js 16.4.6. 16.4.2 has a security advisory, and Next.js now refuses to finish a build on it.
 - The logo takes you to the top of the home page: on the home page it scrolls back up, and from any other page the home page opens at the top instead of at the old scroll position.
 - The header's navigation uses the Aback PDF style: each link is a 36px box with an icon on wide screens, and the current section is tinted as a whole instead of underlined. Its label uses the link blue, which keeps 4.5:1 on the tint.

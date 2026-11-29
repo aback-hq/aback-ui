@@ -21,7 +21,8 @@
       "aback-launch",
       "aback-group",
       "aback-pdf",
-      "aback-images"
+      "aback-images",
+      "aback-sign"
     ]
   },
   "files": [

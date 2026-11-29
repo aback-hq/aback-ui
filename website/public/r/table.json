@@ -15,7 +15,8 @@
     "usedIn": [
       "aback-launch",
       "aback-pdf",
-      "aback-images"
+      "aback-images",
+      "aback-sign"
     ]
   },
   "files": [

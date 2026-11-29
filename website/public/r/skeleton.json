@@ -13,7 +13,8 @@
   "docs": "https://abackui.com/docs/components/skeleton",
   "meta": {
     "usedIn": [
-      "aback-launch"
+      "aback-launch",
+      "aback-sign"
     ]
   },
   "files": [

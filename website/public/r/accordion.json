@@ -19,7 +19,8 @@
     "usedIn": [
       "aback-tools",
       "aback-pdf",
-      "aback-images"
+      "aback-images",
+      "aback-sign"
     ]
   },
   "files": [

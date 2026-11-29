@@ -136,7 +136,8 @@ export function DocsPager({
 }) {
   if (!previous && !next) return null;
   return (
-    <nav aria-label={label} className="grid gap-3 border-t border-border pt-8 sm:grid-cols-2">
+    <nav aria-label={label} className="border-t border-border pt-8">
+      <div className="grid-joined grid grid-cols-1 sm:grid-cols-2">
       {previous ? (
         <Link
           href={previous.href}
@@ -163,6 +164,7 @@ export function DocsPager({
           <span className="text-sm font-semibold text-foreground group-hover:text-link">{next.title}</span>
         </Link>
       ) : null}
+      </div>
     </nav>
   );
 }

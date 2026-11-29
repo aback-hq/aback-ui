@@ -141,7 +141,7 @@ export function BlockPreview({
 
       <TabsContent value="preview" forceMount className="mt-4 data-[state=inactive]:hidden">
         <div className="border border-border bg-muted/30">
-          <div ref={stage} className="relative overflow-x-auto">
+          <div ref={stage} className="relative overflow-hidden">
             {/* Sits behind the frame and shows until the frame paints over it. */}
             <div aria-hidden="true" className="absolute inset-0 bg-muted/50" />
             <div

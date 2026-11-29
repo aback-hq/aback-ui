@@ -1,7 +1,7 @@
 ---
 version: "2.0"
 name: Aback Design System
-updated: "2026-11-17"
+updated: "2026-11-29"
 system: "Aback UI (abackui.com, npm @aback-ui/ui and @aback-ui/tokens)"
 
 themes:
@@ -1331,6 +1331,8 @@ Recipe, as shipped on Aback Tools (`src/app/globals.css`; `ToolCard` carries the
 
 Keep the rule unlayered so it beats the grid's `gap-*` utilities. Browsers without `:has()` keep the old gaps, which is an acceptable fallback. Check at desktop and phone width: every line 1px (columns and rows), no doubled outer edge, no sideways scroll.
 
+In Aback UI the same recipe is a prop, not a selector: `<Grid joined>` (and `StatGrid joined`) sets it on the grid's direct children, so it needs no `:has()` and works in every browser. Each child draws its own border on all four sides; an `<li>` wrapper can hold the card at full height. The `search-hero`, `not-found` and `feature-grid` blocks use it, and abackui.com applies it to every bordered card grid through a `grid-joined` utility.
+
 ---
 
 ## 7. Shape: Square Corners
@@ -2124,8 +2126,9 @@ All Aback products share Geist, square corners, the Aback Blue ramp, Tabler icon
 | Product | Repo / design doc | Aback UI | Canvas (light / dark) | `--primary` (light / dark) | Product layer |
 |---|---|---|---|---|---|
 | **Aback Tools** (abacktools.com) | `aback-tools/DESIGN.md` (this file) | Not installed; values mirror 0.6.0 | `#f9fafb` / `#000000` | Aback Blue `#007bc4` / `#3bb7f7` | App shell, category accents, tool anatomy, sponsors (this file) |
-| **Aback UI** (abackui.com) | `aback-ui/DESIGN.md` (forked from this file and updated to 0.6.0), `AGENTS.md` | Source of the packages | `#f9fafb` / `#000000` | `#007bc4` / `#3bb7f7` | Docs site: centred search hero over the action-blue streak, category tiles, boxed header navigation (as on Aback PDF) |
+| **Aback UI** (abackui.com) | `aback-ui/DESIGN.md` (forked from this file and updated to 0.6.0), `AGENTS.md` | Source of the packages | `#f9fafb` / `#000000` | `#007bc4` / `#3bb7f7` | Docs site: the Aback Sign blue-stage hero beside a scene of real components, a proof strip, a search-and-categories section with joined tiles, translucent header with boxed navigation, reveal theme toggle |
 | **Aback Group** (aback.group) | `aback-group/DESIGN.md` Appendix C (Group site layer) | Not installed | `#f9fafb` / `#000000` | **Ink** `#131824` / `#f5f5f5`; the deep `primary-700` is the one brand fill | Editorial company site: `type-` scale (display weights 500), ruled lists instead of cards, one blue stage per page, real product screenshots, an inverted band; takes the Tools revamp shell pieces (lockup with "Group" lighter, reveal toggle, ⌘K search field, top-pinned search dialog, hero streak) |
+| **Aback Sign** (abacksign.com) | `aback-sign/DESIGN.md` | `@aback-ui/ui` and `@aback-ui/tokens` **0.6.0** | `#f9fafb` / `#000000` | `#007bc4` / `#3bb7f7` | Marketing layer: one blue stage per page (`--stage`, now an Aback UI token), an inverse band, the `type-` scale, product scenes on plates; the app uses the package components |
 | **Aback Launch** (abacklaunch.com) | `aback-launch/docs/design/DESIGN.md` (October 2026 copy of this file) | Not installed | `#ffffff` / `#0a0a0a` | **Deep blue** `#005d95` / `#33b7ff` | Pre-revamp neutrals; text-carrying ramp steps darkened (`primary-500` `#0070ac`, `primary-600` `#0068a7`) so blue text passes AA; the blue hero backdrop that Aback UI 0.4.0 borrowed |
 | Aback Chess, Analytics, Audit, DR, Inspect, Skills, Social | each repo | `@aback-ui/ui` and `@aback-ui/tokens` **0.2.2** | 0.2.2 theme (pre-revamp) | 0.2.2 (ink) | Chess rounds its controls on purpose; the others follow the package |
 
@@ -2142,6 +2145,7 @@ Newest first. Every design change adds a line here in the same commit.
 
 | Date | Change | Where |
 |---|---|---|
+| 2026-11-29 | Aback UI: `Grid joined` ships the 6.8 recipe as a prop; `--stage` and `--inverse` tokens (from the Aback Sign hero) with a pale focus ring inside them; abackui.com opens with the blue-stage hero and joins its card grids | `aback-ui` |
 | 2026-11-22 | Card grids joined: no gaps, neighbouring cards share one 1px border, the hovered card comes to the front (6.8). Shipped on Aback Tools for tool cards; category tiles, related tools, blog cards and stat tiles follow | Aback Tools `production` (`d9d8460dd`, `70591c898`) |
 | 2026-11-17 | This file rewritten for the revamp: Aback UI (abackui.com, `@aback-ui/ui`, `@aback-ui/tokens`, `aback-ui` CLI, 0.6.0) named as the system with install rules and this repo's adoption status; new token values; category accents; bare icons; new shell, search, homepage, hub and sponsor specs; contrast re-measured; backlog split into revamp findings and the October audit; product family appendix | `DESIGN.md` |
 | 2026-11-15 | Boxed current-page link in the navbar; Developers unlinked from navbar and footer | `production` (`afe462fee`) |

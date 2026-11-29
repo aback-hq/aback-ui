@@ -102,7 +102,7 @@ export interface LinkCardItem {
 /** A grid of destinations, used for "where next" at the end of a guide. */
 export function LinkCards({ items, className }: { items: LinkCardItem[]; className?: string }) {
   return (
-    <ul className={cn("grid gap-3 sm:grid-cols-2", className)}>
+    <ul className={cn("grid-joined grid grid-cols-1 sm:grid-cols-2", className)}>
       {items.map((item) => (
         <li key={item.href}>
           <Link

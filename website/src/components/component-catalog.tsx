@@ -149,7 +149,7 @@ export function ComponentCatalog({
                 </span>
               </div>
 
-              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid-joined grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
                 {group.items.map((item) => (
                   <li key={item.name}>
                     <Link

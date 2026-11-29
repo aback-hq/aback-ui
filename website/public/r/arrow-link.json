@@ -18,7 +18,8 @@
   "docs": "https://abackui.com/docs/components/arrow-link",
   "meta": {
     "usedIn": [
-      "aback-group"
+      "aback-group",
+      "aback-sign"
     ]
   },
   "files": [

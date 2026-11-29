@@ -36,17 +36,55 @@
   }
 }
 
-/* The home hero's light, after the Aback Tools home page: one very faint
-   streak of the action blue, as wide as the page and flatter than it is wide,
-   fading out on every side so it has no edge. It mixes --primary, so it
-   follows light and dark. No grid or mesh, as DESIGN.md 2.4 and 8.4 ask. */
-@utility hero-streak {
-  background: radial-gradient(
-    ellipse 100% 42% at 50% 34%,
-    color-mix(in oklch, var(--primary) 11%, transparent) 0%,
-    color-mix(in oklch, var(--primary) 6%, transparent) 45%,
-    transparent 100%
-  );
+/* A joined card grid (DESIGN.md 6.8, after the Aback Tools card grids): no
+   gap, and neighbouring cards share one 1px border. Each cell is pulled up and
+   left by 1px so the borders overlap, and the grid pads 1px back to keep its
+   outer edge. The hovered or focused cell comes to the front so its border
+   shows on all four sides. Cells draw their own border and must not set a
+   height. The same recipe as Grid's `joined` prop. */
+@utility grid-joined {
+  gap: 0;
+  padding: 1px 0 0 1px;
+
+  & > * {
+    position: relative;
+    margin: -1px 0 0 -1px;
+    align-self: stretch;
+  }
+
+  & > *:hover,
+  & > *:focus-within {
+    z-index: 1;
+  }
+}
+
+/* The home hero, after the Aback Sign hero: a display type scale and the
+   shadow of the plates the hero scene sits on. The stage colours themselves
+   are theme tokens (--stage and --inverse in @aback-ui/tokens). The type-
+   prefix keeps tailwind-merge from reading these as text colours. */
+@utility type-display {
+  font-size: clamp(2.5rem, 1.25rem + 3.2vw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+}
+
+@utility type-lede {
+  font-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem);
+  line-height: 1.55;
+  letter-spacing: -0.011em;
+}
+
+:root {
+  --shadow-plate: 0 1px 2px rgb(15 23 42 / 0.06), 0 24px 48px -16px rgb(15 23 42 / 0.28);
+}
+
+.dark {
+  --shadow-plate: 0 1px 2px rgb(0 0 0 / 0.6), 0 24px 48px -16px rgb(0 0 0 / 0.9);
+}
+
+@utility shadow-plate {
+  box-shadow: var(--shadow-plate);
 }
 
 /* Secondary text on a tinted surface: darker than muted-foreground, so it

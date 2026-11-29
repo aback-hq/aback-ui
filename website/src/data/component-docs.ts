@@ -1722,7 +1722,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { prop: "tone / emphasis", type: '"neutral" | "success" | "warning" | "danger" | "info" / boolean', defaultValue: '"neutral" / false', description: "Colours the value, and with emphasis tints the tile. Always pair a tone with words." },
       { prop: "trend", type: '{ direction: "up" | "down" | "flat"; label: string; tone? }', description: "A change with an arrow. The label must carry the change on its own, such as \"+8 vs last week\". Up is success and down is danger unless you set tone, for metrics where lower is better." },
       { prop: "size", type: '"sm" | "default" | "lg"', defaultValue: '"default"', description: "Value size: a compact result tile, a KPI tile, or a headline number." },
-      { prop: "StatGrid columns / joined", type: "2 | 3 | 4 / boolean", defaultValue: "3 / false", description: "Responsive columns that start at one on phones, and a joined panel with hairline dividers." },
+      { prop: "StatGrid columns / joined", type: "2 | 3 | 4 / boolean", defaultValue: "3 / false", description: "Responsive columns that start at one on phones. joined drops the gap so neighbouring stats share one 1px border." },
     ],
     accessibility: [
       "The label and value are a dt and dd pair, so the value is announced with its label rather than as a stray number.",
@@ -1805,6 +1805,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { prop: "Stack gap", type: '"none" | "xs" | "sm" | "md" | "lg" | "xl"', defaultValue: '"md"', description: "Vertical flow: 0, 4, 8, 16, 24, or 32px between children." },
       { prop: "Group gap / align / justify / wrap", type: "LayoutGap / align / justify / boolean", defaultValue: '"sm" / "center" / "start" / true', description: "A horizontal row for toolbars. It wraps by default so action rows never overflow a phone." },
       { prop: "Grid columns / gap", type: "1 | 2 | 3 | 4 | 6 / LayoutGap", defaultValue: '3 / "md"', description: "A card grid that starts at one column (two for six) and steps up at sm and lg." },
+      { prop: "Grid joined", type: "boolean", defaultValue: "false", description: "Drops the gap so neighbouring cells share one 1px border, and brings a hovered or focused cell to the front. Each direct child draws its own border; gap is ignored." },
       { prop: "asChild", type: "boolean", defaultValue: "false", description: "Render the child element, so a Container can be the page's main or a section." },
     ],
     accessibility: [

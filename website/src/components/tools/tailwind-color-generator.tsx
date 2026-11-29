@@ -33,7 +33,12 @@ export function CodeOutput({ code, label }: { code: string; label: string }) {
       <div className="absolute right-2 top-2">
         <CopyButton value={code} variant="outline" size="sm" showLabel label={`Copy ${label}`} />
       </div>
-      <pre className="overflow-x-auto p-4 pr-28 font-mono text-[13px] leading-relaxed text-foreground">
+      {/* Focusable so the keyboard can scroll lines wider than the panel. */}
+      <pre
+        tabIndex={0}
+        aria-label={label}
+        className="overflow-x-auto p-4 pr-28 font-mono text-[13px] leading-relaxed text-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
+      >
         <code>{code}</code>
       </pre>
     </div>

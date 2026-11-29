@@ -64,6 +64,7 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-chess",
         "aback-pdf",
         "aback-images",
+        "aback-sign",
         "dronacharya"
       ]
     },
@@ -88,7 +89,8 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-tools",
         "aback-launch",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -112,7 +114,8 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-tools",
         "aback-launch",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -162,7 +165,8 @@ export const registryItems: RegistryItemSummary[] = [
       "usedIn": [
         "aback-tools",
         "aback-launch",
-        "aback-pdf"
+        "aback-pdf",
+        "aback-sign"
       ]
     },
     "files": [
@@ -190,7 +194,8 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-tools",
         "aback-launch",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -218,7 +223,8 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-launch",
         "aback-chess",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -245,7 +251,8 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-tools",
         "aback-launch",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -274,6 +281,7 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-group",
         "aback-pdf",
         "aback-images",
+        "aback-sign",
         "dronacharya"
       ]
     },
@@ -300,6 +308,7 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-group",
         "aback-pdf",
         "aback-images",
+        "aback-sign",
         "dronacharya"
       ]
     },
@@ -326,7 +335,8 @@ export const registryItems: RegistryItemSummary[] = [
       "usedIn": [
         "aback-launch",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -372,7 +382,8 @@ export const registryItems: RegistryItemSummary[] = [
     ],
     "meta": {
       "usedIn": [
-        "aback-launch"
+        "aback-launch",
+        "aback-sign"
       ]
     },
     "files": [
@@ -479,7 +490,8 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-group",
         "aback-chess",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -530,7 +542,8 @@ export const registryItems: RegistryItemSummary[] = [
     "meta": {
       "usedIn": [
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -557,7 +570,8 @@ export const registryItems: RegistryItemSummary[] = [
       "usedIn": [
         "aback-tools",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -580,7 +594,8 @@ export const registryItems: RegistryItemSummary[] = [
       "usedIn": [
         "aback-launch",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -607,7 +622,8 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-tools",
         "aback-launch",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -631,7 +647,8 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-tools",
         "aback-launch",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -656,7 +673,8 @@ export const registryItems: RegistryItemSummary[] = [
     "meta": {
       "usedIn": [
         "aback-tools",
-        "aback-launch"
+        "aback-launch",
+        "aback-sign"
       ]
     },
     "files": [
@@ -749,7 +767,8 @@ export const registryItems: RegistryItemSummary[] = [
       "usedIn": [
         "aback-chess",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -798,7 +817,8 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-group",
         "aback-chess",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -877,7 +897,8 @@ export const registryItems: RegistryItemSummary[] = [
     ],
     "meta": {
       "usedIn": [
-        "aback-chess"
+        "aback-chess",
+        "aback-sign"
       ]
     },
     "files": [
@@ -949,7 +970,8 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-tools",
         "aback-launch",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -998,7 +1020,8 @@ export const registryItems: RegistryItemSummary[] = [
       "usedIn": [
         "aback-tools",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -1048,7 +1071,8 @@ export const registryItems: RegistryItemSummary[] = [
     "meta": {
       "usedIn": [
         "aback-tools",
-        "aback-launch"
+        "aback-launch",
+        "aback-sign"
       ]
     },
     "files": [
@@ -1091,7 +1115,8 @@ export const registryItems: RegistryItemSummary[] = [
     "meta": {
       "usedIn": [
         "aback-tools",
-        "aback-launch"
+        "aback-launch",
+        "aback-sign"
       ]
     },
     "files": [
@@ -1218,7 +1243,8 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-launch",
         "aback-group",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -1243,7 +1269,8 @@ export const registryItems: RegistryItemSummary[] = [
         "aback-launch",
         "aback-group",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -1431,6 +1458,11 @@ export const registryItems: RegistryItemSummary[] = [
     "registryDependencies": [
       "https://abackui.com/r/utils.json"
     ],
+    "meta": {
+      "usedIn": [
+        "aback-sign"
+      ]
+    },
     "files": [
       "components/ui/pagination.tsx"
     ]
@@ -1580,6 +1612,7 @@ export const registryItems: RegistryItemSummary[] = [
       "usedIn": [
         "aback-tools",
         "aback-launch",
+        "aback-sign",
         "dronacharya"
       ]
     },
@@ -1678,7 +1711,8 @@ export const registryItems: RegistryItemSummary[] = [
     ],
     "meta": {
       "usedIn": [
-        "aback-group"
+        "aback-group",
+        "aback-sign"
       ]
     },
     "files": [
@@ -1751,7 +1785,8 @@ export const registryItems: RegistryItemSummary[] = [
       "usedIn": [
         "aback-chess",
         "aback-pdf",
-        "aback-images"
+        "aback-images",
+        "aback-sign"
       ]
     },
     "files": [
@@ -1775,7 +1810,8 @@ export const registryItems: RegistryItemSummary[] = [
     ],
     "meta": {
       "usedIn": [
-        "aback-chess"
+        "aback-chess",
+        "aback-sign"
       ]
     },
     "files": [

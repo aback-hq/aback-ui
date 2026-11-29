@@ -16,7 +16,8 @@
   "docs": "https://abackui.com/docs/components/tab-nav",
   "meta": {
     "usedIn": [
-      "aback-chess"
+      "aback-chess",
+      "aback-sign"
     ]
   },
   "files": [

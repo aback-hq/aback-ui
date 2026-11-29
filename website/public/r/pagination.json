@@ -11,6 +11,11 @@
     "Navigation"
   ],
   "docs": "https://abackui.com/docs/components/pagination",
+  "meta": {
+    "usedIn": [
+      "aback-sign"
+    ]
+  },
   "files": [
     {
       "path": "components/ui/pagination.tsx",

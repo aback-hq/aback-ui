@@ -112,6 +112,15 @@ Reviewed at Aback Tools `e2e994eab` on the `production` branch (read on 2026-11-
 
 The revamp's theme followed in 0.6.0, at the owner's request: the Aback Blue action fill, the cool off-white canvas and slate text, the true black dark theme with neutral greys, solid dark hairlines, and the square scrollbar thumb. Its values were converted from the OKLCH in Tools `src/app/globals.css` to hex. The website also took the centred search hero, the faint hero light, the underlined navigation, and the logo lockup. Not taken: the card shadow tokens (cards already use the elevation in `DESIGN.md` 8.2), the global rules that restyle boxed icons and blue fills by selector in Tools' older tool pages, the sponsor chips, and the sidebar tree.
 
+### November 2026: joined grids and the blue stage
+
+Reimplemented, not copied; read on 2026-11-29. Both repositories are owned by Aback Group.
+
+| Aback UI item | Source pattern | Excluded from the source |
+| --- | --- | --- |
+| `Grid joined`, `StatGrid joined`, joined block grids | Aback Tools `production` `d9d8460dd` and `70591c898`: the `.grid:has(> .tool-card)` rule in `src/app/globals.css` | The `:has()` selector and the `tool-card` class; the prop styles the grid's direct children instead, so it works in every browser |
+| `--stage` and `--inverse` tokens, the pale focus ring inside them | Aback Sign `f332610`, `src/app/globals.css` (marketing surfaces) | The `type-` scale and plate shadows, which stay in each site's own CSS; abackui.com's home hero redraws the Sign hero layout with its own scene of Aback UI components |
+
 ### Brand assets
 
 `website/public/aback-logo-128.png` is copied from Aback Tools `public/` (identical to Aback Group's). `apple-touch-icon.png`, `icon-192.png`, and `icon-512.png` are copied from Aback Launch `public/`. They are Aback Group trademarks used by the documentation site, not part of any npm package or registry item, and not covered by the MIT license.

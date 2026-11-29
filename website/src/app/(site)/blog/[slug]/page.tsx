@@ -124,7 +124,7 @@ export default async function PostPage({ params }: PageProps) {
           <h2 id="related" className="scroll-mt-24 text-2xl font-semibold tracking-tight text-foreground">
             Keep reading
           </h2>
-          <ul className="mt-6 grid gap-3 md:grid-cols-3">
+          <ul className="grid-joined mt-6 grid grid-cols-1 md:grid-cols-3">
             {related.map((other) => (
               <li key={other.slug}>
                 <Link

@@ -104,7 +104,7 @@ export function PackageCommand({
               <span aria-hidden="true" className="select-none font-mono text-xs text-muted-foreground">
                 $
               </span>
-              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-foreground">
+              <code className="min-w-0 flex-1 font-mono text-xs break-words text-foreground">
                 {command}
               </code>
               <CopyButton value={command} label="Copy command" />

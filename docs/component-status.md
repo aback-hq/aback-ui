@@ -4,32 +4,32 @@ Last reviewed: November 2026.
 
 | Component | Layer | Used in |
 | --- | --- | --- |
-| Accordion | Navigation | Aback Tools, Aback PDF, Aback Images |
-| Alert | Feedback | Aback Launch, Aback PDF, Aback Images |
+| Accordion | Navigation | Aback Tools, Aback PDF, Aback Images, Aback Sign |
+| Alert | Feedback | Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Alert Dialog | Overlay | New shared pattern |
-| Arrow Link | Navigation | Aback Group |
+| Arrow Link | Navigation | Aback Group, Aback Sign |
 | Avatar | Data display | Aback Launch |
-| Badge | Foundation | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Dronacharya |
-| Breadcrumbs | Navigation | Aback Tools, Aback Launch, Aback PDF, Aback Images |
-| Button | Foundation | Aback Tools, Aback Launch, Aback Group, Aback Chess, Aback PDF, Aback Images, Dronacharya |
+| Badge | Foundation | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Aback Sign, Dronacharya |
+| Breadcrumbs | Navigation | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
+| Button | Foundation | Aback Tools, Aback Launch, Aback Group, Aback Chess, Aback PDF, Aback Images, Aback Sign, Dronacharya |
 | Calendar | Data display | New shared pattern |
-| Card | Foundation | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Dronacharya |
-| Checkbox | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images |
+| Card | Foundation | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Aback Sign, Dronacharya |
+| Checkbox | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Code Block | Data display | Aback Tools |
 | Collapsible | Navigation | New shared pattern |
 | Combobox | Forms | New shared pattern |
 | Command | Overlay | Aback Launch, Aback Group, Aback PDF, Aback Images |
-| Copy Button | Foundation | Aback Tools, Aback Launch, Aback PDF, Aback Images |
+| Copy Button | Foundation | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Countdown | Data display | Dronacharya, Aback Chess |
 | Date Picker | Forms | New shared pattern |
 | Description List | Data display | Aback Tools |
-| Dialog | Overlay | Aback Launch, Aback Group, Aback Chess, Aback PDF, Aback Images |
+| Dialog | Overlay | Aback Launch, Aback Group, Aback Chess, Aback PDF, Aback Images, Aback Sign |
 | Dropdown Menu | Overlay | Aback Launch, Aback Group |
-| Dropzone | Forms | Aback Tools, Aback PDF, Aback Images |
-| Empty State | Application | Aback Tools, Aback Launch |
-| Field | Forms | Aback Tools, Aback Launch, Aback PDF |
+| Dropzone | Forms | Aback Tools, Aback PDF, Aback Images, Aback Sign |
+| Empty State | Application | Aback Tools, Aback Launch, Aback Sign |
+| Field | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Sign |
 | Hover Card | Overlay | New shared pattern |
-| Input | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images |
+| Input | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Input Group | Forms | Aback Tools, Aback Launch |
 | Item | Data display | Aback Tools, Aback Launch |
 | Kbd | Foundation | Aback Tools, Aback Launch, Aback PDF, Aback Images, Dronacharya |
@@ -37,40 +37,40 @@ Last reviewed: November 2026.
 | Layout | Layout | Aback Tools, Aback Launch |
 | Link List | Navigation | Aback Group |
 | Listbox | Forms | Aback Launch |
-| Meter | Data display | Aback Tools, Aback Launch, Dronacharya |
-| Page Header | Application | Aback Tools, Aback Launch, Aback PDF, Aback Images |
-| Pagination | Navigation | New shared pattern |
+| Meter | Data display | Aback Tools, Aback Launch, Aback Sign, Dronacharya |
+| Page Header | Application | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
+| Pagination | Navigation | Aback Sign |
 | Panel | Layout | Aback Tools |
 | Popover | Overlay | Aback Chess |
-| Progress | Feedback | Aback Chess, Aback PDF, Aback Images |
+| Progress | Feedback | Aback Chess, Aback PDF, Aback Images, Aback Sign |
 | Prose | Foundation | Aback Tools, Aback Launch |
 | Radio Group | Forms | New shared pattern |
 | Rating | Forms | Aback Tools, Aback Launch |
 | Reading Progress | Feedback | Aback Tools, Aback Launch |
-| Relative Time | Data display | Aback Tools, Aback Launch |
+| Relative Time | Data display | Aback Tools, Aback Launch, Aback Sign |
 | Scroll Area | Layout | New shared pattern |
 | Search Trigger | Navigation | Aback Tools, Aback PDF, Aback Images |
 | Section Heading | Application | Aback Tools, Aback Launch, Aback Group, Aback PDF, Dronacharya |
-| Segmented Control | Forms | Aback Chess, Aback PDF, Aback Images |
-| Select | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images |
+| Segmented Control | Forms | Aback Chess, Aback PDF, Aback Images, Aback Sign |
+| Select | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Separator | Foundation | Aback Launch, Aback Group |
 | Share Buttons | Application | Aback Tools, Aback Launch |
-| Sheet | Overlay | Aback Tools, Aback Launch, Aback Group, Aback Chess, Aback PDF, Aback Images |
-| Skeleton | Feedback | Aback Launch |
-| Skip Link | Navigation | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images |
+| Sheet | Overlay | Aback Tools, Aback Launch, Aback Group, Aback Chess, Aback PDF, Aback Images, Aback Sign |
+| Skeleton | Feedback | Aback Launch, Aback Sign |
+| Skip Link | Navigation | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Aback Sign |
 | Slider | Forms | Aback PDF, Aback Images |
 | Spinner | Feedback | Aback Tools, Aback Launch, Aback Chess, Aback PDF, Aback Images |
-| Stat | Data display | Aback Tools, Aback Launch |
+| Stat | Data display | Aback Tools, Aback Launch, Aback Sign |
 | Status Indicator | Data display | Aback Group |
 | Steps | Data display | Aback Launch, Aback PDF, Aback Images |
-| Switch | Forms | Aback Tools, Aback Launch, Aback Chess, Aback PDF, Aback Images |
-| Tab Nav | Navigation | Aback Chess |
-| Table | Data display | Aback Launch, Aback PDF, Aback Images |
+| Switch | Forms | Aback Tools, Aback Launch, Aback Chess, Aback PDF, Aback Images, Aback Sign |
+| Tab Nav | Navigation | Aback Chess, Aback Sign |
+| Table | Data display | Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Table of Contents | Navigation | Aback Tools, Aback Launch |
-| Tabs | Navigation | Aback PDF, Aback Images |
-| Textarea | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images |
-| Theme Toggle | Application | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images |
-| Toast | Feedback | Aback Chess |
+| Tabs | Navigation | Aback PDF, Aback Images, Aback Sign |
+| Textarea | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
+| Theme Toggle | Application | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Aback Sign |
+| Toast | Feedback | Aback Chess, Aback Sign |
 | Toggle Group | Forms | Aback Chess |
 | Tooltip | Overlay | Aback Chess, Aback Images |
 
@@ -112,4 +112,8 @@ Aback Chess also imports the published packages: in November 2026 it used Button
 
 Aback Audit is the first product that imports the published packages (`@aback-ui/ui` and `@aback-ui/tokens` 0.2.2). In November 2026 it imported only Card, Breadcrumbs, and Badge and wrote the rest as class strings, including buttons, alerts, tables, and score bars that the library already covers or now covers with Meter. It is not listed in the "Used in" column or on the Built with page yet.
 
-Aback PDF (`2f7a55e`) and Aback Images (`e7631d3`) were added to the "Used in" column on 2026-11-15, from their own `components/ui`, `components/layout`, and tool sources as read that day. Neither imports Aback UI yet; both carry their own copies of the same square, blue-action patterns. Dronacharya stays in the registry metadata but is hidden on abackui.com for now, at the owner's request (`hiddenProducts` in `website/src/data/products.ts`).
+Aback PDF (`2f7a55e`) and Aback Images (`e7631d3`) were added to the "Used in" column on 2026-11-15, from their own `components/ui`, `components/layout`, and tool sources as read that day. Neither imports Aback UI yet; both carry their own copies of the same square, blue-action patterns.
+
+Aback Sign was added on 2026-11-29. It installs `@aback-ui/ui` and `@aback-ui/tokens` 0.6.0 from npm, and it is listed for the components it imports at `f332610`. Its blue hero, the stage and inverse surfaces, became theme tokens in 0.7.0.
+
+Dronacharya was hidden on abackui.com from 2026-11-15 and is shown again after its 2026-11-28 redesign. It does not import Aback UI, and the redesign gave it a look of its own (rounded corners, Figtree, an indigo action colour). It stays listed for the seven components its interface shaped before then; the patterns are still in its source, although its own Meter and SectionHeading components were folded into inline bars and `SectionIntro`.
