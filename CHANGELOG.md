@@ -9,6 +9,10 @@ The package changes below are on abackui.com's registry now, so `npx aback-ui ad
 ### Added
 
 - `Grid joined`: the cells sit with no gap and neighbours share one 1px border, after the Aback Tools card grids (DESIGN.md 6.8). Each cell is pulled up and left by a pixel, and a hovered or focused cell comes to the front so its border shows on all four sides. Unlike a `gap-px` grid over a grey background, a short last row ends where its cells end.
+- `ColumnChart`: columns over a period, single or stacked by `series`, with a y-axis of round ticks. The plot takes focus, and the arrow keys (Home, End, Escape) read one column at a time through a live tooltip; hover and tap do the same. Every value is also in a real table under "View as table", and an all-zero period shows an empty state.
+- `BarList`: ranked horizontal bars with each value and its share of the total written beside it. Rows can be links; the bars are decoration and hidden from assistive technology.
+- `ConfirmDialog`: an Alert Dialog for destructive or consequential actions. `confirmText` makes the person type a name before the action unlocks; `onConfirm` can be async, cannot be dismissed while it runs, keeps the dialog open on `false`, and shows a thrown error inside the dialog. Typed text and errors reset each time it opens.
+- `SaveBar` and `useBeforeUnload`: a sticky bar for unsaved changes with Save and Discard, a busy state, an error, and a polite status that announces unsaved changes and a clean save. It asks before a reload or a closed tab while dirty; in-app navigation stays with your router.
 - Stage and inverse colour tokens, from the Aback Sign hero: `--stage`, `--stage-foreground`, `--stage-muted`, and `--stage-line` for the one blue panel a marketing page may carry, and `--inverse`, `--inverse-foreground`, `--inverse-muted`, `--inverse-border`, and `--inverse-card` for its one dark band, each with light and dark values and a `bg-stage` / `bg-inverse` style utility. Inside either surface `--focus-ring` turns pale, because the action blue would not show on them.
 
 ### Changed

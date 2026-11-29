@@ -1,0 +1,23 @@
+{
+  "$schema": "https://abackui.com/schema/registry-item.json",
+  "name": "bar-list",
+  "type": "registry:ui",
+  "title": "Bar List",
+  "description": "Ranked horizontal bars with each value and its share written beside it.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://abackui.com/r/utils.json"
+  ],
+  "categories": [
+    "Data Display"
+  ],
+  "docs": "https://abackui.com/docs/components/bar-list",
+  "files": [
+    {
+      "path": "components/ui/bar-list.tsx",
+      "content": "import * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface BarListItem {\n  /** A stable key. Defaults to the label when it is a string. */\n  key?: string;\n  label: React.ReactNode;\n  value: number;\n  /** Turns the label into a link. */\n  href?: string;\n  /** Extra text after the value, such as \"was 4\" or \"+12%\". */\n  note?: React.ReactNode;\n}\n\nexport interface BarListProps extends Omit<React.ComponentProps<\"ul\">, \"children\"> {\n  items: BarListItem[];\n  /** The whole that shares are taken from. Defaults to the sum of the values. */\n  total?: number;\n  /** Writes each row's share of the total after its value. */\n  showShare?: boolean;\n  /** Formats each value. Defaults to grouped digits, such as \"1,204\". */\n  formatValue?: (value: number) => string;\n  /** Shown instead of the list when there are no items. */\n  empty?: React.ReactNode;\n}\n\nconst defaultFormat = (value: number) => value.toLocaleString(\"en-US\");\n\n/**\n * Ranked horizontal bars: top pages, referrers, countries, plans. Each row\n * writes its value (and share) as text, so the bar is decoration and hidden\n * from assistive technology. Bars are sized against the largest value; sort\n * the items before passing them in.\n */\nfunction BarList({\n  items,\n  total,\n  showShare = true,\n  formatValue = defaultFormat,\n  empty = \"Nothing to show yet.\",\n  className,\n  ...props\n}: BarListProps) {\n  if (items.length === 0) {\n    return (\n      <p data-slot=\"bar-list-empty\" className={cn(\"text-sm text-muted-foreground\", className)}>\n        {empty}\n      </p>\n    );\n  }\n\n  const largest = Math.max(1, ...items.map((item) => Math.max(0, item.value)));\n  const whole = total ?? items.reduce((sum, item) => sum + Math.max(0, item.value), 0);\n\n  return (\n    <ul data-slot=\"bar-list\" className={cn(\"flex flex-col gap-3\", className)} {...props}>\n      {items.map((item, index) => {\n        const value = Math.max(0, item.value);\n        const title = typeof item.label === \"string\" ? item.label : undefined;\n        return (\n          <li key={item.key ?? title ?? index} data-slot=\"bar-list-item\" className=\"flex flex-col gap-1.5\">\n            <div className=\"flex items-baseline justify-between gap-3 text-sm\">\n              {item.href ? (\n                <a\n                  href={item.href}\n                  title={title}\n                  className=\"min-w-0 truncate text-foreground underline-offset-4 outline-none hover:text-link hover:underline focus-visible:ring-2 focus-visible:ring-focus-ring\"\n                >\n                  {item.label}\n                </a>\n              ) : (\n                <span title={title} className=\"min-w-0 truncate text-foreground\">\n                  {item.label}\n                </span>\n              )}\n              <span className=\"shrink-0 tabular-nums\">\n                <span className=\"font-semibold text-foreground\">{formatValue(item.value)}</span>\n                {showShare && whole > 0 ? (\n                  <span className=\"ml-1.5 text-xs text-muted-foreground\">{Math.round((value / whole) * 100)}%</span>\n                ) : null}\n                {item.note ? <span className=\"ml-1.5 text-xs text-muted-foreground\">{item.note}</span> : null}\n              </span>\n            </div>\n            <div aria-hidden=\"true\" className=\"h-1.5 overflow-hidden bg-muted\">\n              <div className=\"h-full bg-primary-500\" style={{ width: `${(value / largest) * 100}%` }} />\n            </div>\n          </li>\n        );\n      })}\n    </ul>\n  );\n}\n\nexport { BarList };\n",
+      "type": "registry:ui",
+      "target": "components/ui/bar-list.tsx"
+    }
+  ]
+}

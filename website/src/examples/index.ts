@@ -34,6 +34,10 @@ import { LayoutExample } from "./layout";
 import { LinkListExample } from "./link-list";
 import { ListboxExample } from "./listbox";
 import { MeterExample } from "./meter";
+import { SaveBarExample } from "./save-bar";
+import { ConfirmDialogExample } from "./confirm-dialog";
+import { ColumnChartExample } from "./column-chart";
+import { BarListExample } from "./bar-list";
 import { PageHeaderExample } from "./page-header";
 import { PaginationExample } from "./pagination";
 import { PanelExample } from "./panel";
@@ -105,6 +109,10 @@ export const exampleMap: Record<string, ComponentType> = {
   "link-list": LinkListExample,
   listbox: ListboxExample,
   meter: MeterExample,
+  "bar-list": BarListExample,
+  "column-chart": ColumnChartExample,
+  "confirm-dialog": ConfirmDialogExample,
+  "save-bar": SaveBarExample,
   "page-header": PageHeaderExample,
   pagination: PaginationExample,
   panel: PanelExample,

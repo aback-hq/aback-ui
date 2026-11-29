@@ -121,6 +121,17 @@ Reimplemented, not copied; read on 2026-11-29. Both repositories are owned by Ab
 | `Grid joined`, `StatGrid joined`, joined block grids | Aback Tools `production` `d9d8460dd` and `70591c898`: the `.grid:has(> .tool-card)` rule in `src/app/globals.css` | The `:has()` selector and the `tool-card` class; the prop styles the grid's direct children instead, so it works in every browser |
 | `--stage` and `--inverse` tokens, the pale focus ring inside them | Aback Sign `f332610`, `src/app/globals.css` (marketing surfaces) | The `type-` scale and plate shadows, which stay in each site's own CSS; abackui.com's home hero redraws the Sign hero layout with its own scene of Aback UI components |
 
+### November 2026: charts, confirmation, and unsaved changes
+
+Bar List, Column Chart, Confirm Dialog, and Save Bar are independent reimplementations of patterns that two Aback products in development (owned by Aback Group, read on 2026-11-29) each wrote for themselves. Nothing was copied: the components were written for this library, in its tokens and square geometry, with their own tests.
+
+| Aback UI item | Source pattern | Excluded from the source |
+| --- | --- | --- |
+| Column Chart | A single-series column chart with a keyboard tooltip and table view, and a stacked daily chart with a legend | Product number formatting and units, the fixed "submissions" wording, and the colour classes of one product's series |
+| Bar List | Ranked bars with value and share | Product-specific label rendering |
+| Confirm Dialog | A typed-confirmation dialog on Alert Dialog | The form library wiring; the component adds a focus start in the field, Enter to confirm, and a lock on dismissal while the action runs |
+| Save Bar, `useBeforeUnload` | A sticky unsaved-changes bar with a leave guard | The router's navigation blocker and the product's draft model; the component is router-agnostic |
+
 ### Brand assets
 
 `website/public/aback-logo-128.png` is copied from Aback Tools `public/` (identical to Aback Group's). `apple-touch-icon.png`, `icon-192.png`, and `icon-512.png` are copied from Aback Launch `public/`. They are Aback Group trademarks used by the documentation site, not part of any npm package or registry item, and not covered by the MIT license.

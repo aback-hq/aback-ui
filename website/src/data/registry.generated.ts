@@ -174,6 +174,26 @@ export const registryItems: RegistryItemSummary[] = [
     ]
   },
   {
+    "name": "save-bar",
+    "type": "registry:ui",
+    "title": "Save Bar",
+    "description": "A sticky bar for unsaved changes with Save and Discard, announced states, and an unload guard.",
+    "categories": [
+      "Forms"
+    ],
+    "docs": "https://abackui.com/docs/components/save-bar",
+    "dependencies": [
+      "@tabler/icons-react"
+    ],
+    "registryDependencies": [
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/button.json"
+    ],
+    "files": [
+      "components/ui/save-bar.tsx"
+    ]
+  },
+  {
     "name": "checkbox",
     "type": "registry:ui",
     "title": "Checkbox",
@@ -698,6 +718,29 @@ export const registryItems: RegistryItemSummary[] = [
     ],
     "files": [
       "components/ui/alert-dialog.tsx"
+    ]
+  },
+  {
+    "name": "confirm-dialog",
+    "type": "registry:ui",
+    "title": "Confirm Dialog",
+    "description": "Asks before a destructive action, with optional typed confirmation, a pending state, and errors kept in the dialog.",
+    "categories": [
+      "Overlays"
+    ],
+    "docs": "https://abackui.com/docs/components/confirm-dialog",
+    "dependencies": [
+      "@tabler/icons-react"
+    ],
+    "registryDependencies": [
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/alert.json",
+      "https://abackui.com/r/alert-dialog.json",
+      "https://abackui.com/r/button.json",
+      "https://abackui.com/r/input.json"
+    ],
+    "files": [
+      "components/ui/confirm-dialog.tsx"
     ]
   },
   {
@@ -1618,6 +1661,40 @@ export const registryItems: RegistryItemSummary[] = [
     },
     "files": [
       "components/ui/meter.tsx"
+    ]
+  },
+  {
+    "name": "bar-list",
+    "type": "registry:ui",
+    "title": "Bar List",
+    "description": "Ranked horizontal bars with each value and its share written beside it.",
+    "categories": [
+      "Data Display"
+    ],
+    "docs": "https://abackui.com/docs/components/bar-list",
+    "dependencies": [],
+    "registryDependencies": [
+      "https://abackui.com/r/utils.json"
+    ],
+    "files": [
+      "components/ui/bar-list.tsx"
+    ]
+  },
+  {
+    "name": "column-chart",
+    "type": "registry:ui",
+    "title": "Column Chart",
+    "description": "Columns over time, read one at a time with the arrow keys, with stacked series and a table view.",
+    "categories": [
+      "Data Display"
+    ],
+    "docs": "https://abackui.com/docs/components/column-chart",
+    "dependencies": [],
+    "registryDependencies": [
+      "https://abackui.com/r/utils.json"
+    ],
+    "files": [
+      "components/ui/column-chart.tsx"
     ]
   },
   {

@@ -10,6 +10,7 @@ Last reviewed: November 2026.
 | Arrow Link | Navigation | Aback Group, Aback Sign |
 | Avatar | Data display | Aback Launch |
 | Badge | Foundation | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Aback Sign, Dronacharya |
+| Bar List | Data display | New shared pattern |
 | Breadcrumbs | Navigation | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Button | Foundation | Aback Tools, Aback Launch, Aback Group, Aback Chess, Aback PDF, Aback Images, Aback Sign, Dronacharya |
 | Calendar | Data display | New shared pattern |
@@ -17,8 +18,10 @@ Last reviewed: November 2026.
 | Checkbox | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Code Block | Data display | Aback Tools |
 | Collapsible | Navigation | New shared pattern |
+| Column Chart | Data display | New shared pattern |
 | Combobox | Forms | New shared pattern |
 | Command | Overlay | Aback Launch, Aback Group, Aback PDF, Aback Images |
+| Confirm Dialog | Overlay | New shared pattern |
 | Copy Button | Foundation | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Countdown | Data display | Dronacharya, Aback Chess |
 | Date Picker | Forms | New shared pattern |
@@ -48,6 +51,7 @@ Last reviewed: November 2026.
 | Rating | Forms | Aback Tools, Aback Launch |
 | Reading Progress | Feedback | Aback Tools, Aback Launch |
 | Relative Time | Data display | Aback Tools, Aback Launch, Aback Sign |
+| Save Bar | Forms | New shared pattern |
 | Scroll Area | Layout | New shared pattern |
 | Search Trigger | Navigation | Aback Tools, Aback PDF, Aback Images |
 | Section Heading | Application | Aback Tools, Aback Launch, Aback Group, Aback PDF, Dronacharya |
@@ -104,7 +108,7 @@ Every item ships in the same release and follows semver. Before 1.0 a minor rele
 
 No placeholder routes or fake catalogue entries are published. Candidate work that has not shipped is tracked in the changelog and repository issues rather than listed as a component: form helpers for schema-validated forms, a data-table block with column visibility, a toast-free page-level error pattern, and primitives no Aback product uses yet (context menu, menubar, navigation menu, resizable panels, carousel, input OTP).
 
-Charts are the largest pattern the products use that Aback UI does not ship. Aback Launch has hand-written bar, line, donut, and horizontal bar charts in its admin area, and Aback Audit draws its own line chart and defines five chart colours locally. A chart set needs chart colour tokens in the theme first, so it is a design decision for the owner rather than a drop-in component.
+Charts started with Column Chart (columns over a period, single or stacked) and Bar List (ranked bars), both drawn in the Aback Blue ramp. Aback Launch also hand-writes line and donut charts in its admin area, and Aback Audit draws its own line chart with five local chart colours; lines, areas, and pies need chart colour tokens in the theme first, so they remain a design decision for the owner rather than drop-in components.
 
 "Used in" means the pattern exists in that product's source today. It does not mean the product imports Aback UI yet; migrating the products onto these components is the next integration step.
 
