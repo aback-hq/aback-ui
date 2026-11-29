@@ -2,9 +2,9 @@
 
 All notable changes are recorded here. The project is pre-1.0; minor versions may include API changes with migration notes.
 
-## Unreleased
+## 0.7.0 - November 2026
 
-The package changes below are on abackui.com's registry now, so `npx aback-ui add` copies them; they reach `@aback-ui/ui` and `@aback-ui/tokens` on npm with the next release.
+Four new components for dashboards, settings, and destructive actions (`ColumnChart`, `BarList`, `ConfirmDialog`, `SaveBar`), joined card grids, and the stage and inverse surfaces from the Aback Sign hero as theme tokens. Nothing is removed or renamed. The one visible change on upgrade is `StatGrid joined`, whose cells now share single borders; see "Changed".
 
 ### Added
 

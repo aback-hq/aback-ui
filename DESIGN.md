@@ -805,11 +805,11 @@ Every Aback product draws from one design system: **Aback UI**.
 | | |
 |---|---|
 | Website and docs | **[abackui.com](https://abackui.com)** (installation, components with live previews, blocks, tokens, theming, `/themes` generator, `/colors`, changelog, hosted registry at `/r`) |
-| Components | npm **`@aback-ui/ui`** (69 components plus `cn()`, `ThemeScript` and `useTheme`; ESM with TypeScript declarations; React 19 peer dependency; Radix UI, Tabler icons, cmdk, sonner and react-day-picker come with it) |
+| Components | npm **`@aback-ui/ui`** (73 components plus `cn()`, `ThemeScript` and `useTheme`; ESM with TypeScript declarations; React 19 peer dependency; Radix UI, Tabler icons, cmdk, sonner and react-day-picker come with it) |
 | Theme | npm **`@aback-ui/tokens`**: one file, `tokens.css` (light and dark colour roles, the Aback Blue ramp, square geometry, base element styles) |
 | CLI | npm **`aback-ui`** (`init`, `add`, `diff`, `doctor`, `list`, `view`; copies component source into a project; the registry is bundled, so it works offline) |
 | Blocks | 17 page blocks through the CLI (`search-hero`, `site-header`, `site-footer`, `hero`, `feature-grid`, `faq`, `newsletter`, `not-found`, `article-layout`, `pricing`, `sign-in`, `dashboard-shell` and more) |
-| Current release | **0.6.0** (November 2026) for all three packages. Pre-1.0: a minor version can change an API; the changelog gives migration notes |
+| Current release | **0.7.0** (November 2026) for all three packages. Pre-1.0: a minor version can change an API; the changelog gives migration notes |
 | Source | `github.com/devvrat-hans/aback-ui` (local checkout `~/aback-ui`), MIT for code. The Aback name, mark and Aback Blue are Aback Group trademarks |
 | Normative contract | `aback-ui/DESIGN.md` and `aback-ui/AGENTS.md` |
 
