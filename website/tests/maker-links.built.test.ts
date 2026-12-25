@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { abackAi, abackGroup, makersAlso, makersNext, products } from "@/data/products";
+import { abackAi, abackGroup, makersAlso, makersNext, notLiveProducts, products } from "@/data/products";
 import { site } from "@/data/site";
 
 /**
@@ -26,8 +26,6 @@ const makers = parse("from-the-makers.html");
 const home = parse("index.html");
 
 const pageSites = [...makersNext, ...makersAlso, abackAi, abackGroup];
-const liveProducts = products.filter((product) => product.status === "live");
-const notLive = products.filter((product) => product.status !== "live");
 
 const externalLinks = (root: ParentNode) =>
   [...root.querySelectorAll<HTMLAnchorElement>("a[href]")].filter((link) =>
@@ -68,7 +66,7 @@ describe("links to other Aback products in the built HTML", () => {
   });
 
   it("uses final addresses: https, no www, no path, query, or fragment", () => {
-    for (const { url } of [...pageSites, ...liveProducts]) {
+    for (const { url } of [...pageSites, ...products]) {
       const { protocol, hostname, origin } = new URL(url);
       expect(protocol, url).toBe("https:");
       expect(hostname, url).not.toMatch(/^www\./);
@@ -76,27 +74,34 @@ describe("links to other Aback products in the built HTML", () => {
     }
   });
 
-  it("follows the footer's product links and leaves out products that are not live", () => {
+  it("follows the footer's product links, and links to the page", () => {
     for (const page of [makers, home]) {
       const footer = page.querySelector("footer")!;
-      for (const { url } of liveProducts) {
+      for (const { url } of products) {
         const links = linksTo(footer, url);
         expect(links, url).toHaveLength(1);
         links.forEach(expectFollowed);
       }
-      for (const { url } of notLive) expect(linksTo(footer, url), url).toHaveLength(0);
       expect(footer.querySelector(`a[href="${PAGE}"]`)?.textContent).toBe("From the makers");
     }
   });
 
   it("follows the home page's product links, and links the section to the page", () => {
     const section = home.querySelector('section[aria-labelledby="products-heading"]')!;
-    for (const { url } of liveProducts) {
+    for (const { url } of products) {
       const links = linksTo(section, url);
       expect(links, url).toHaveLength(1);
       links.forEach(expectFollowed);
     }
     expect(section.querySelector(`a[href="${PAGE}"]`)).not.toBeNull();
+  });
+
+  it("links to no product that is not live, on any page", () => {
+    const pages = readdirSync(out, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".html"));
+    expect(pages.length).toBeGreaterThan(100);
+    for (const { url } of notLiveProducts) {
+      expect(pages.filter((file) => read(file).includes(`href="${url}`)), url).toEqual([]);
+    }
   });
 });
 

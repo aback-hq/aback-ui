@@ -3,7 +3,7 @@ interface ProductEntry {
   name: string;
   /** The final address: https, no www, no redirect, no tracking parameters. */
   url: string;
-  /** The status in aback-group/data/products.ts. Only live products get a link in the footer or on /from-the-makers. */
+  /** The status in aback-group/data/products.ts. The site shows and links only live products. */
   status: "live" | "building";
   /** The line /from-the-makers shows. Left out for entries that page does not list. */
   line?: string;
@@ -26,9 +26,9 @@ export interface Product extends ProductEntry {
  * come from aback-group/data/products.ts, except that the "Where to go next"
  * lines are written for developers and Geeta Nityam is not in that list.
  *
- * Entries with a `description` shaped Aback UI and make up `products`; a
- * product in `hiddenProducts` keeps its registry data but is left off the
- * site's lists and "Used in" labels.
+ * Live entries with a `description` shaped Aback UI and make up `products`. A
+ * product that is not live, or is in `hiddenProducts`, keeps its registry data
+ * but is left off the site's lists and "Used in" labels.
  */
 const allProducts: (Product | ProductEntry)[] = [
   {
@@ -172,10 +172,14 @@ const allProducts: (Product | ProductEntry)[] = [
  */
 const hiddenProducts = new Set<string>([]);
 
-/** The products whose interfaces shaped Aback UI. */
+/** The live products whose interfaces shaped Aback UI. */
 export const products: Product[] = allProducts.filter(
-  (product): product is Product => "description" in product && !hiddenProducts.has(product.slug),
+  (product): product is Product =>
+    "description" in product && product.status === "live" && !hiddenProducts.has(product.slug),
 );
+
+/** Products the registry names that are not live. No page may link to them. */
+export const notLiveProducts = allProducts.filter((product) => product.status !== "live");
 
 /** The live products /from-the-makers links to, in its two groups. */
 const listed = allProducts.filter((product) => product.status === "live" && product.line !== undefined);

@@ -15,9 +15,7 @@ const columns: NavSection[] = [
   {
     title: "Aback Group",
     items: [
-      ...products
-        .filter((product) => product.status === "live")
-        .map((product) => ({ title: product.name, href: product.url, external: true })),
+      ...products.map((product) => ({ title: product.name, href: product.url, external: true })),
       { title: "From the makers", href: "/from-the-makers" },
     ],
   },
