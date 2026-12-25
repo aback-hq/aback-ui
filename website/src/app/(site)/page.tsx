@@ -462,6 +462,9 @@ export default function HomePage() {
               );
             })}
           </ul>
+          <ArrowLink asChild className="mt-8">
+            <Link href="/from-the-makers">More from the makers of Aback UI</Link>
+          </ArrowLink>
         </div>
       </section>
 

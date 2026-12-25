@@ -4,10 +4,24 @@ import { IconBrandGithub, IconBrandNpm } from "@tabler/icons-react";
 import { Button } from "@aback-ui/ui";
 
 import { Logo } from "@/components/logo";
-import { footerNav, site } from "@/data/site";
+import { products } from "@/data/products";
+import { footerNav, site, type NavSection } from "@/data/site";
 
 const linkClass =
   "text-sm text-muted-foreground underline-offset-4 transition-colors duration-200 hover:text-foreground hover:underline";
+
+const columns: NavSection[] = [
+  ...footerNav,
+  {
+    title: "Aback Group",
+    items: [
+      ...products
+        .filter((product) => product.status === "live")
+        .map((product) => ({ title: product.name, href: product.url, external: true })),
+      { title: "From the makers", href: "/from-the-makers" },
+    ],
+  },
+];
 
 export function SiteFooter() {
   return (
@@ -47,7 +61,7 @@ export function SiteFooter() {
           aria-label="Footer"
           className="grid grid-cols-2 gap-x-8 gap-y-10 pt-10 sm:grid-cols-3 lg:grid-cols-6"
         >
-          {footerNav.map((section) => (
+          {columns.map((section) => (
             <div key={section.title}>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground">
                 {section.title}

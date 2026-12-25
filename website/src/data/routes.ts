@@ -200,6 +200,15 @@ const staticRoutes: RouteInput[] = [
     sources: [app("built-with/page.tsx"), "website/src/data/products.ts"],
   },
   {
+    path: "/from-the-makers",
+    title: "From the makers of Aback UI",
+    description:
+      "Other products from Aback Group, the team behind Aback UI: launch what you built, convert files, prepare images for your site, and more.",
+    kind: "page",
+    eyebrow: "Aback Group",
+    sources: [app("from-the-makers/page.tsx"), "website/src/data/products.ts"],
+  },
+  {
     path: "/colors",
     title: "Colors: the Aback UI palette",
     description:

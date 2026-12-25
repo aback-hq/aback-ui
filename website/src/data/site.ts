@@ -144,6 +144,7 @@ export const guideNav: NavSection[] = [
 /** Every guide in reading order, for search and previous and next links. */
 export const guides: NavItem[] = guideNav.flatMap((section) => section.items);
 
+/** The footer's columns. SiteFooter adds the Aback Group column from data/products. */
 export const footerNav: NavSection[] = [
   {
     title: "Get started",
@@ -191,19 +192,6 @@ export const footerNav: NavSection[] = [
       { title: "llms-full.txt", href: "/llms-full.txt", file: true },
       { title: "Registry index", href: "/r/index.json", file: true },
       { title: "Blog RSS", href: "/blog/rss.xml", file: true },
-    ],
-  },
-  {
-    title: "Aback Group",
-    items: [
-      { title: "Aback Tools", href: "https://abacktools.com", external: true },
-      { title: "Aback Launch", href: "https://abacklaunch.com", external: true },
-      { title: "Aback Group", href: "https://aback.group", external: true },
-      { title: "Aback Chess", href: "https://abackchess.com", external: true },
-      { title: "Aback PDF", href: "https://abackpdf.com", external: true },
-      { title: "Aback Images", href: "https://abackimages.com", external: true },
-      { title: "Aback Sign", href: "https://abacksign.com", external: true },
-      { title: "Dronacharya", href: "https://dronacharya.ai", external: true },
     ],
   },
 ];

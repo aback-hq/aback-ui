@@ -5,11 +5,13 @@
   "description": "abackui.com: documentation, live previews, and the hosted registry. Not published to npm.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && bun run test:built",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "deploy": "next build && wrangler deploy",
+    "test:built": "vitest run --config vitest.built.config.mts",
+    "test:links": "CHECK_LINKS=1 vitest run --config vitest.built.config.mts",
+    "deploy": "bun run build && wrangler deploy",
     "preview:worker": "next build && wrangler dev"
   },
   "dependencies": {
