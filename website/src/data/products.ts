@@ -117,10 +117,10 @@ const allProducts: (Product | ProductEntry)[] = [
     url: "https://dronacharya.ai",
     status: "live",
     line: "Search every open job in one place, and prepare for company hiring rounds and competitive exams.",
-    tagline: "Practise the test that's actually in front of you.",
+    tagline: "Every open job. One search.",
     description:
-      "Exam and placement practice across dronacharya.ai, Exams, and Campus. Its timed papers shaped Countdown, and its buttons, badges, cards, keycaps, score bars, and section headings shaped the matching components. Since its November 2026 redesign it has a look of its own.",
-    detail: "Timed tests and practice patterns from an exam platform.",
+      "A job search that also prepares people for company hiring rounds and competitive exams. Its timed exam papers shaped Countdown, and its earlier buttons, badges, cards, keycaps, score bars, and section headings shaped the matching components. Since its November 2026 redesign it has a look of its own.",
+    detail: "Timed test and practice patterns from its exam papers.",
   },
   {
     slug: "aback-audio",
