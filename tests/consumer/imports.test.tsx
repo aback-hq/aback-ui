@@ -242,7 +242,7 @@ describe("packed @aback-ui/ui", () => {
     expect(screen.getByRole("combobox", { name: "Plan" })).toHaveTextContent("Starter");
   });
 
-  it("renders the components drawn from Aback Chess, Aback Group, and Dronacharya", () => {
+  it("renders the components drawn from Aback Chess, Aback Group, and Aback Jobs", () => {
     render(
       <div>
         <ArrowLink href="https://example.com" external>

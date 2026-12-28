@@ -46,7 +46,7 @@
           "aback-pdf",
           "aback-images",
           "aback-sign",
-          "dronacharya"
+          "aback-jobs"
         ]
       }
     },
@@ -256,7 +256,7 @@
           "aback-pdf",
           "aback-images",
           "aback-sign",
-          "dronacharya"
+          "aback-jobs"
         ]
       }
     },
@@ -280,7 +280,7 @@
           "aback-pdf",
           "aback-images",
           "aback-sign",
-          "dronacharya"
+          "aback-jobs"
         ]
       }
     },
@@ -392,7 +392,7 @@
           "aback-launch",
           "aback-pdf",
           "aback-images",
-          "dronacharya"
+          "aback-jobs"
         ]
       }
     },
@@ -1097,7 +1097,7 @@
           "aback-launch",
           "aback-group",
           "aback-pdf",
-          "dronacharya"
+          "aback-jobs"
         ]
       }
     },
@@ -1445,7 +1445,7 @@
           "aback-tools",
           "aback-launch",
           "aback-sign",
-          "dronacharya"
+          "aback-jobs"
         ]
       }
     },
@@ -1668,7 +1668,7 @@
       ],
       "meta": {
         "usedIn": [
-          "dronacharya",
+          "aback-jobs",
           "aback-chess"
         ]
       }

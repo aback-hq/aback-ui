@@ -9,12 +9,12 @@ Last reviewed: November 2026.
 | Alert Dialog | Overlay | New shared pattern |
 | Arrow Link | Navigation | Aback Group, Aback Sign |
 | Avatar | Data display | Aback Launch |
-| Badge | Foundation | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Aback Sign, Dronacharya |
+| Badge | Foundation | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Aback Sign, Aback Jobs |
 | Bar List | Data display | New shared pattern |
 | Breadcrumbs | Navigation | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
-| Button | Foundation | Aback Tools, Aback Launch, Aback Group, Aback Chess, Aback PDF, Aback Images, Aback Sign, Dronacharya |
+| Button | Foundation | Aback Tools, Aback Launch, Aback Group, Aback Chess, Aback PDF, Aback Images, Aback Sign, Aback Jobs |
 | Calendar | Data display | New shared pattern |
-| Card | Foundation | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Aback Sign, Dronacharya |
+| Card | Foundation | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Aback Sign, Aback Jobs |
 | Checkbox | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Code Block | Data display | Aback Tools |
 | Collapsible | Navigation | New shared pattern |
@@ -23,7 +23,7 @@ Last reviewed: November 2026.
 | Command | Overlay | Aback Launch, Aback Group, Aback PDF, Aback Images |
 | Confirm Dialog | Overlay | New shared pattern |
 | Copy Button | Foundation | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
-| Countdown | Data display | Dronacharya, Aback Chess |
+| Countdown | Data display | Aback Jobs, Aback Chess |
 | Date Picker | Forms | New shared pattern |
 | Description List | Data display | Aback Tools |
 | Dialog | Overlay | Aback Launch, Aback Group, Aback Chess, Aback PDF, Aback Images, Aback Sign |
@@ -35,12 +35,12 @@ Last reviewed: November 2026.
 | Input | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Input Group | Forms | Aback Tools, Aback Launch |
 | Item | Data display | Aback Tools, Aback Launch |
-| Kbd | Foundation | Aback Tools, Aback Launch, Aback PDF, Aback Images, Dronacharya |
+| Kbd | Foundation | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Jobs |
 | Label | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images |
 | Layout | Layout | Aback Tools, Aback Launch |
 | Link List | Navigation | Aback Group |
 | Listbox | Forms | Aback Launch |
-| Meter | Data display | Aback Tools, Aback Launch, Aback Sign, Dronacharya |
+| Meter | Data display | Aback Tools, Aback Launch, Aback Sign, Aback Jobs |
 | Page Header | Application | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Pagination | Navigation | Aback Sign |
 | Panel | Layout | Aback Tools |
@@ -54,7 +54,7 @@ Last reviewed: November 2026.
 | Save Bar | Forms | New shared pattern |
 | Scroll Area | Layout | New shared pattern |
 | Search Trigger | Navigation | Aback Tools, Aback PDF, Aback Images |
-| Section Heading | Application | Aback Tools, Aback Launch, Aback Group, Aback PDF, Dronacharya |
+| Section Heading | Application | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Jobs |
 | Segmented Control | Forms | Aback Chess, Aback PDF, Aback Images, Aback Sign |
 | Select | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Separator | Foundation | Aback Launch, Aback Group |
@@ -112,7 +112,7 @@ Charts started with Column Chart (columns over a period, single or stacked) and 
 
 "Used in" means the pattern exists in that product's source today. It does not mean the product imports Aback UI yet; migrating the products onto these components is the next integration step.
 
-Aback Chess also imports the published packages: in November 2026 it used Button, Dialog, Sheet, Popover, Tooltip, Switch, Toggle Group, Progress, Spinner, and Toast from `@aback-ui/ui` 0.2.2, and it is listed in the "Used in" column for those. Dronacharya does not import Aback UI; it is listed where its own shared interface package has the same pattern.
+Aback Chess also imports the published packages: in November 2026 it used Button, Dialog, Sheet, Popover, Tooltip, Switch, Toggle Group, Progress, Spinner, and Toast from `@aback-ui/ui` 0.2.2, and it is listed in the "Used in" column for those. Aback Jobs does not import Aback UI; it is listed where its own shared interface package has the same pattern.
 
 Aback Audit is the first product that imports the published packages (`@aback-ui/ui` and `@aback-ui/tokens` 0.2.2). In November 2026 it imported only Card, Breadcrumbs, and Badge and wrote the rest as class strings, including buttons, alerts, tables, and score bars that the library already covers or now covers with Meter. It is not listed in the "Used in" column or on the Built with page yet.
 
@@ -120,4 +120,4 @@ Aback PDF (`2f7a55e`) and Aback Images (`e7631d3`) were added to the "Used in" c
 
 Aback Sign was added on 2026-11-29. It installs `@aback-ui/ui` and `@aback-ui/tokens` 0.6.0 from npm, and it is listed for the components it imports at `f332610`. Its blue hero, the stage and inverse surfaces, became theme tokens in 0.7.0.
 
-Dronacharya was hidden on abackui.com from 2026-11-15 and is shown again after its 2026-11-28 redesign. It does not import Aback UI, and the redesign gave it a look of its own (rounded corners, Figtree, an indigo action colour). It stays listed for the seven components its interface shaped before then; the patterns are still in its source, although its own Meter and SectionHeading components were folded into inline bars and `SectionIntro`.
+Aback Jobs is the new name of Dronacharya, renamed in December 2026; dronacharya.ai redirects to abackjobs.com. It was hidden on abackui.com from 2026-11-15 and is shown again after its 2026-11-28 redesign. It does not import Aback UI, and the redesign gave it a look of its own (rounded corners, Figtree, an indigo action colour). It stays listed for the seven components its interface shaped before then; the patterns are still in its source, although its own Meter and SectionHeading components were folded into inline bars and `SectionIntro`.

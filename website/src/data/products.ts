@@ -15,7 +15,7 @@ interface ProductEntry {
 
 /** A product whose interface shaped Aback UI: the ones the registry's `usedIn` metadata can name. */
 export interface Product extends ProductEntry {
-  slug: "aback-tools" | "aback-launch" | "aback-group" | "aback-chess" | "aback-pdf" | "aback-images" | "aback-sign" | "dronacharya";
+  slug: "aback-tools" | "aback-launch" | "aback-group" | "aback-chess" | "aback-pdf" | "aback-images" | "aback-sign" | "aback-jobs";
   tagline: string;
   description: string;
   detail: string;
@@ -112,9 +112,9 @@ const allProducts: (Product | ProductEntry)[] = [
     detail: "Built on the npm packages, from forms to the signing flow.",
   },
   {
-    slug: "dronacharya",
-    name: "Dronacharya",
-    url: "https://dronacharya.ai",
+    slug: "aback-jobs",
+    name: "Aback Jobs",
+    url: "https://abackjobs.com",
     status: "live",
     line: "Search every open job in one place, and prepare for company hiring rounds and competitive exams.",
     tagline: "Every open job. One search.",
@@ -167,8 +167,9 @@ const allProducts: (Product | ProductEntry)[] = [
 ];
 
 /**
- * Products kept in the registry data but left off the site. Dronacharya was
- * hidden on 2026-11-15 and shown again after its 2026-11-28 redesign.
+ * Products kept in the registry data but left off the site. Aback Jobs
+ * (formerly Dronacharya) was hidden on 2026-11-15 and shown again after its
+ * 2026-11-28 redesign.
  */
 const hiddenProducts = new Set<string>([]);
 
