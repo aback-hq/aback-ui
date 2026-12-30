@@ -122,7 +122,8 @@ export function searchEntries(query: string, items: readonly SearchItem[]): Sear
     let missing = false;
 
     if (entry.titleSquashed === squashed) score += 300;
-    else if (entry.keywords.includes(squashed)) score += 160;
+    // Keywords are listed most common first, so "modal" is Dialog before Alert Dialog.
+    else if (entry.keywords.includes(squashed)) score += 160 - Math.min(entry.keywords.indexOf(squashed), 5) * 4;
     else if (entry.title.startsWith(phrase)) score += 60;
     const wholePhrase = score >= 160;
 

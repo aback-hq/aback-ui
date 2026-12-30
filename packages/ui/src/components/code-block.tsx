@@ -11,7 +11,7 @@ export interface CodeBlockProps extends Omit<React.ComponentProps<"figure">, "ch
   code: string;
   /** Shown in the caption bar, such as "tsx" or "bash". */
   language?: string;
-  /** Shown in the caption bar and used to name the scroll region. */
+  /** Shown in the caption bar and used to name the code while it scrolls. */
   filename?: string;
   /** Show the copy button. */
   copyable?: boolean;
@@ -25,7 +25,7 @@ export interface CodeBlockProps extends Omit<React.ComponentProps<"figure">, "ch
 
 /**
  * A captioned code sample with a copy button. While a line is too long to fit,
- * the code is a named region in the Tab order, so a keyboard can scroll it. No
+ * the code is a named group in the Tab order, so a keyboard can scroll it. No
  * highlighter is bundled; the block renders plain text so it stays light and
  * safe.
  */
@@ -69,7 +69,8 @@ function CodeBlock({
       <pre
         ref={pre}
         tabIndex={scrolls ? 0 : undefined}
-        role={scrolls ? "region" : undefined}
+        // A group, not a region: a page of samples would fill the landmark list.
+        role={scrolls ? "group" : undefined}
         aria-label={scrolls ? (filename ?? "Code sample") : undefined}
         className="overflow-auto p-4 text-[13px] leading-relaxed text-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
         style={maxHeight !== undefined ? { maxHeight } : undefined}

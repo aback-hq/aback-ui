@@ -19,7 +19,7 @@ export function DropdownMenuUserExample() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" aria-label="Account menu for Asha Menon">
           <Avatar size="sm">
-            <AvatarFallback name="Asha Menon" />
+            <AvatarFallback aria-hidden="true" name="Asha Menon" />
           </Avatar>
         </Button>
       </DropdownMenuTrigger>

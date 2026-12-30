@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata("/docs/blocks");
 
-const categories = [...new Set(blocks.flatMap((block) => block.categories ?? []))];
+const categories = [...new Set(blocks.flatMap((block) => block.categories ?? []))].sort();
 
 export default function BlocksPage() {
   return (

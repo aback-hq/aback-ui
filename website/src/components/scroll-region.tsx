@@ -7,7 +7,7 @@ import { cn } from "@aback-ui/ui";
 
 /**
  * A box that scrolls sideways when its content is too wide. Only while it
- * does is it a named region in the Tab order, so a keyboard can scroll it and
+ * does is it a named group in the Tab order, so a keyboard can scroll it and
  * a page of short samples adds no extra stops.
  */
 export function ScrollRegion({
@@ -24,7 +24,7 @@ export function ScrollRegion({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const scrolls = useOverflow(ref);
-  const region = scrolls ? ({ tabIndex: 0, role: "region", "aria-label": label } as const) : {};
+  const region = scrolls ? ({ tabIndex: 0, role: "group", "aria-label": label } as const) : {};
   const classes = cn(
     "overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
     className,

@@ -75,7 +75,9 @@ export function DocsPageHeader({
     <header className={cn("flex flex-col gap-3 border-b border-border pb-8", className)}>
       <JsonLd data={routeGraph(path, crumbs, schema)} />
       {eyebrow ? (
-        <p className="text-xs font-medium uppercase tracking-wide text-link">{eyebrow}</p>
+        <p data-markdown-skip="" className="text-xs font-medium uppercase tracking-wide text-link">
+          {eyebrow}
+        </p>
       ) : null}
       <h1 className="text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl">{title}</h1>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
@@ -83,6 +85,7 @@ export function DocsPageHeader({
         {markdown ? (
           <a
             href={markdown}
+            data-markdown-skip=""
             className="inline-flex min-h-6 items-center gap-1.5 text-xs text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <IconMarkdown aria-hidden="true" className="size-4" />

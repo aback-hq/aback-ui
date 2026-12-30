@@ -2187,20 +2187,20 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "code-block": {
     api: [
       { prop: "code", type: "string", description: "The exact source. It is rendered as text and is what the copy button writes. Required." },
-      { prop: "language / filename", type: "string", description: "Shown in the caption bar. The filename also names the scroll region, which is Code sample without one." },
+      { prop: "language / filename", type: "string", description: "Shown in the caption bar. The filename also names the code while it scrolls, which is Code sample without one." },
       { prop: "copyable / copyLabel", type: "boolean / string", defaultValue: 'true / "Copy code"', description: "Show the copy button and set its accessible name." },
       { prop: "showLineNumbers", type: "boolean", defaultValue: "false", description: "Numbers lines with a CSS counter. Numbers are never selected or copied." },
       { prop: "maxHeight", type: "number | string", description: "Caps the height and scrolls, for long files." },
     ],
     accessibility: [
-      "While the code is too long to fit, it is a named region and a Tab stop, so a keyboard can scroll it. When everything fits it is neither.",
+      "While the code is too long to fit, it is a named group and a Tab stop, so a keyboard can scroll it. When everything fits it is neither.",
       "The copy button is a Copy Button: it announces the result and reports a refused write.",
       "Code renders as text, never as injected HTML. Pass pre-highlighted markup through your own wrapper if you need colour.",
       "Line numbers are generated content and are not read as part of the code.",
     ],
     keyboard: [
       { key: "Tab", action: "Focus the copy button, then the code while it scrolls." },
-      { key: "Arrow keys", action: "Scroll the focused code region." },
+      { key: "Arrow keys", action: "Scroll the focused code." },
     ],
     related: ["copy-button", "card", "tabs"],
   },

@@ -300,7 +300,7 @@ const blockRoutes: RouteInput[] = blocks.map((block) => ({
   path: `/docs/blocks/${block.name}`,
   // " | Aback UI" follows, and a search result shows about 60 characters.
   title:
-    block.title.length <= 18
+    block.title.length <= 16
       ? `${block.title} block for React and Tailwind CSS`
       : `${block.title} block for React`,
   description: clampDescription(

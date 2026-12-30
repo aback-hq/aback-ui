@@ -20,7 +20,7 @@ describe("searchEntries", () => {
   });
 
   it("finds an entry by its other names", () => {
-    expect(titles("modal").slice(0, 3)).toContain("Dialog");
+    expect(titles("modal")[0]).toBe("Dialog");
     expect(titles("drawer")[0]).toBe("Sheet");
     expect(titles("autocomplete")[0]).toBe("Combobox");
     expect(titles("snackbar")[0]).toBe("Toast");

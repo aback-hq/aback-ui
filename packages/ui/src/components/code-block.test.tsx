@@ -16,10 +16,10 @@ describe("CodeBlock", () => {
     expect(screen.getByText("tsx")).toBeInTheDocument();
   });
 
-  it("is a named region in the Tab order while a line overflows", () => {
+  it("is a named group in the Tab order while a line overflows", () => {
     vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(900);
     render(<CodeBlock code={source} filename="save.tsx" language="tsx" />);
-    const region = screen.getByRole("region", { name: "save.tsx" });
+    const region = screen.getByRole("group", { name: "save.tsx" });
     expect(region.tagName).toBe("PRE");
     expect(region).toHaveAttribute("tabindex", "0");
   });
