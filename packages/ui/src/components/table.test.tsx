@@ -79,6 +79,35 @@ describe("Table", () => {
     await expectNoA11yViolations(container);
   });
 
+  it("tells unnamed tables apart by their column headers", async () => {
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(900);
+    const { container } = render(
+      <>
+        <Example />
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {["Event", "", "Time", "Partner", "Amount"].map((name) => (
+                <TableHead key={name}>{name}</TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+        </Table>
+        <Table>
+          <TableBody>
+            <TableRow>
+              <TableCell>No headers</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </>,
+    );
+    expect(await screen.findByRole("region", { name: "Table: Component, Status" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Table: Event, Time, Partner" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Table" })).toBeInTheDocument();
+    expect(container.querySelectorAll("[role='region']")).toHaveLength(3);
+  });
+
   it("lets the consumer override the container tabindex", () => {
     const { container } = render(
       <Table containerProps={{ tabIndex: -1 }}>

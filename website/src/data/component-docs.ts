@@ -1814,7 +1814,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       "Use a caption or a nearby heading to name the table. A table without a name is hard to navigate.",
       "Keep header cells in thead and set scope row when the first column identifies each row.",
       "While the table is wider than its container, the container is a Tab stop and a named region, so the hidden columns can be reached without a pointer. When everything fits it is neither.",
-      "The region takes its name from containerProps, then the table's own aria-label or aria-labelledby, then its caption.",
+      "The region takes its name from containerProps, then the table's own aria-label or aria-labelledby, then its caption, then its first three column headers.",
       "Do not use table layout for page structure. Use CSS grid or flex instead.",
       "Set numeric on number cells and their header, so a column of numbers can be compared.",
     ],

@@ -10,11 +10,21 @@ export interface TableProps extends React.ComponentProps<"table"> {
   containerProps?: React.ComponentProps<"div">;
 }
 
+/** The caption, or the first three column headers. */
+function nameFromContent(container: HTMLElement) {
+  const text = (element: Element) => element.textContent?.trim() ?? "";
+  const caption = container.querySelector("caption");
+  if (caption && text(caption)) return text(caption);
+  const headers = Array.from(container.querySelectorAll("thead th"), text).filter(Boolean);
+  return headers.length > 0 ? `Table: ${headers.slice(0, 3).join(", ")}` : undefined;
+}
+
 /**
  * A data table in a container that scrolls sideways when it has to. While it
  * scrolls, the container is a Tab stop and a named region, so a keyboard can
  * reach the hidden columns; when everything fits it is neither. The region
- * takes its name from `containerProps`, the table's own label, or its caption.
+ * takes its name from `containerProps`, the table's own label, its caption, or
+ * its first column headers, so two unnamed tables on a page can be told apart.
  */
 function Table({ className, containerProps, ...props }: TableProps) {
   const {
@@ -29,14 +39,14 @@ function Table({ className, containerProps, ...props }: TableProps) {
   const container = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(containerRef, () => container.current!, []);
   const scrolls = useOverflow(container);
-  const [caption, setCaption] = React.useState<string>();
+  const [ownName, setOwnName] = React.useState<string>();
 
   React.useEffect(() => {
-    if (scrolls) setCaption(container.current?.querySelector("caption")?.textContent?.trim() || undefined);
+    if (scrolls && container.current) setOwnName(nameFromContent(container.current));
   }, [scrolls]);
 
   const labelledBy = containerLabelledBy ?? (containerLabel ? undefined : props["aria-labelledby"]);
-  const label = labelledBy ? undefined : (containerLabel ?? props["aria-label"] ?? caption ?? "Table");
+  const label = labelledBy ? undefined : (containerLabel ?? props["aria-label"] ?? ownName ?? "Table");
 
   return (
     <div
