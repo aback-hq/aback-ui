@@ -9,8 +9,8 @@ const CONTROL_SELECTOR = "[data-slot='input-group-control']";
 
 /**
  * A 36px input frame that joins a control with prefixes and suffixes: units,
- * currency, a search icon, or a small button. The frame owns the border and
- * the focus ring, so the affixes and the field read as one control.
+ * currency, a search icon, or a small button. The frame owns the border, which
+ * also shows focus, so the affixes and the field read as one control.
  */
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -19,11 +19,9 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         "flex h-9 w-full min-w-0 items-stretch border border-input bg-transparent shadow-xs dark:bg-input/30",
         "transition-[border-color,box-shadow] duration-200",
-        "has-[[data-slot=input-group-control]:focus-visible]:border-ring",
-        "has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-focus-ring",
-        "has-[[data-slot=input-group-control]:focus-visible]:ring-offset-2 has-[[data-slot=input-group-control]:focus-visible]:ring-offset-background",
+        "has-[[data-slot=input-group-control]:focus-visible]:border-focus-ring",
         "has-[[data-slot=input-group-control][aria-invalid=true]]:border-destructive",
-        "has-[[data-slot=input-group-control][aria-invalid=true]:focus-visible]:border-destructive has-[[data-slot=input-group-control][aria-invalid=true]:focus-visible]:ring-destructive",
+        "has-[[data-slot=input-group-control][aria-invalid=true]:focus-visible]:border-destructive",
         "has-[[data-slot=input-group-control]:disabled]:cursor-not-allowed has-[[data-slot=input-group-control]:disabled]:opacity-50",
         className,
       )}
@@ -40,8 +38,7 @@ const InputGroupInput = React.forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         data-slot="input-group-control"
         className={cn(
-          "h-full min-w-0 flex-1 border-0 bg-transparent shadow-none",
-          "focus-visible:ring-0 focus-visible:ring-offset-0 dark:bg-transparent",
+          "h-full min-w-0 flex-1 border-0 bg-transparent shadow-none dark:bg-transparent",
           className,
         )}
         {...props}

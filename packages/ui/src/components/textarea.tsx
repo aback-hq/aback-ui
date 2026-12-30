@@ -7,9 +7,10 @@ const textareaClassName = [
   "flex min-h-20 w-full resize-y border border-input bg-transparent p-3 text-sm text-foreground shadow-xs pointer-coarse:text-base",
   "outline-none transition-[color,background-color,border-color,box-shadow] duration-200",
   "placeholder:text-muted-foreground",
-  "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  // A click focuses a text field too, so the border alone shows it: no ring pops up around the box.
+  "focus-visible:border-focus-ring",
   "disabled:cursor-not-allowed disabled:opacity-50",
-  "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive",
+  "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive",
   "dark:bg-input/30",
 ].join(" ");
 

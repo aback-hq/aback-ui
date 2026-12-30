@@ -2051,7 +2051,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
   },
   "input-group": {
     api: [
-      { prop: "InputGroup", type: "div", description: "The 36px frame. It owns the border, the focus ring, and the invalid and disabled styling of the control inside it." },
+      { prop: "InputGroup", type: "div", description: "The 36px frame. It owns the border, which turns blue on focus, and the invalid and disabled styling of the control inside it." },
       { prop: "InputGroupInput", type: "input", description: "The control. Every native input prop passes through, including id, aria-invalid, and aria-describedby." },
       { prop: "InputGroupAddon align", type: '"start" | "end"', defaultValue: '"start"', description: "Which side the addon sits on. End addons are ordered after the control." },
       { prop: "InputGroupAddon variant", type: '"text" | "inline"', defaultValue: '"text"', description: "text is a boxed segment for units and prefixes. inline sits inside the field for an icon or a compact button." },

@@ -23,7 +23,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Dropzone } from "./dropzone.js";
 import { Field } from "./field.js";
 import { Input } from "./input.js";
+import { InputGroup, InputGroupInput } from "./input-group.js";
 import { PageHeader } from "./page-header.js";
+import { PasswordInput } from "./password-input.js";
 import { Progress } from "./progress.js";
 import { RadioGroup, RadioGroupItem } from "./radio-group.js";
 import { Rating } from "./rating.js";
@@ -36,6 +38,7 @@ import { Slider } from "./slider.js";
 import { Spinner } from "./spinner.js";
 import { TabNav, TabNavLink } from "./tab-nav.js";
 import { Table, TableBody } from "./table.js";
+import { Textarea } from "./textarea.js";
 import { ToggleGroup, ToggleGroupItem } from "./toggle-group.js";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip.js";
 
@@ -695,5 +698,27 @@ describe("smaller fixes", () => {
     expect(within(container.querySelector<HTMLElement>("[data-slot=alert]")!).getByText(/Low disk/).querySelector("svg")).not.toBeNull();
     expect(screen.getByRole("heading", { name: "Members" })).toHaveClass("text-2xl");
     expect(container.querySelector("[data-slot=page-header]")).toHaveClass("sm:flex-row");
+  });
+
+  it("draws no ring around a form field, because a click focuses it too", () => {
+    const { container } = render(
+      <>
+        <Input aria-label="Email" />
+        <Textarea aria-label="Message" />
+        <InputGroup>
+          <InputGroupInput aria-label="Amount" />
+        </InputGroup>
+        <PasswordInput aria-label="Password" />
+        <Select aria-label="Plan">
+          <option>Free</option>
+        </Select>
+        <Combobox aria-label="Country" options={[{ value: "in", label: "India" }]} />
+      </>,
+    );
+    const fields = [...container.querySelectorAll("input:not([type=hidden]), textarea, select, [role=combobox], [data-slot=input-group]")];
+    expect(fields).toHaveLength(7);
+    for (const field of fields) expect(field.className).not.toMatch(/ring-(2|focus-ring|offset)/);
+    expect(screen.getByLabelText("Email")).toHaveClass("focus-visible:border-focus-ring");
+    expect(screen.getByLabelText("Message")).toHaveClass("focus-visible:border-focus-ring");
   });
 });

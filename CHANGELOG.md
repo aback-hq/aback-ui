@@ -2,6 +2,12 @@
 
 All notable changes are recorded here. The project is pre-1.0; minor versions may include API changes with migration notes.
 
+## Unreleased
+
+### Changed
+
+- **No ring pops up around a text field.** Browsers treat a click in a text field as keyboard focus, so `Input`, `Textarea`, `InputGroup`, `Select`, and everything built on them drew a blue ring on every click. The field's own border turns blue instead, and `Combobox` matches. Buttons, links, and checkboxes keep their ring for keyboard use, and Windows contrast themes keep their outline. If you copied these components, run `npx aback-ui@latest diff input textarea input-group select combobox theme` to see the change.
+
 ## 0.8.0 - December 2026
 
 A full audit of the library, the command line, and the website against the Aback products that use them. It fixes the bugs the audit found, adds eight components that several products had each written for themselves, and gives the documentation focused examples, pictures, and a better search. Nothing is removed. Read "Upgrading" first if you copied components with the CLI.

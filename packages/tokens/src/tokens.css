@@ -344,6 +344,28 @@
     outline-offset: 2px;
   }
 
+  /*
+   * A click focuses a text field too, so a field shows focus as a thin line on
+   * its own edge, never as a ring that pops up around it.
+   */
+  :is(
+      input:not(
+          [type="checkbox"],
+          [type="radio"],
+          [type="range"],
+          [type="file"],
+          [type="color"],
+          [type="button"],
+          [type="submit"],
+          [type="reset"],
+          [type="image"]
+        ),
+      textarea
+    ):focus-visible {
+    outline-width: 1px;
+    outline-offset: -1px;
+  }
+
   [tabindex="-1"]:focus-visible {
     outline: none;
   }

@@ -215,10 +215,9 @@ function Combobox(props: ComboboxProps) {
               "flex w-full items-center justify-between gap-2 border border-input bg-background text-left text-sm text-foreground shadow-xs",
               size === "sm" ? "h-8 px-2.5" : "h-9 px-3",
               "outline-none transition-[color,background-color,border-color,box-shadow] duration-200",
-              "hover:border-foreground/30 aria-expanded:border-ring",
-              "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              "hover:border-foreground/30 aria-expanded:border-focus-ring focus-visible:border-focus-ring",
               "disabled:cursor-not-allowed disabled:opacity-50",
-              "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive",
+              "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive",
               triggerClassName,
             )}
           >

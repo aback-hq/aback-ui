@@ -1928,9 +1928,10 @@ Full WCAG validation requires manual testing with assistive technologies and exp
 
 ### 14.3 Focus (normative)
 - Every interactive element shows a visible focus indicator with at least 3:1 contrast.
-- Base: `:focus-visible { outline-color: var(--ring) }` with `outline-ring/50` on `*` from the base layer. Cards that are links use `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`. Search fields use `focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15` (the border carries the 3:1).
+- Base: `:focus-visible { outline-color: var(--ring) }` with `outline-ring/50` on `*` from the base layer. Cards that are links use `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`. Search triggers (buttons that open search) use `focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15` (the border carries the 3:1).
 - Standard for new controls: `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:focus-visible:ring-primary-400`, or Aback UI's `--focus-ring` 2px outline with 2px offset.
 - The shadcn default (`ring-[3px] ring-ring/50`) is too faint at 50% and should be migrated in `ui/button` and `ui/input`.
+- **Form fields have no ring** (owner decision, 2026-12-30). Browsers match `:focus-visible` on a text field, and Chrome on a select, even for a mouse click, so a ring would pop up on every click. Inputs, textareas, input groups, selects and comboboxes show focus with their own 1px border in `--focus-ring` (4.3:1 on the canvas, 9.4:1 on black) and, in text fields, the text cursor. An invalid field keeps its `--destructive` border.
 - Use `focus-visible`, not `focus`, so mouse clicks do not show rings.
 
 ### 14.4 Interaction
@@ -2108,7 +2109,7 @@ Prioritise shared components first: one fix there propagates to thousands of pag
 | Brand icon | `text-primary-600 dark:text-primary-400`, bare |
 | Category icon / hover | `categoryAccent(id).text` / `categoryAccent(id).hover` |
 | Card shadow / lift | `shadow-card` / `shadow-lift` |
-| Focus ring | `focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:focus-visible:ring-primary-400` |
+| Focus ring | `focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:focus-visible:ring-primary-400`; form fields `focus-visible:border-focus-ring` with no ring |
 | Page rhythm | `Stack gap="lg"` (24px), homepage `gap="xl"` (32px) |
 | Card | `Card` (border, `shadow-sm`, `py-6 gap-6`, `px-6`) with `CardTitle className="text-lg"` |
 | Tool card | `flex gap-3 border bg-card p-4` + bare 20px accent icon + `text-[15px] font-semibold` title + `text-[13px]` description |
@@ -2147,6 +2148,7 @@ Newest first. Every design change adds a line here in the same commit.
 
 | Date | Change | Where |
 |---|---|---|
+| 2026-12-30 | Form fields show focus with a blue border only; the ring around them is gone (14.3) | `aback-ui` |
 | 2026-11-29 | Aback UI: `Grid joined` ships the 6.8 recipe as a prop; `--stage` and `--inverse` tokens (from the Aback Sign hero) with a pale focus ring inside them; abackui.com opens with the blue-stage hero and joins its card grids | `aback-ui` |
 | 2026-11-22 | Card grids joined: no gaps, neighbouring cards share one 1px border, the hovered card comes to the front (6.8). Shipped on Aback Tools for tool cards; category tiles, related tools, blog cards and stat tiles follow | Aback Tools `production` (`d9d8460dd`, `70591c898`) |
 | 2026-11-17 | This file rewritten for the revamp: Aback UI (abackui.com, `@aback-ui/ui`, `@aback-ui/tokens`, `aback-ui` CLI, 0.6.0) named as the system with install rules and this repo's adoption status; new token values; category accents; bare icons; new shell, search, homepage, hub and sponsor specs; contrast re-measured; backlog split into revamp findings and the October audit; product family appendix | `DESIGN.md` |

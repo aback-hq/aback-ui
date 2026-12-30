@@ -7,9 +7,10 @@ const selectClassName = [
   // 16px on touch screens: iOS zooms the page into a field with smaller text.
   "h-9 w-full appearance-none truncate border border-input bg-background px-3 pr-9 text-sm text-foreground shadow-xs pointer-coarse:text-base",
   "outline-none transition-[color,background-color,border-color,box-shadow] duration-200",
-  "hover:border-foreground/30 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  // As on a text field, a click can count as focus, so the border alone shows it.
+  "hover:border-foreground/30 focus-visible:border-focus-ring",
   "disabled:cursor-not-allowed disabled:opacity-50",
-  "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive",
+  "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive",
 ].join(" ");
 
 const selectSizes = { sm: "h-8 pl-2.5 pr-8", default: "" } as const;

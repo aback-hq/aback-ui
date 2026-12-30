@@ -8,9 +8,10 @@ const inputClassName = [
   "outline-none transition-[color,background-color,border-color,box-shadow] duration-200",
   "placeholder:text-muted-foreground",
   "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
-  "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  // A click focuses a text field too, so the border alone shows it: no ring pops up around the box.
+  "focus-visible:border-focus-ring",
   "disabled:cursor-not-allowed disabled:opacity-50",
-  "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive",
+  "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive",
   "dark:bg-input/30",
 ].join(" ");
 
