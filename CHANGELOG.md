@@ -2,11 +2,17 @@
 
 All notable changes are recorded here. The project is pre-1.0; minor versions may include API changes with migration notes.
 
-## Unreleased
+## 0.8.1 - December 2026
+
+Two small fixes. Nothing is removed and no API changes: update `@aback-ui/ui` and `@aback-ui/tokens` together.
 
 ### Changed
 
 - **No ring pops up around a text field.** Browsers treat a click in a text field as keyboard focus, so `Input`, `Textarea`, `InputGroup`, `Select`, and everything built on them drew a blue ring on every click. The field's own border turns blue instead, and `Combobox` matches. Buttons, links, and checkboxes keep their ring for keyboard use, and Windows contrast themes keep their outline. If you copied these components, run `npx aback-ui@latest diff input textarea input-group select combobox theme` to see the change.
+
+### Fixed
+
+- **Two scrolling tables on one page no longer share a name.** A `Table` that scrolls sideways is a named region. Without a label or a caption every one was called "Table"; now the name comes from its first three column headers, such as "Table: Event, Time, Partner". A caption or an `aria-label` is still better.
 
 ## 0.8.0 - December 2026
 

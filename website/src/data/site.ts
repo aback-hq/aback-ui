@@ -12,7 +12,7 @@ export const site = {
   repository: "https://github.com/aback-hq/aback-ui",
   npm: "https://www.npmjs.com/package/@aback-ui/ui",
   /** The version this site documents: what the packages in this repository are. */
-  version: "0.8.0",
+  version: "0.8.1",
   /**
    * The newest version on npm. While it is behind `version`, the pages say
    * so, and new items show a command that works before the release. Set it to
