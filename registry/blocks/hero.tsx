@@ -45,7 +45,7 @@ export function HeroBlock({
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="border-b border-separator">
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-14 md:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-4 py-14 md:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
         <div className="flex flex-col items-start">
           {announcement ? (
             <a
@@ -90,7 +90,7 @@ export function HeroBlock({
           {note ? <p className="mt-3 text-xs text-muted-foreground">{note}</p> : null}
 
           {highlights.length ? (
-            <ul className="mt-6 grid gap-x-6 gap-y-2 text-sm text-muted-foreground sm:grid-cols-2">
+            <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-2 text-sm text-muted-foreground sm:grid-cols-2">
               {highlights.map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <IconCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-icon" />

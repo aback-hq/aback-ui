@@ -1,0 +1,18 @@
+{
+  "$schema": "https://abackui.com/schema/registry-item.json",
+  "name": "return-focus",
+  "type": "registry:lib",
+  "title": "Return focus",
+  "description": "Gives focus back to whatever opened an overlay, with or without a trigger.",
+  "meta": {
+    "since": "0.8.0"
+  },
+  "files": [
+    {
+      "path": "lib/return-focus.ts",
+      "content": "import * as React from \"react\";\n\n/**\n * The element to go back to when an overlay closes. A menu item that opened it\n * is gone by then, so this climbs to the button of the menu it was in.\n */\nfunction findOpener(): HTMLElement | null {\n  if (typeof document === \"undefined\") return null;\n  let element = document.activeElement;\n  for (let menu = element?.closest('[role=\"menu\"]'); menu; menu = element?.closest('[role=\"menu\"]')) {\n    const button = document.getElementById(menu.getAttribute(\"aria-labelledby\") ?? \"\");\n    if (!button) break;\n    element = button;\n  }\n  return element instanceof HTMLElement && element !== document.body ? element : null;\n}\n\n/**\n * Gives focus back to whatever had it when an overlay opened. Radix returns\n * focus to the overlay's trigger, and one opened from state has none, which\n * would leave a keyboard user at the top of the page.\n *\n * Call it in a component that mounts when the overlay opens, and pass the\n * result as `onCloseAutoFocus`. Your own handler runs first, and preventing\n * the event's default keeps full control.\n */\nexport function useReturnFocus(onCloseAutoFocus?: (event: Event) => void) {\n  // Read in the first render, before a field with autoFocus inside takes focus.\n  const [opener] = React.useState(findOpener);\n\n  return (event: Event) => {\n    onCloseAutoFocus?.(event);\n    if (event.defaultPrevented || !opener?.isConnected) return;\n    // Focus is already somewhere: the person clicked another field beside a\n    // non-modal dialog, or the next dialog has opened. Leave it there.\n    const active = document.activeElement;\n    if (active && active !== document.body) return;\n    event.preventDefault();\n    opener.focus();\n  };\n}\n",
+      "type": "registry:lib",
+      "target": "lib/return-focus.ts"
+    }
+  ]
+}

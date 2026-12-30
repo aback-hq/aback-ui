@@ -57,7 +57,8 @@ function subscribe(storageKey: string, onChange: () => void) {
   }
 
   function onStorage(event: StorageEvent) {
-    if (event.key !== storageKey) return;
+    // The key is null when another tab clears all of its storage.
+    if (event.key !== null && event.key !== storageKey) return;
     applyTheme(resolve(readPreference(storageKey)));
     onChange();
   }
@@ -125,7 +126,7 @@ type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => { ready: Promise<void> };
 };
 
-const REVEAL_DURATION = 500;
+const REVEAL_DURATION = 600;
 
 /**
  * Runs `update` inside a view transition and grows the new theme from a circle

@@ -4,16 +4,17 @@ import path from "node:path";
 import {
   detectAlias,
   detectFramework,
-  detectTailwindMajor,
   existsPath,
   loadConfig,
   readPackageJson,
   readTsconfig,
-  resolveAlias,
-  resolveInstallDirs,
+  resolveInstallLayout,
+  resolveModuleFile,
 } from "./config.js";
-import { safeJoin, toPosix } from "./paths.js";
+import { relativeImport, safeJoin, toPosix } from "./paths.js";
+import { findTheme, starterStyles } from "./stylesheet.js";
 import type { AbackConfig } from "./types.js";
+import { detectVersion, findLockfiles } from "./workspace.js";
 
 export type DoctorStatus = "pass" | "warn" | "fail" | "skip";
 
@@ -48,8 +49,6 @@ export interface DoctorOptions {
 
 const MINIMUM_NODE = { major: 20, minor: 9 } as const;
 
-const LOCKFILES = ["bun.lock", "bun.lockb", "pnpm-lock.yaml", "yarn.lock", "package-lock.json"];
-
 function compareVersions(actual: string, minimum: { major: number; minor: number }): boolean {
   const [major = 0, minor = 0] = actual.split(".").map((part) => Number.parseInt(part, 10));
   return major > minimum.major || (major === minimum.major && minor >= minimum.minor);
@@ -57,23 +56,6 @@ function compareVersions(actual: string, minimum: { major: number; minor: number
 
 function relative(root: string, absolute: string): string {
   return toPosix(path.relative(root, absolute)) || ".";
-}
-
-/**
- * Resolve an aliased module the way a bundler would: the alias points at a
- * module name, not a file, so `@/lib/utils` must find `utils.ts` as well as
- * `utils/index.ts`.
- */
-async function resolveModuleFile(base: string): Promise<string | null> {
-  for (const extension of ["", ".ts", ".tsx", ".js", ".jsx"]) {
-    const candidate = `${base}${extension}`;
-    if (await existsPath(candidate)) return candidate;
-  }
-  for (const index of ["index.ts", "index.tsx", "index.js", "index.jsx"]) {
-    const candidate = path.join(base, index);
-    if (await existsPath(candidate)) return candidate;
-  }
-  return null;
 }
 
 /**
@@ -135,8 +117,37 @@ export async function diagnoseProject(options: DoctorOptions): Promise<DoctorRep
         : `Detected ${framework}.`,
     );
 
-    const tailwind = detectTailwindMajor(pkg);
-    if (tailwind === null) {
+    const react = await detectVersion(root, pkg, "react");
+    if (!react) {
+      add(
+        "react",
+        "React",
+        "fail",
+        "React is not in dependencies or devDependencies.",
+        "Install react and react-dom 19: the components use React 19 APIs.",
+      );
+    } else if (react.major === null) {
+      add(
+        "react",
+        "React",
+        "warn",
+        `The version behind "${react.declared}" could not be read.`,
+        "Install your dependencies, then check that React is version 19.",
+      );
+    } else if (react.major < 19) {
+      add(
+        "react",
+        "React",
+        "fail",
+        `React ${react.major} is installed; 19 is required.`,
+        "Upgrade react and react-dom to 19: the components use React 19 APIs.",
+      );
+    } else {
+      add("react", "React", "pass", `${react.major} detected.`);
+    }
+
+    const tailwind = await detectVersion(root, pkg, "tailwindcss");
+    if (!tailwind) {
       add(
         "tailwind",
         "Tailwind CSS",
@@ -144,16 +155,24 @@ export async function diagnoseProject(options: DoctorOptions): Promise<DoctorRep
         "Tailwind CSS is not in dependencies or devDependencies.",
         "Install Tailwind CSS v4: the Aback theme uses @theme inline.",
       );
-    } else if (tailwind < 4) {
+    } else if (tailwind.major === null) {
+      add(
+        "tailwind",
+        "Tailwind CSS",
+        "warn",
+        `The version behind "${tailwind.declared}" could not be read.`,
+        "Install your dependencies, then check that Tailwind CSS is v4.",
+      );
+    } else if (tailwind.major < 4) {
       add(
         "tailwind",
         "Tailwind CSS",
         "fail",
-        `Tailwind CSS v${tailwind} is installed; v4 is required.`,
+        `Tailwind CSS v${tailwind.major} is installed; v4 is required.`,
         "Upgrade to Tailwind CSS v4 before installing components.",
       );
     } else {
-      add("tailwind", "Tailwind CSS", "pass", `v${tailwind} detected.`);
+      add("tailwind", "Tailwind CSS", "pass", `v${tailwind.major} detected.`);
     }
   }
 
@@ -203,12 +222,21 @@ export async function diagnoseProject(options: DoctorOptions): Promise<DoctorRep
 
     const tsconfig = await readTsconfig(root);
     const alias = detectAlias(tsconfig, root);
-    if (alias) {
+    const { dirs, unresolved } = await resolveInstallLayout(root, config);
+    if (alias && unresolved.length > 0) {
+      add(
+        "aliases",
+        "Path aliases",
+        "warn",
+        `No path mapping covers ${unresolved.map(({ key, configured }) => `aliases.${key} "${configured}"`).join(", ")}.`,
+        `Change aback-ui.json to match tsconfig.json. Until then add uses ${unresolved.map(({ used }) => used).join(", ")}.`,
+      );
+    } else if (alias) {
       add(
         "aliases",
         "Path aliases",
         "pass",
-        `${alias.prefix} resolves to ${relative(root, alias.base)}.`,
+        `${alias.prefix} resolves to ${alias.base === root ? "the project root" : relative(root, alias.base)}.`,
       );
     } else {
       add(
@@ -221,9 +249,9 @@ export async function diagnoseProject(options: DoctorOptions): Promise<DoctorRep
     }
 
     const utilsAlias = config.aliases?.utils;
-    const utilsTarget = utilsAlias ? resolveAlias(utilsAlias, tsconfig, root) : null;
-    const utilsFile = utilsTarget ? await resolveModuleFile(utilsTarget.absolute) : null;
-    if (!utilsTarget) {
+    const utilsModule = dirs.utils.replace(/\.tsx?$/, "");
+    const utilsFile = await resolveModuleFile(utilsModule);
+    if (!utilsAlias || unresolved.some(({ key }) => key === "utils")) {
       add(
         "utils",
         "Class utility",
@@ -238,10 +266,13 @@ export async function diagnoseProject(options: DoctorOptions): Promise<DoctorRep
         "utils",
         "Class utility",
         "warn",
-        `${relative(root, utilsTarget.absolute)} is missing.`,
+        `${relative(root, utilsModule)} is missing.`,
         "Run `aback-ui add utils` to restore the cn() helper.",
       );
     }
+
+    const themeFile = path.join(dirs.styles, "aback.css");
+    let theme: Awaited<ReturnType<typeof findTheme>> = null;
 
     const cssRelative = config.tailwind?.css;
     if (!cssRelative) {
@@ -270,32 +301,49 @@ export async function diagnoseProject(options: DoctorOptions): Promise<DoctorRep
             "Correct tailwind.css in aback-ui.json, or create the file.",
           );
         } else {
-          const css = await readFile(cssPath, "utf8");
-          if (css.includes("aback.css") || css.includes("@theme inline")) {
-            add("css", "Global stylesheet", "pass", `${cssRelative} imports Aback styles.`);
-          } else {
+          theme = await findTheme(cssPath);
+          const starter = starterStyles(await readFile(cssPath, "utf8"));
+          if (!theme) {
             add(
               "css",
               "Global stylesheet",
               "warn",
-              `${cssRelative} does not reference aback.css.`,
-              'Add @import "./styles/aback.css"; after the Tailwind import.',
+              `${cssRelative} does not import the Aback theme.`,
+              `Add @import "${relativeImport(cssPath, themeFile)}"; after the Tailwind import.`,
             );
+          } else if (theme !== "inline" && starter.length > 0) {
+            add(
+              "css",
+              "Global stylesheet",
+              "warn",
+              `${cssRelative} still has starter styles that override the Aback theme: ${starter.join(", ")}.`,
+              "Delete them. The theme sets the page colours, the fonts, and dark mode.",
+            );
+          } else {
+            add("css", "Global stylesheet", "pass", `${cssRelative} loads the Aback theme.`);
           }
         }
       }
     }
 
-    const dirs = await resolveInstallDirs(root, config);
-    const themeFile = path.join(dirs.styles, "aback.css");
-    if (await existsPath(themeFile)) {
-      add("theme", "Aback theme", "pass", `${relative(root, themeFile)} exists.`);
+    // The theme is wherever the stylesheet loads it from. Before it is
+    // imported, that is the file init writes.
+    const imported =
+      theme && theme !== "inline" && theme.specifier.startsWith(".")
+        ? path.resolve(path.dirname(theme.from), theme.specifier)
+        : themeFile;
+    if (theme === "inline") {
+      add("theme", "Aback theme", "pass", `Defined in ${cssRelative}.`);
+    } else if (theme && !theme.specifier.startsWith(".")) {
+      add("theme", "Aback theme", "pass", `Loaded from ${theme.specifier}.`);
+    } else if (await existsPath(imported)) {
+      add("theme", "Aback theme", "pass", `${relative(root, imported)} exists.`);
     } else {
       add(
         "theme",
         "Aback theme",
         "warn",
-        `${relative(root, themeFile)} is missing.`,
+        `${relative(root, imported)} is missing.`,
         "Run `aback-ui add theme` to install the semantic tokens.",
       );
     }
@@ -339,22 +387,21 @@ export async function diagnoseProject(options: DoctorOptions): Promise<DoctorRep
     }
   }
 
-  const locks = [];
-  for (const lock of LOCKFILES) {
-    if (await existsPath(path.join(root, lock))) locks.push(lock);
-  }
-  if (locks.length > 1) {
+  const locks = await findLockfiles(root);
+  // In a workspace the lockfile sits above the app.
+  const where = locks && locks.directory !== root ? ` (in ${relative(root, locks.directory)})` : "";
+  if (!locks) {
+    add("lockfile", "Package manager", "skip", "No lockfile found.");
+  } else if (locks.files.length > 1) {
     add(
       "lockfile",
       "Package manager",
       "warn",
-      `Multiple lockfiles found: ${locks.join(", ")}.`,
+      `Multiple lockfiles found${where}: ${locks.files.join(", ")}.`,
       "Keep the lockfile for the package manager you use and remove the others.",
     );
-  } else if (locks.length === 1) {
-    add("lockfile", "Package manager", "pass", `Using ${locks[0]}.`);
   } else {
-    add("lockfile", "Package manager", "skip", "No lockfile found.");
+    add("lockfile", "Package manager", "pass", `Using ${locks.files[0]}${where}.`);
   }
 
   const summary: DoctorSummary = {

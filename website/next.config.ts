@@ -6,6 +6,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "export",
   poweredByHeader: false,
+  // The repository has its own AGENTS.md; `next dev` would write another one here.
+  agentRules: false,
   transpilePackages: ["@aback-ui/ui"],
   experimental: {
     optimizePackageImports: ["@tabler/icons-react"],

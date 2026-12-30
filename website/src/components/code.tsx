@@ -4,6 +4,7 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { CopyButton, cn } from "@aback-ui/ui";
 
 import { CodeCollapse } from "@/components/code-collapse";
+import { ScrollRegion } from "@/components/scroll-region";
 
 // Highlighting runs on the server at build time. Visitors receive plain
 // markup with two CSS variables per token, so no highlighter ships to the
@@ -89,19 +90,18 @@ export async function Code({
   const html = await highlight(code, language);
   const lineCount = code.replace(/\n$/, "").split("\n").length;
   const collapsible = collapseAfter !== undefined && lineCount > collapseAfter;
-  // The figure is named by its caption; the scroll area only needs to be
-  // reachable by keyboard so a long line can be scrolled.
   const body = (
-    <div
-      tabIndex={0}
-      className="docs-code overflow-x-auto p-4 font-mono text-[13px] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
-      dangerouslySetInnerHTML={{ __html: html }}
+    <ScrollRegion
+      label={filename ?? "Code sample"}
+      html={html}
+      className="docs-code p-4 font-mono text-[13px] leading-relaxed"
     />
   );
 
   return (
     <figure
       data-slot="code-block"
+      data-language={language}
       className={cn("min-w-0 overflow-hidden border border-border bg-code", className)}
     >
       <figcaption className="flex min-h-10 items-center justify-between gap-3 border-b border-border bg-background px-4 py-1">

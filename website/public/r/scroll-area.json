@@ -4,11 +4,17 @@
   "type": "registry:ui",
   "title": "Scroll Area",
   "description": "A focusable, themed scroll container for long lists and panels.",
+  "keywords": [
+    "scrollbar",
+    "overflow",
+    "scroll"
+  ],
   "dependencies": [
     "radix-ui"
   ],
   "registryDependencies": [
-    "https://abackui.com/r/utils.json"
+    "https://abackui.com/r/utils.json",
+    "https://abackui.com/r/use-overflow.json"
   ],
   "categories": [
     "Layout"
@@ -17,7 +23,7 @@
   "files": [
     {
       "path": "components/ui/scroll-area.tsx",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ScrollArea as ScrollAreaPrimitive } from \"radix-ui\";\n\nimport { cn } from \"@/lib/utils\";\n\ntype ScrollbarVisibility = NonNullable<\n  React.ComponentProps<typeof ScrollAreaPrimitive.Root>[\"type\"]\n>;\n\nexport interface ScrollAreaProps\n  extends React.ComponentProps<typeof ScrollAreaPrimitive.Root> {\n  /** When the custom scrollbar is visible. Defaults to Radix's hover behavior. */\n  scrollbarVisibility?: ScrollbarVisibility;\n}\n\nfunction ScrollArea({\n  className,\n  children,\n  scrollbarVisibility = \"hover\",\n  \"aria-label\": ariaLabel,\n  \"aria-labelledby\": ariaLabelledBy,\n  ...props\n}: ScrollAreaProps) {\n  return (\n    <ScrollAreaPrimitive.Root\n      data-slot=\"scroll-area\"\n      type={scrollbarVisibility}\n      className={cn(\"relative overflow-hidden\", className)}\n      {...props}\n    >\n      <ScrollAreaPrimitive.Viewport\n        data-slot=\"scroll-area-viewport\"\n        tabIndex={0}\n        role={ariaLabel || ariaLabelledBy ? \"region\" : undefined}\n        aria-label={ariaLabel}\n        aria-labelledby={ariaLabelledBy}\n        className=\"size-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring\"\n      >\n        {children}\n      </ScrollAreaPrimitive.Viewport>\n      <ScrollAreaPrimitive.Scrollbar\n        data-slot=\"scroll-area-scrollbar\"\n        orientation=\"vertical\"\n        className=\"flex touch-none select-none border-l border-transparent p-px transition-colors\"\n      >\n        <ScrollAreaPrimitive.Thumb\n          data-slot=\"scroll-area-thumb\"\n          className=\"relative flex-1 bg-scrollbar-thumb hover:bg-scrollbar-thumb-hover\"\n        />\n      </ScrollAreaPrimitive.Scrollbar>\n      <ScrollAreaPrimitive.Corner />\n    </ScrollAreaPrimitive.Root>\n  );\n}\n\nexport { ScrollArea };\n",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ScrollArea as ScrollAreaPrimitive } from \"radix-ui\";\n\nimport { useOverflow } from \"@/lib/use-overflow\";\nimport { cn } from \"@/lib/utils\";\n\ntype ScrollbarVisibility = NonNullable<\n  React.ComponentProps<typeof ScrollAreaPrimitive.Root>[\"type\"]\n>;\n\nexport interface ScrollAreaProps\n  extends React.ComponentProps<typeof ScrollAreaPrimitive.Root> {\n  /** When the custom scrollbar is visible. Defaults to Radix's hover behavior. */\n  scrollbarVisibility?: ScrollbarVisibility;\n  /** The directions that scroll. */\n  orientation?: \"vertical\" | \"horizontal\" | \"both\";\n}\n\nfunction Scrollbar({ orientation }: { orientation: \"vertical\" | \"horizontal\" }) {\n  return (\n    <ScrollAreaPrimitive.Scrollbar\n      data-slot=\"scroll-area-scrollbar\"\n      orientation={orientation}\n      className={cn(\n        \"flex touch-none select-none p-px transition-colors\",\n        orientation === \"vertical\" ? \"h-full w-2.5\" : \"h-2.5 w-full flex-col\",\n      )}\n    >\n      <ScrollAreaPrimitive.Thumb\n        data-slot=\"scroll-area-thumb\"\n        className=\"relative flex-1 bg-scrollbar-thumb hover:bg-scrollbar-thumb-hover\"\n      />\n    </ScrollAreaPrimitive.Scrollbar>\n  );\n}\n\n/**\n * A box that scrolls with themed scrollbars. While its content overflows it\n * is a Tab stop, so the arrow keys can scroll it; when everything fits it is\n * not. Name it with `aria-label` to announce it as a region.\n */\n\nfunction ScrollArea({\n  className,\n  children,\n  scrollbarVisibility = \"hover\",\n  orientation = \"vertical\",\n  \"aria-label\": ariaLabel,\n  \"aria-labelledby\": ariaLabelledBy,\n  ...props\n}: ScrollAreaProps) {\n  const viewport = React.useRef<HTMLDivElement>(null);\n  const overflows = useOverflow(viewport);\n\n  return (\n    <ScrollAreaPrimitive.Root\n      data-slot=\"scroll-area\"\n      type={scrollbarVisibility}\n      className={cn(\"relative overflow-hidden\", className)}\n      {...props}\n    >\n      <ScrollAreaPrimitive.Viewport\n        ref={viewport}\n        data-slot=\"scroll-area-viewport\"\n        tabIndex={overflows ? 0 : undefined}\n        role={ariaLabel || ariaLabelledBy ? \"region\" : undefined}\n        aria-label={ariaLabel}\n        aria-labelledby={ariaLabelledBy}\n        className=\"size-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring\"\n      >\n        {children}\n      </ScrollAreaPrimitive.Viewport>\n      {orientation !== \"horizontal\" ? <Scrollbar orientation=\"vertical\" /> : null}\n      {orientation !== \"vertical\" ? <Scrollbar orientation=\"horizontal\" /> : null}\n      <ScrollAreaPrimitive.Corner />\n    </ScrollAreaPrimitive.Root>\n  );\n}\n\nexport { ScrollArea };\n",
       "type": "registry:ui",
       "target": "components/ui/scroll-area.tsx"
     }

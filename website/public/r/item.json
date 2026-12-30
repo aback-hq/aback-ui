@@ -4,6 +4,12 @@
   "type": "registry:ui",
   "title": "Item",
   "description": "A row of media, title, description, and actions for feature lists, link cards, and file rows.",
+  "keywords": [
+    "list item",
+    "row",
+    "media object",
+    "link card"
+  ],
   "dependencies": [
     "class-variance-authority",
     "radix-ui"
@@ -15,12 +21,6 @@
     "Data Display"
   ],
   "docs": "https://abackui.com/docs/components/item",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/item.tsx",

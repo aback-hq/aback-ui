@@ -96,7 +96,7 @@ function Step({
           <span className="before:content-[counter(step)]" />
         )}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1 break-words">
         <p
           className={cn(
             "text-sm font-semibold",

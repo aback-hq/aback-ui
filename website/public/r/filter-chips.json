@@ -1,0 +1,38 @@
+{
+  "$schema": "https://abackui.com/schema/registry-item.json",
+  "name": "filter-chips",
+  "type": "registry:ui",
+  "title": "Filter Chips",
+  "description": "Filters that switch on and off above a list, one at a time or several, with counts and icons.",
+  "keywords": [
+    "filter pills",
+    "tags",
+    "choice chips",
+    "facets",
+    "filter bar",
+    "toggle chips",
+    "categories"
+  ],
+  "dependencies": [
+    "@tabler/icons-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://abackui.com/r/utils.json"
+  ],
+  "categories": [
+    "Forms"
+  ],
+  "docs": "https://abackui.com/docs/components/filter-chips",
+  "meta": {
+    "since": "0.8.0"
+  },
+  "files": [
+    {
+      "path": "components/ui/filter-chips.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { ToggleGroup as ToggleGroupPrimitive } from \"radix-ui\";\nimport { IconCheck } from \"@tabler/icons-react\";\n\nimport { cn } from \"@/lib/utils\";\n\nconst ScrollContext = React.createContext(false);\n\nexport type FilterChipsProps = React.ComponentProps<typeof ToggleGroupPrimitive.Root> & {\n  /** What the chips filter by, such as \"Status\". With a visible heading, use `aria-labelledby` instead. */\n  label?: string;\n  /** Keeps the chips on one row that scrolls sideways on a phone. Without it they wrap. */\n  scroll?: boolean;\n};\n\n// Root is a single/multiple discriminated union; the wrapper keeps the same\n// contract and forwards `type` untouched.\nconst FilterChipsRoot = ToggleGroupPrimitive.Root as React.ComponentType<\n  Omit<FilterChipsProps, \"label\" | \"scroll\">\n>;\n\n/**\n * Filters for the list below them: each chip is on or off, and pressing one\n * that is on clears it. `type=\"single\"` allows one choice at a time and gives\n * `onValueChange` an empty string when it is cleared; `type=\"multiple\"` allows\n * any number and gives it an array.\n *\n * The group is one Tab stop and the arrow keys move along it.\n */\nfunction FilterChips({ label, scroll = false, className, ref, ...props }: FilterChipsProps) {\n  const row = React.useRef<HTMLDivElement>(null);\n  React.useImperativeHandle(ref, () => row.current!, []);\n\n  // Start with the first choice in view, for a page that opens already filtered.\n  React.useEffect(() => {\n    const element = row.current;\n    const chosen = element?.querySelector<HTMLElement>(\"[data-state=on]\");\n    if (!element || !chosen || element.scrollWidth <= element.clientWidth) return;\n    const offset = chosen.getBoundingClientRect().left - element.getBoundingClientRect().left;\n    element.scrollLeft += offset - (element.clientWidth - chosen.offsetWidth) / 2;\n  }, []);\n\n  return (\n    <ScrollContext.Provider value={scroll}>\n      <FilterChipsRoot\n        ref={row}\n        data-slot=\"filter-chips\"\n        data-scroll={scroll ? \"\" : undefined}\n        aria-label={label}\n        className={cn(\n          \"flex min-w-0 flex-wrap items-center gap-2\",\n          // The padding leaves room for a focus ring, which a scroll box cuts off.\n          scroll &&\n            \"max-sm:-m-1 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:p-1 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden\",\n          className,\n        )}\n        {...props}\n      />\n    </ScrollContext.Provider>\n  );\n}\n\nexport interface FilterChipProps\n  extends Omit<React.ComponentProps<typeof ToggleGroupPrimitive.Item>, \"asChild\"> {\n  /** How many results the filter has. Read out after the label, as in \"Forms, 18\". */\n  count?: number | string;\n  /** A 16px icon before the label. Decorative. */\n  icon?: React.ReactNode;\n}\n\nfunction FilterChip({ count, icon, className, children, ...props }: FilterChipProps) {\n  const scroll = React.useContext(ScrollContext);\n  return (\n    <ToggleGroupPrimitive.Item\n      data-slot=\"filter-chip\"\n      className={cn(\n        \"group/filter-chip relative inline-flex min-h-8 max-w-full items-center gap-1.5 border border-border bg-card px-3 py-1 text-left text-sm font-medium text-foreground pointer-coarse:min-h-9\",\n        \"outline-none transition-colors duration-150 hover:border-foreground/30\",\n        \"focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background\",\n        \"disabled:pointer-events-none disabled:opacity-50\",\n        \"data-[state=on]:border-primary data-[state=on]:bg-brand-wash data-[state=on]:text-link\",\n        \"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n        scroll && \"max-sm:max-w-none max-sm:shrink-0 max-sm:whitespace-nowrap\",\n        className,\n      )}\n      {...props}\n    >\n      {icon ? (\n        <span\n          aria-hidden=\"true\"\n          data-slot=\"filter-chip-icon\"\n          className=\"flex shrink-0 text-muted-foreground group-data-[state=on]/filter-chip:text-current\"\n        >\n          {icon}\n        </span>\n      ) : null}\n      <span className=\"min-w-0 break-words\">{children}</span>\n      {count !== undefined ? (\n        <>\n          {/* The comma makes a screen reader pause between the label and the number. */}\n          <span className=\"sr-only\">{`, ${count}`}</span>\n          <span\n            aria-hidden=\"true\"\n            data-slot=\"filter-chip-count\"\n            className=\"shrink-0 text-xs font-normal text-muted-foreground tabular-nums group-data-[state=on]/filter-chip:text-current\"\n          >\n            {count}\n          </span>\n        </>\n      ) : null}\n      {/* A tick in the corner, so the choice is not shown by colour alone and\n          the chips beside it do not move when it is made. */}\n      <span\n        aria-hidden=\"true\"\n        data-slot=\"filter-chip-check\"\n        className=\"absolute -top-px -right-px hidden size-3 items-center justify-center bg-primary text-primary-foreground group-data-[state=on]/filter-chip:flex\"\n      >\n        <IconCheck stroke={3} className=\"size-2.5\" />\n      </span>\n    </ToggleGroupPrimitive.Item>\n  );\n}\n\nexport { FilterChips, FilterChip };\n",
+      "type": "registry:ui",
+      "target": "components/ui/filter-chips.tsx"
+    }
+  ]
+}

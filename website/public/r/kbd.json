@@ -4,6 +4,11 @@
   "type": "registry:ui",
   "title": "Kbd",
   "description": "A keycap for documenting shortcuts.",
+  "keywords": [
+    "keyboard shortcut",
+    "keycap",
+    "hotkey"
+  ],
   "registryDependencies": [
     "https://abackui.com/r/utils.json"
   ],
@@ -11,15 +16,6 @@
     "Foundation"
   ],
   "docs": "https://abackui.com/docs/components/kbd",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch",
-      "aback-pdf",
-      "aback-images",
-      "aback-jobs"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/kbd.tsx",

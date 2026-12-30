@@ -1,25 +1,56 @@
+"use client";
+
 import * as React from "react";
 
+import { useOverflow } from "../lib/use-overflow";
 import { cn } from "../lib/utils";
 
 export interface TableProps extends React.ComponentProps<"table"> {
-  /** Props for the horizontally scrollable container, which is keyboard focusable. */
+  /** Props for the container that scrolls sideways when the table is wider than the page. */
   containerProps?: React.ComponentProps<"div">;
 }
 
+/**
+ * A data table in a container that scrolls sideways when it has to. While it
+ * scrolls, the container is a Tab stop and a named region, so a keyboard can
+ * reach the hidden columns; when everything fits it is neither. The region
+ * takes its name from `containerProps`, the table's own label, or its caption.
+ */
 function Table({ className, containerProps, ...props }: TableProps) {
   const {
     className: containerClassName,
     tabIndex,
+    role,
+    ref: containerRef,
+    "aria-label": containerLabel,
+    "aria-labelledby": containerLabelledBy,
     ...containerRest
   } = containerProps ?? {};
+  const container = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(containerRef, () => container.current!, []);
+  const scrolls = useOverflow(container);
+  const [caption, setCaption] = React.useState<string>();
+
+  React.useEffect(() => {
+    if (scrolls) setCaption(container.current?.querySelector("caption")?.textContent?.trim() || undefined);
+  }, [scrolls]);
+
+  const labelledBy = containerLabelledBy ?? (containerLabel ? undefined : props["aria-labelledby"]);
+  const label = labelledBy ? undefined : (containerLabel ?? props["aria-label"] ?? caption ?? "Table");
 
   return (
     <div
       {...containerRest}
+      ref={container}
       data-slot="table-container"
-      tabIndex={tabIndex ?? 0}
-      className={cn("relative w-full overflow-x-auto", containerClassName)}
+      tabIndex={tabIndex ?? (scrolls ? 0 : undefined)}
+      role={role ?? (scrolls ? "region" : undefined)}
+      aria-label={scrolls || role ? label : undefined}
+      aria-labelledby={scrolls || role ? labelledBy : undefined}
+      className={cn(
+        "relative w-full overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
+        containerClassName,
+      )}
     >
       <table
         data-slot="table"
@@ -73,13 +104,19 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   );
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+export interface TableHeadProps extends React.ComponentProps<"th"> {
+  /** Lines up with a column of numbers. Set it on the column's cells too. */
+  numeric?: boolean;
+}
+
+function TableHead({ numeric = false, className, ...props }: TableHeadProps) {
   return (
     <th
       data-slot="table-head"
       scope="col"
       className={cn(
-        "h-9 whitespace-nowrap px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground",
+        "h-9 whitespace-nowrap px-3 align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground",
+        numeric ? "text-right" : "text-left",
         className,
       )}
       {...props}
@@ -87,11 +124,16 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   );
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+export interface TableCellProps extends React.ComponentProps<"td"> {
+  /** Right-aligned, with digits of equal width, so a column of numbers can be compared. */
+  numeric?: boolean;
+}
+
+function TableCell({ numeric = false, className, ...props }: TableCellProps) {
   return (
     <td
       data-slot="table-cell"
-      className={cn("px-3 py-3 align-middle text-foreground", className)}
+      className={cn("px-3 py-3 align-middle text-foreground", numeric && "text-right tabular-nums", className)}
       {...props}
     />
   );

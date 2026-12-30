@@ -16,12 +16,15 @@ export function ComponentPreview({
   preview,
   code,
   label,
+  compact = false,
   className,
 }: {
   preview: React.ReactNode;
   code: React.ReactNode;
   /** Names the tab list, such as "Button example". */
   label: string;
+  /** A smaller stage, for one of several examples on a page. */
+  compact?: boolean;
   className?: string;
 }) {
   return (
@@ -39,7 +42,12 @@ export function ComponentPreview({
         </TabsList>
       </div>
       <TabsContent value="preview" className="mt-4">
-        <div className="relative flex min-h-[22rem] items-center justify-center overflow-x-auto border border-border bg-background p-6 sm:p-10">
+        <div
+          className={cn(
+            "relative flex items-center justify-center overflow-x-auto border border-border bg-background",
+            compact ? "min-h-40 p-5 sm:p-8" : "min-h-[22rem] p-6 sm:p-10",
+          )}
+        >
           <div aria-hidden="true" className="docs-grid-lines docs-grid-fade pointer-events-none absolute inset-0 opacity-60" />
           <div className="relative flex w-full justify-center">{preview}</div>
         </div>

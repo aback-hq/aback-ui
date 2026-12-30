@@ -4,6 +4,11 @@
   "type": "registry:block",
   "title": "Search Hero",
   "description": "A home or directory opening: h1, a large search field with a search dialog, popular links, and category cards.",
+  "keywords": [
+    "directory",
+    "search page",
+    "landing page"
+  ],
   "dependencies": [
     "@tabler/icons-react"
   ],
@@ -16,11 +21,6 @@
     "Marketing"
   ],
   "docs": "https://abackui.com/docs/blocks/search-hero",
-  "meta": {
-    "usedIn": [
-      "aback-tools"
-    ]
-  },
   "files": [
     {
       "path": "components/blocks/search-hero.tsx",

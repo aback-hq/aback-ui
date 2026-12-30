@@ -2,8 +2,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { existsPath } from "./config.js";
+import { normalizeNewlines, projectContent } from "./imports.js";
 import { resolveTargetPath, toPosix } from "./paths.js";
-import type { InstallDirs, RegistryItem } from "./types.js";
+import type { ImportAliases, InstallDirs, RegistryItem } from "./types.js";
 
 export type DiffLineType = "add" | "remove" | "context";
 
@@ -67,17 +68,19 @@ export function diffLines(before: string, after: string): DiffLine[] {
 export interface DiffItemsOptions {
   projectRoot: string;
   dirs: InstallDirs;
+  aliases: ImportAliases;
   items: RegistryItem[];
 }
 
 /**
- * Compare the files currently on disk with the registry version. The diff is
- * written from the installed file (`-`) to the registry file (`+`), so it says
- * what reinstalling would change.
+ * Compare the files currently on disk with the registry version, as `add`
+ * would write it here. The diff goes from the installed file (`-`) to the
+ * registry file (`+`), so it says what reinstalling would change.
  */
 export async function diffItems({
   projectRoot,
   dirs,
+  aliases,
   items,
 }: DiffItemsOptions): Promise<FileDiff[]> {
   const results: FileDiff[] = [];
@@ -99,8 +102,9 @@ export async function diffItems({
         continue;
       }
 
-      const installed = await readFile(absolutePath, "utf8");
-      if (installed === file.content) {
+      const installed = normalizeNewlines(await readFile(absolutePath, "utf8"));
+      const latest = normalizeNewlines(projectContent(file, aliases));
+      if (installed === latest) {
         results.push({
           item: item.name,
           target: display,
@@ -116,7 +120,7 @@ export async function diffItems({
         target: display,
         absolutePath,
         status: "modified",
-        lines: diffLines(installed, file.content),
+        lines: diffLines(installed, latest),
       });
     }
   }

@@ -15,7 +15,7 @@ import {
   cn,
 } from "@aback-ui/ui";
 
-import { DocsNavTree } from "@/components/docs-nav";
+import { DocsNav } from "@/components/docs-nav";
 import { Logo } from "@/components/logo";
 import { mainNav } from "@/data/site";
 
@@ -32,7 +32,7 @@ export function MobileNav() {
           <IconMenu2 aria-hidden="true" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-80 max-w-[85vw] gap-0 p-0">
+      <SheetContent side="left" padding="none" className="w-80 max-w-[85vw] gap-0">
         <div className="flex h-16 shrink-0 items-center border-b border-separator px-4" onClick={close}>
           <Logo />
         </div>
@@ -40,34 +40,35 @@ export function MobileNav() {
         <SheetDescription className="sr-only">
           Documentation pages, blocks, and the component catalogue.
         </SheetDescription>
-        <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-3 pb-10 pt-5">
-          <ul className="mb-7 grid grid-cols-2 gap-1.5">
-            {mainNav.map((link) => {
-              const active = link.exact
-                ? pathname === link.href
-                : pathname === link.href || pathname.startsWith(`${link.href}/`);
-              return (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    onClick={close}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex h-10 items-center border px-3 text-sm font-medium transition-colors duration-150",
-                      "outline-none focus-visible:ring-2 focus-visible:ring-focus-ring",
-                      active
-                        ? "border-primary-300 bg-brand-wash text-link dark:border-primary-700"
-                        : "border-border text-foreground hover:bg-muted",
-                    )}
-                  >
-                    {link.title}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <DocsNavTree onNavigate={close} />
-        </nav>
+        <div className="min-h-0 flex-1 px-3">
+          <DocsNav label="Mobile" onNavigate={close}>
+            <ul className="grid grid-cols-2 gap-1.5">
+              {mainNav.map((link) => {
+                const active = link.exact
+                  ? pathname === link.href
+                  : pathname === link.href || pathname.startsWith(`${link.href}/`);
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      // The tree below marks the page itself; these mark the section.
+                      aria-current={active ? "true" : undefined}
+                      className={cn(
+                        "flex h-10 items-center border px-3 text-sm font-medium transition-colors duration-150",
+                        "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
+                        active
+                          ? "border-primary-300 bg-brand-wash text-link dark:border-primary-700"
+                          : "border-border text-foreground hover:bg-muted",
+                      )}
+                    >
+                      {link.title}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </DocsNav>
+        </div>
       </SheetContent>
     </Sheet>
   );

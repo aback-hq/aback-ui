@@ -23,10 +23,17 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarItem,
+  SidebarSection,
+} from "@/components/ui/sidebar";
 
 export interface DashboardNavItem {
   title: string;
@@ -34,6 +41,8 @@ export interface DashboardNavItem {
   icon?: ReactNode;
   /** A short count or state, such as an unread total. */
   badge?: string;
+  /** What a screen reader hears instead of the badge, such as "12 unread". */
+  badgeLabel?: string;
 }
 
 export interface DashboardUser {
@@ -59,60 +68,6 @@ export interface DashboardShellProps {
   onSearch?: () => void;
 }
 
-function initialsFor(user: DashboardUser) {
-  if (user.initials) return user.initials;
-  return user.name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
-function NavLinks({
-  nav,
-  activeHref,
-  onNavigate,
-}: {
-  nav: DashboardNavItem[];
-  activeHref?: string;
-  onNavigate?: () => void;
-}) {
-  return (
-    <ul className="flex flex-col gap-0.5">
-      {nav.map((item) => {
-        const active = item.href === activeHref;
-        return (
-          <li key={item.href}>
-            <a
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              onClick={onNavigate}
-              className={
-                active
-                  ? "flex items-center gap-2.5 border-l-2 border-primary-500 bg-primary-50 px-3 py-2 text-sm font-medium text-primary-700 transition-colors dark:bg-primary-950/40 dark:text-primary-300"
-                  : "flex items-center gap-2.5 border-l-2 border-transparent px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-              }
-            >
-              {item.icon ? (
-                <span aria-hidden="true" className="shrink-0 [&_svg]:size-4">
-                  {item.icon}
-                </span>
-              ) : null}
-              <span className="min-w-0 flex-1 truncate">{item.title}</span>
-              {item.badge ? (
-                <span className="shrink-0 bg-muted px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">
-                  {item.badge}
-                </span>
-              ) : null}
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 function UserMenu({
   user,
   accountHref,
@@ -125,7 +80,9 @@ function UserMenu({
   const identity = (
     <>
       <Avatar size="sm">
-        <AvatarFallback aria-hidden="true">{initialsFor(user)}</AvatarFallback>
+        <AvatarFallback aria-hidden="true" name={user.name}>
+          {user.initials}
+        </AvatarFallback>
       </Avatar>
       <span className="min-w-0 flex-1 text-left">
         <span className="block truncate text-sm font-medium text-foreground">{user.name}</span>
@@ -178,7 +135,7 @@ function UserMenu({
 }
 
 /**
- * A responsive application shell: a persistent sidebar from `md` up, a sheet
+ * A responsive application shell: the Sidebar from `md` up, the same tree in a Sheet
  * below it, a top bar, and the page header. It owns no routing, data, or auth.
  * Pass real `href`s, your user, and the page content; `onSearch` and
  * `onSignOut` are optional, so the shell never renders a control without an
@@ -202,33 +159,45 @@ export function DashboardShellBlock({
   onSearch,
 }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const brandMark = (
-    <span
-      aria-hidden="true"
-      className="flex size-6 shrink-0 items-center justify-center bg-primary text-[11px] font-bold text-primary-foreground"
-    >
-      {appName.slice(0, 1).toUpperCase()}
-    </span>
+  // One tree for the desktop column and the phone sheet, so they never disagree.
+  const sidebar = (options: { className?: string; variant?: "panel" | "plain"; onNavigate?: () => void }) => (
+    <Sidebar aria-label="Primary" {...options}>
+      <SidebarHeader className="min-h-14 px-4 text-sm font-semibold">
+        <span
+          aria-hidden="true"
+          className="flex size-6 shrink-0 items-center justify-center bg-primary text-[11px] font-bold text-primary-foreground"
+        >
+          {appName.slice(0, 1).toUpperCase()}
+        </span>
+        <span className="truncate">{appName}</span>
+      </SidebarHeader>
+      <SidebarContent className="px-2 py-3">
+        <SidebarSection>
+          {nav.map((item) => (
+            <SidebarItem
+              key={item.href}
+              href={item.href}
+              icon={item.icon}
+              badge={item.badge}
+              badgeLabel={item.badgeLabel}
+              active={item.href === activeHref}
+            >
+              {item.title}
+            </SidebarItem>
+          ))}
+        </SidebarSection>
+      </SidebarContent>
+      {user ? (
+        <SidebarFooter className="px-2">
+          <UserMenu user={user} accountHref={accountHref} onSignOut={onSignOut} />
+        </SidebarFooter>
+      ) : null}
+    </Sidebar>
   );
 
   return (
     <div className="flex min-h-[640px] w-full border border-border bg-background text-foreground">
-      <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-card md:flex">
-        <div className="flex h-14 items-center gap-2 border-b border-border px-4">
-          {brandMark}
-          <span className="truncate text-sm font-semibold">{appName}</span>
-        </div>
-
-        <nav aria-label="Primary" className="flex-1 overflow-y-auto p-2">
-          <NavLinks nav={nav} activeHref={activeHref} />
-        </nav>
-
-        {user ? (
-          <div className="border-t border-border p-2.5">
-            <UserMenu user={user} accountHref={accountHref} onSignOut={onSignOut} />
-          </div>
-        ) : null}
-      </aside>
+      {sidebar({ className: "hidden h-auto w-56 md:flex" })}
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 sm:px-4">
@@ -238,28 +207,10 @@ export function DashboardShellBlock({
                 <IconMenu aria-hidden="true" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-0">
-              <SheetHeader className="border-b border-border p-4">
-                <SheetTitle className="flex items-center gap-2 text-sm font-semibold">
-                  {brandMark}
-                  {appName}
-                </SheetTitle>
-                <SheetDescription className="sr-only">
-                  Sections available in {appName}.
-                </SheetDescription>
-              </SheetHeader>
-              <nav aria-label="Primary" className="p-2">
-                <NavLinks
-                  nav={nav}
-                  activeHref={activeHref}
-                  onNavigate={() => setMobileOpen(false)}
-                />
-              </nav>
-              {user ? (
-                <div className="mt-auto border-t border-border p-3">
-                  <UserMenu user={user} accountHref={accountHref} onSignOut={onSignOut} />
-                </div>
-              ) : null}
+            <SheetContent side="left" padding="none" className="w-72">
+              <SheetTitle className="sr-only">{appName} navigation</SheetTitle>
+              <SheetDescription className="sr-only">Sections available in {appName}.</SheetDescription>
+              {sidebar({ className: "w-full", variant: "plain", onNavigate: () => setMobileOpen(false) })}
             </SheetContent>
           </Sheet>
 

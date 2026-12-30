@@ -4,6 +4,11 @@
   "type": "registry:ui",
   "title": "Panel",
   "description": "A bordered zone inside a card for options and results, with a quiet heading row.",
+  "keywords": [
+    "section",
+    "fieldset",
+    "options"
+  ],
   "dependencies": [],
   "registryDependencies": [
     "https://abackui.com/r/utils.json"
@@ -12,11 +17,6 @@
     "Layout"
   ],
   "docs": "https://abackui.com/docs/components/panel",
-  "meta": {
-    "usedIn": [
-      "aback-tools"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/panel.tsx",

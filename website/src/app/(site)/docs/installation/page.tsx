@@ -6,6 +6,7 @@ import { Code } from "@/components/code";
 import { DocsPage, DocsPageHeader, DocsSection, type TocItem } from "@/components/docs-page";
 import { Callout, DocsStep, DocsSteps, GuidePager, LinkCards, PreReleaseNotice } from "@/components/docs-ui";
 import { PackageCommand } from "@/components/package-command";
+import { ScrollRegion } from "@/components/scroll-region";
 import { site } from "@/data/site";
 import { pageMetadata } from "@/lib/seo";
 
@@ -88,7 +89,7 @@ export default function InstallationPage() {
               <p>
                 The source lands in <code>components/ui/button.tsx</code>, under <code>src/</code> if
                 your project has one. Components that build on
-                others bring them along: <code>add dialog</code> also installs Button. Add several at
+                others bring them along: <code>add confirm-dialog</code> also installs Alert Dialog, Alert, and Button. Add several at
                 once with <code>add button dialog field</code>.
               </p>
             </DocsStep>
@@ -116,7 +117,7 @@ export default function Page() {
           title="What init changes"
           description="Nothing outside this list is touched. Add --dry-run to see the plan without writing."
         >
-          <div className="overflow-x-auto border border-border">
+          <ScrollRegion label="What init changes" className="border border-border">
             <table className="w-full text-sm">
               <thead className="bg-muted/50">
                 <tr>
@@ -139,7 +140,7 @@ export default function Page() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
           <Code
             language="css"
             filename="app/globals.css"

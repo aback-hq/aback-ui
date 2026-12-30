@@ -8,13 +8,20 @@ import { CodeBlock } from "./code-block.js";
 const source = `import { Button } from "@/components/ui/button";\n\nexport function Save() {\n  return <Button>Save</Button>;\n}\n`;
 
 describe("CodeBlock", () => {
-  it("renders the source as text in a named, focusable region", () => {
+  it("renders the source as text", () => {
+    const { container } = render(<CodeBlock code={source} filename="save.tsx" language="tsx" />);
+    const pre = container.querySelector("pre")!;
+    expect(pre).toHaveTextContent("return <Button>Save</Button>;");
+    expect(pre).not.toHaveAttribute("tabindex");
+    expect(screen.getByText("tsx")).toBeInTheDocument();
+  });
+
+  it("is a named region in the Tab order while a line overflows", () => {
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(900);
     render(<CodeBlock code={source} filename="save.tsx" language="tsx" />);
-    const region = screen.getByLabelText("save.tsx source");
+    const region = screen.getByRole("region", { name: "save.tsx" });
     expect(region.tagName).toBe("PRE");
     expect(region).toHaveAttribute("tabindex", "0");
-    expect(region).toHaveTextContent("return <Button>Save</Button>;");
-    expect(screen.getByText("tsx")).toBeInTheDocument();
   });
 
   it("copies the exact source", async () => {

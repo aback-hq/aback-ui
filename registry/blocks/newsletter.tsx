@@ -5,7 +5,6 @@ import { IconAlertCircle, IconCircleCheck, IconMail } from "@tabler/icons-react"
 
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 export interface NewsletterResult {
@@ -30,7 +29,7 @@ type Status = { state: "idle" } | { state: "submitting" } | { state: "done"; res
 
 /**
  * An email signup with real submission states. It validates with the
- * browser's email type, disables itself while submitting, and announces the
+ * browser's email type, takes one submission at a time, and announces the
  * result your `onSubscribe` returns.
  */
 export function NewsletterBlock({
@@ -42,18 +41,22 @@ export function NewsletterBlock({
   variant = "card",
 }: NewsletterBlockProps) {
   const id = useId();
-  const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const submitting = status.state === "submitting";
   const result = status.state === "done" ? status.result : null;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
+    const form = event.currentTarget;
+    // Read from the form, not from state: an address typed or filled in before
+    // the page is interactive would never reach state.
+    const email = String(new FormData(form).get("email") ?? "").trim();
     setStatus({ state: "submitting" });
     try {
-      const outcome = await onSubscribe(email.trim());
+      const outcome = await onSubscribe(email);
       setStatus({ state: "done", result: outcome });
-      if (outcome.ok) setEmail("");
+      if (outcome.ok) form.reset();
     } catch {
       setStatus({
         state: "done",
@@ -95,16 +98,14 @@ export function NewsletterBlock({
             inputMode="email"
             required
             placeholder="you@company.com"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            disabled={submitting}
+            // Read-only rather than disabled, so focus stays in the field.
+            readOnly={submitting}
             aria-invalid={result && !result.ok ? true : undefined}
             aria-describedby={result ? `${id}-result` : undefined}
           />
         </InputGroup>
-        <Button type="submit" disabled={submitting} className="sm:w-auto">
-          {submitting ? <Spinner aria-hidden="true" size="sm" className="text-current" /> : null}
-          {submitting ? "Subscribing" : buttonLabel}
+        <Button type="submit" loading={submitting} loadingText="Subscribing" className="sm:w-auto">
+          {buttonLabel}
         </Button>
       </form>
 

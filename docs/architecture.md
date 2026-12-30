@@ -22,7 +22,7 @@ packages/ui/src/components/button.tsx        canonical source
 
 Everything published to npm lives in `packages/`. `registry/` holds item definitions and block source and is never published on its own. `website/` is abackui.com and is never published to npm.
 
-The website imports `@aback-ui/ui` through a workspace path alias, so a preview cannot drift from the component a consumer installs. The registry build copies the canonical source and rewrites only the `../lib/utils` import to the installed `@/lib/utils` alias. It does not fork or rewrite implementations.
+The website imports `@aback-ui/ui` through a workspace path alias, so a preview cannot drift from the component a consumer installs. The registry build copies the canonical source and rewrites only its relative imports (`../lib/<helper>`, `./<component>`) to the installed `@/lib` and `@/components/ui` aliases. It does not fork or rewrite implementations.
 
 ## Boundaries
 
@@ -46,6 +46,8 @@ Components contain no Aback product routing, auth, billing, tenant, or data-mode
 - `files`: `path` relative to the repository root, plus the consumer `target`
 - `dependencies`: npm packages the copied file imports
 - `registryDependencies`: other registry items required first
+- `keywords`: the other names people search for, such as `modal` for Dialog. The site search, the catalogue filter, `aback-ui list`, and the CLI's suggestions read them; the build requires them for every component and block
+- `meta.usedIn`: Aback products with the same pattern. Only the website uses it, so the build leaves it out of the published item files
 - `docs`: documentation URL shown by the CLI
 
 `scripts/build-registry.mjs` inlines file contents and writes the item JSON to `website/public/r`, validated against the schemas at `website/public/schema`. It also validates the registry while building: every file path must exist, every import must have a declared npm or registry dependency, identifiers and targets must be unique, and the source is scanned for committed secrets. `--check` fails if committed output is stale.
@@ -67,7 +69,10 @@ The website is a static export (`output: "export"` in `website/next.config.ts`):
 | `src/app/view/blocks/[slug]` | A chrome-free page per block, loaded in the block page's preview frame. It reports its height to the parent with `postMessage` (same origin only) and is disallowed in `robots.txt`. |
 | `src/app/llms.txt`, `src/app/llms-full.txt` | Plain-text indexes generated from the registry summary and the component docs at build time. |
 | `src/block-previews/` | Docs-only preview content for each block, and the block behavior tests. The block source itself is in `registry/blocks`. |
-| `src/examples/` | One live example per component; the Code tab on its page shows this file's source. |
+| `src/examples/` | One composite live example per component, and focused ones under `variants/<component>/`. Each Code tab shows the file's own source. |
+| `src/thumbnails/` | The catalogue's pictures: real components rendered to static HTML by `scripts/build-thumbnails.tsx` into `src/data/thumbnails.generated.ts`. The build fails when they are stale; run `bun run build:thumbnails`. |
+| `scripts/build-markdown.ts` | After `next build`, writes a Markdown copy of every page except the interactive tools next to its HTML (`/docs/theming.md`). |
+| `src/app/search.json` | The search index as one static file. The search dialog loads it when it is about to open, so pages do not carry it. |
 | `src/components/docs-page.tsx` | The page frame: header with breadcrumbs, linkable sections, the "On this page" rail, and previous and next links. |
 | `src/components/code.tsx` | Documentation code samples. Shiki highlights them on the server at build time with both themes as CSS variables, so no highlighter ships to the browser. It is a docs dependency only; the library's `CodeBlock` stays highlighter-free. |
 | `src/data/` | Catalogue data. `registry.generated.ts` is written by the registry build. |
@@ -76,7 +81,7 @@ The site imports the library through workspace path aliases, including `@/compon
 
 ## Theme distribution
 
-The theme ships as `styles/aback.css`, installed by the `theme` registry item. It contains the `@theme inline` mapping, light and dark semantic values, base element styles, scrollbars, and reduced-motion handling. Consumers import it once after Tailwind. The package equivalent is `@aback-ui/tokens/tokens.css`.
+The theme ships as `styles/aback.css`, installed by the `theme` registry item. It contains the `@theme inline` mapping, light and dark semantic values, base element styles, scrollbars, and reduced-motion handling, the overlay animations, and forced-colours rules. Consumers import it once after Tailwind. The package equivalent is `@aback-ui/tokens/tokens.css`.
 
 ## Why a monorepo
 

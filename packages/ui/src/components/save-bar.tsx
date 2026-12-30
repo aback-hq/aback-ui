@@ -38,6 +38,8 @@ export interface SaveBarProps extends Omit<React.ComponentProps<"div">, "childre
   message?: React.ReactNode;
   /** Announced after a save finishes cleanly. */
   savedMessage?: string;
+  /** Accessible name of the bar, for translation. */
+  regionLabel?: string;
   saveLabel?: React.ReactNode;
   savingLabel?: React.ReactNode;
   discardLabel?: React.ReactNode;
@@ -61,6 +63,7 @@ function SaveBar({
   onDiscard,
   message = "You have unsaved changes",
   savedMessage = "Changes saved",
+  regionLabel = "Unsaved changes",
   saveLabel = "Save changes",
   savingLabel = "Saving",
   discardLabel = "Discard",
@@ -73,13 +76,27 @@ function SaveBar({
 
   // "Saved" is announced when a save finishes clean, and forgotten as soon
   // as there is something to save again. Derived during render, not in an effect.
+  // `dirty` often clears a render or two after `pending`, when fresh data
+  // arrives, so a finished save waits a moment for it.
   const [saved, setSaved] = React.useState(false);
+  const [settling, setSettling] = React.useState(false);
   const [wasPending, setWasPending] = React.useState(pending);
   if (pending !== wasPending) {
     setWasPending(pending);
-    if (wasPending && !pending && !dirty && !error) setSaved(true);
+    setSettling(wasPending && !pending && !error);
+  }
+  if (settling && error) setSettling(false);
+  if (settling && !dirty && !error) {
+    setSettling(false);
+    setSaved(true);
   }
   if (saved && (dirty || error)) setSaved(false);
+
+  React.useEffect(() => {
+    if (!settling) return;
+    const timer = setTimeout(() => setSettling(false), 1500);
+    return () => clearTimeout(timer);
+  }, [settling]);
 
   const visible = dirty || Boolean(error);
   const status = error ? null : dirty ? message : saved ? savedMessage : null;
@@ -92,12 +109,12 @@ function SaveBar({
       </span>
       <div
         role="region"
-        aria-label="Unsaved changes"
+        aria-label={regionLabel}
         data-slot="save-bar"
         data-state={visible ? "visible" : "hidden"}
         hidden={!visible}
         className={cn(
-          "sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border border-border bg-card px-4 py-3 shadow-lg",
+          "sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border border-border bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg",
           // The class as well as the attribute: `flex` would otherwise override `hidden`.
           !visible && "hidden",
           className,

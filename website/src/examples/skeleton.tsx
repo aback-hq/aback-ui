@@ -5,7 +5,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function SkeletonExample() {
   return (
-    <Card className="max-w-lg" aria-busy="true" aria-label="Loading project">
+    <Card className="max-w-lg" role="status" aria-busy="true">
+      <span className="sr-only">Loading project</span>
       <CardHeader>
         <div className="flex items-center gap-3">
           <Skeleton className="size-10" />

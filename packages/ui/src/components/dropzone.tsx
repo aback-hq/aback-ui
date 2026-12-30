@@ -70,7 +70,16 @@ export interface DropzoneProps
   /** Formats and limits, such as "PNG or JPG, up to 10 MB". Announced as the description. */
   hint?: React.ReactNode;
   icon?: React.ReactNode;
-  /** Props for the underlying file input, such as `id`, `name`, or `aria-describedby`. */
+  /**
+   * Also takes files pasted anywhere on the page, such as a screenshot. A
+   * paste into a text field is left alone. Use it on one dropzone per page.
+   */
+  paste?: boolean;
+  /**
+   * Props for the underlying file input, such as `id`, `name`, or
+   * `aria-describedby`. With a `name`, the accepted files stay in the input
+   * and submit with a native form.
+   */
   inputProps?: Omit<
     React.ComponentProps<"input">,
     "type" | "accept" | "multiple" | "disabled" | "onChange"
@@ -95,12 +104,22 @@ function Dropzone({
   description = "or click to browse",
   hint,
   icon,
+  paste = false,
   inputProps,
+  id,
   className,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
+  "aria-required": ariaRequired,
   ...props
 }: DropzoneProps) {
   const generatedId = React.useId();
-  const inputId = inputProps?.id ?? `${generatedId}-input`;
+  // An id belongs to the control, so a Field's label opens the picker.
+  const inputId = inputProps?.id ?? id ?? `${generatedId}-input`;
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(inputProps?.ref, () => inputRef.current!, []);
+  const submits = Boolean(inputProps?.name);
   const labelId = `${generatedId}-label`;
   const descriptionId = `${generatedId}-description`;
   const hintId = `${generatedId}-hint`;
@@ -127,9 +146,40 @@ function Dropzone({
       }
     }
 
+    const input = inputRef.current;
+    if (input && submits) {
+      // Puts back exactly what was accepted, dropped files included, for the form.
+      if (typeof DataTransfer !== "undefined") {
+        const transfer = new DataTransfer();
+        for (const file of accepted) transfer.items.add(file);
+        input.files = transfer.files;
+      }
+    } else if (input) {
+      // Clear the value so choosing the same file again fires a change.
+      input.value = "";
+    }
+
     if (accepted.length > 0) onFilesAccepted(accepted);
     if (rejected.length > 0) onFilesRejected?.(rejected);
   }
+
+  const latest = React.useRef(handleFiles);
+  React.useEffect(() => {
+    latest.current = handleFiles;
+  });
+  React.useEffect(() => {
+    if (!paste || disabled) return;
+    function onPaste(event: ClipboardEvent) {
+      const target = event.target;
+      if (target instanceof HTMLElement && target.closest("input, textarea, [contenteditable=true]")) return;
+      const files = event.clipboardData?.files;
+      if (!files?.length) return;
+      event.preventDefault();
+      latest.current(files);
+    }
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, [paste, disabled]);
 
   function handleDragEnter(event: React.DragEvent<HTMLDivElement>) {
     event.preventDefault();
@@ -161,6 +211,7 @@ function Dropzone({
     description ? descriptionId : null,
     hint ? hintId : null,
     inputProps?.["aria-describedby"],
+    ariaDescribedBy,
   ]
     .filter(Boolean)
     .join(" ");
@@ -180,6 +231,7 @@ function Dropzone({
         "has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-focus-ring has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-background",
         !disabled && "hover:border-primary-300 hover:bg-muted/50 dark:hover:border-primary-600",
         dragging && "border-primary-500 bg-brand-wash",
+        "has-[input[aria-invalid=true]]:border-destructive",
         disabled && "cursor-not-allowed opacity-50",
         className,
       )}
@@ -187,19 +239,18 @@ function Dropzone({
     >
       <input
         {...inputProps}
+        ref={inputRef}
         id={inputId}
         type="file"
         accept={accept}
         multiple={multiple}
         disabled={disabled}
-        aria-labelledby={labelId}
+        aria-labelledby={ariaLabelledBy ? `${ariaLabelledBy} ${labelId}` : labelId}
         aria-describedby={describedBy || undefined}
+        aria-invalid={ariaInvalid ?? inputProps?.["aria-invalid"]}
+        aria-required={ariaRequired ?? inputProps?.["aria-required"]}
         className={cn("sr-only", inputProps?.className)}
-        onChange={(event) => {
-          handleFiles(event.target.files);
-          // Clear the value so choosing the same file again fires a change.
-          event.target.value = "";
-        }}
+        onChange={(event) => handleFiles(event.target.files)}
       />
       <label
         htmlFor={inputId}

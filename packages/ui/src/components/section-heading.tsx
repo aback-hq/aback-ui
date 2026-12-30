@@ -57,13 +57,13 @@ function SectionHeading({
       )}
       {...props}
     >
-      <div className={cn("flex max-w-2xl flex-col gap-2", centered && "items-center")}>
+      <div className={cn("flex min-w-0 max-w-2xl flex-col gap-2", centered && "items-center")}>
         {eyebrow ? (
           <p className="text-xs font-semibold uppercase tracking-wide text-link">{eyebrow}</p>
         ) : null}
         <Heading
           id={headingId}
-          className={cn("leading-tight tracking-tight text-foreground text-balance", titleSizes[size])}
+          className={cn("max-w-full leading-tight tracking-tight break-words text-foreground text-balance", titleSizes[size])}
         >
           {title}
         </Heading>

@@ -40,7 +40,7 @@ export default function NextInstallationPage() {
 
       <div className="mt-10 flex flex-col gap-14">
         <DocsSteps>
-          <DocsStep id="create-the-app" title="Create the app">
+          <DocsStep as="h2" id="create-the-app" title="Create the app">
             <p>
               Skip this for an existing app that already uses Tailwind CSS v4 and the <code>@/</code>{" "}
               alias. The default options include TypeScript, Tailwind CSS v4, the App Router, and an{" "}
@@ -49,7 +49,7 @@ export default function NextInstallationPage() {
             <PackageCommand args="create-next-app@latest my-app --yes" />
           </DocsStep>
 
-          <DocsStep id="run-init" title="Run init">
+          <DocsStep as="h2" id="run-init" title="Run init">
             <p>In the project root:</p>
             <PackageCommand args={`${site.cli} init`} />
             <p>
@@ -65,7 +65,7 @@ export default function NextInstallationPage() {
             />
           </DocsStep>
 
-          <DocsStep id="remove-starter-styles" title="Remove the starter styles">
+          <DocsStep as="h2" id="remove-starter-styles" title="Remove the starter styles">
             <p>
               The <code>globals.css</code> that create-next-app writes declares its own{" "}
               <code>--background</code> and <code>--foreground</code>, a <code>@theme inline</code> block,
@@ -87,7 +87,7 @@ export default function NextInstallationPage() {
             </p>
           </DocsStep>
 
-          <DocsStep id="add-components" title="Add components">
+          <DocsStep as="h2" id="add-components" title="Add components">
             <PackageCommand args={`${site.cli} add button dialog`} />
             <p>
               The files land in <code>components/ui</code>. Import them with the alias:

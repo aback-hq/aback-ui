@@ -6,6 +6,7 @@ import { Code } from "@/components/code";
 import { DocsPage, DocsPageHeader, DocsSection, type TocItem } from "@/components/docs-page";
 import { Callout, DocsStep, DocsSteps, GuidePager, PreReleaseNotice } from "@/components/docs-ui";
 import { PackageCommand } from "@/components/package-command";
+import { ScrollRegion } from "@/components/scroll-region";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata("/docs/package");
@@ -53,7 +54,7 @@ export default function PackagePage() {
           title="CLI or package?"
           description="Both are first-class, and a project can use both: copy the components you want to change, import the rest."
         >
-          <div className="overflow-x-auto border border-border">
+          <ScrollRegion label="CLI and package compared" className="border border-border">
             <table className="w-full text-sm">
               <thead className="bg-muted/50">
                 <tr>
@@ -74,7 +75,7 @@ export default function PackagePage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </DocsSection>
 
         <DocsSection id="setup" title="Set up">

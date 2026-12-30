@@ -4,6 +4,10 @@
   "type": "registry:ui",
   "title": "Link List",
   "description": "A ruled list of destinations with a note under each label and an arrow at the edge.",
+  "keywords": [
+    "navigation list",
+    "menu"
+  ],
   "dependencies": [
     "@tabler/icons-react",
     "radix-ui"
@@ -15,11 +19,6 @@
     "Navigation"
   ],
   "docs": "https://abackui.com/docs/components/link-list",
-  "meta": {
-    "usedIn": [
-      "aback-group"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/link-list.tsx",

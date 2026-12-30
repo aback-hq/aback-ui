@@ -4,6 +4,10 @@
   "type": "registry:ui",
   "title": "Progress",
   "description": "A determinate or indeterminate bar for work that takes time.",
+  "keywords": [
+    "loading bar",
+    "progress bar"
+  ],
   "dependencies": [
     "radix-ui"
   ],
@@ -14,18 +18,10 @@
     "Feedback"
   ],
   "docs": "https://abackui.com/docs/components/progress",
-  "meta": {
-    "usedIn": [
-      "aback-chess",
-      "aback-pdf",
-      "aback-images",
-      "aback-sign"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/progress.tsx",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Progress as ProgressPrimitive } from \"radix-ui\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ProgressProps extends React.ComponentProps<typeof ProgressPrimitive.Root> {\n  /** Accessible name. A progress bar without a name is not usable. */\n  label?: string;\n  /** Optional visible value, for example `64%`. Enable when the number matters. */\n  showValue?: boolean;\n  indicatorClassName?: string;\n}\n\nfunction Progress({\n  className,\n  value,\n  max = 100,\n  label,\n  showValue = false,\n  indicatorClassName,\n  ...props\n}: ProgressProps) {\n  const bounded = value === null || value === undefined ? null : Math.min(Math.max(value, 0), max);\n  const percent = bounded === null ? 0 : max > 0 ? (bounded / max) * 100 : 0;\n\n  return (\n    <div data-slot=\"progress\" className=\"flex w-full flex-col gap-1.5\">\n      {label || showValue ? (\n        <div className=\"flex items-baseline justify-between gap-3\">\n          {label ? <span className=\"text-sm font-medium text-foreground\">{label}</span> : <span />}\n          {showValue ? (\n            <span className=\"text-xs tabular-nums text-muted-foreground\">\n              {bounded === null ? \"Working\" : `${Math.round(percent)}%`}\n            </span>\n          ) : null}\n        </div>\n      ) : null}\n      <ProgressPrimitive.Root\n        data-slot=\"progress-root\"\n        {...props}\n        value={bounded}\n        max={max}\n        aria-label={label ?? props[\"aria-label\"]}\n        className={cn(\"relative h-1.5 w-full overflow-hidden bg-muted\", className)}\n      >\n        <ProgressPrimitive.Indicator\n          data-slot=\"progress-indicator\"\n          className={cn(\n            \"h-full w-full flex-1 bg-primary-500 transition-transform duration-300 motion-reduce:transition-none\",\n            bounded === null ? \"animate-pulse\" : \"\",\n            indicatorClassName,\n          )}\n          style={{ transform: `translateX(-${100 - percent}%)` }}\n        />\n      </ProgressPrimitive.Root>\n    </div>\n  );\n}\n\nexport { Progress };\n",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Progress as ProgressPrimitive } from \"radix-ui\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface ProgressProps extends React.ComponentProps<typeof ProgressPrimitive.Root> {\n  /** Accessible name. A progress bar without a name is not usable. */\n  label?: string;\n  /** Optional visible value, for example `64%`. Enable when the number matters. */\n  showValue?: boolean;\n  /** Shown in place of the percentage while `value` is unknown. */\n  indeterminateLabel?: string;\n  indicatorClassName?: string;\n}\n\nfunction Progress({\n  className,\n  value,\n  max = 100,\n  label,\n  showValue = false,\n  indeterminateLabel = \"Working\",\n  indicatorClassName,\n  ...props\n}: ProgressProps) {\n  const bounded = value === null || value === undefined ? null : Math.min(Math.max(value, 0), max);\n  const percent = bounded === null ? 0 : max > 0 ? (bounded / max) * 100 : 0;\n\n  return (\n    <div data-slot=\"progress\" className=\"flex w-full flex-col gap-1.5\">\n      {label || showValue ? (\n        <div className=\"flex items-baseline justify-between gap-3\">\n          {label ? <span className=\"text-sm font-medium text-foreground\">{label}</span> : <span />}\n          {showValue ? (\n            <span className=\"text-xs tabular-nums text-muted-foreground\">\n              {bounded === null ? indeterminateLabel : `${Math.round(percent)}%`}\n            </span>\n          ) : null}\n        </div>\n      ) : null}\n      <ProgressPrimitive.Root\n        data-slot=\"progress-root\"\n        {...props}\n        value={bounded}\n        max={max}\n        aria-label={label ?? props[\"aria-label\"]}\n        className={cn(\"relative h-1.5 w-full overflow-hidden bg-muted\", className)}\n      >\n        <ProgressPrimitive.Indicator\n          data-slot=\"progress-indicator\"\n          className={cn(\n            \"h-full bg-primary-500\",\n            bounded === null\n              ? // A bar that travels. Standing still it would read as 40%, so\n                // under reduced motion it fills the track, faded, instead.\n                \"absolute inset-y-0 left-0 w-2/5 animate-indeterminate motion-reduce:w-full motion-reduce:animate-none motion-reduce:opacity-50\"\n              : \"transition-[width] duration-300 motion-reduce:transition-none\",\n            indicatorClassName,\n          )}\n          style={bounded === null ? undefined : { width: `${percent}%` }}\n        />\n      </ProgressPrimitive.Root>\n    </div>\n  );\n}\n\nexport { Progress };\n",
       "type": "registry:ui",
       "target": "components/ui/progress.tsx"
     }

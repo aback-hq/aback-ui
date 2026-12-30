@@ -40,20 +40,14 @@ function spokenThreshold(seconds: number) {
   return `${seconds} ${seconds === 1 ? "second" : "seconds"}`;
 }
 
-// One clock for every countdown on the page. The snapshot is whole seconds,
-// so a subscriber re-renders once a second however often the clock checks.
+// The snapshot is the whole seconds left, so a countdown re-renders once a
+// second however often the clock checks.
 function subscribe(onChange: () => void) {
   const id = window.setInterval(onChange, 250);
   return () => window.clearInterval(id);
 }
 
-function readNow() {
-  return Math.floor(Date.now() / 1000) * 1000;
-}
-
-function readServerNow() {
-  return null;
-}
+const readServer = () => null;
 
 const sizes = {
   sm: "text-sm gap-1.5 [&_svg]:size-3.5",
@@ -98,9 +92,15 @@ function Countdown({
   className,
   ...props
 }: CountdownProps) {
-  const now = React.useSyncExternalStore(subscribe, readNow, readServerNow);
   const end = typeof endsAt === "number" ? endsAt : endsAt.getTime();
-  const remaining = now === null ? null : Math.max(0, end - now);
+  // Rounding what is left, not the clock, keeps a 5 minute countdown from
+  // opening on 5:01 and finishing a second late.
+  const secondsLeft = React.useSyncExternalStore(
+    subscribe,
+    () => Math.max(0, Math.ceil((end - Date.now()) / 1000)),
+    readServer,
+  );
+  const remaining = secondsLeft === null ? null : secondsLeft * 1000;
   const done = remaining !== null && remaining <= 0;
   const warning = !done && remaining !== null && warnBelow > 0 && remaining <= warnBelow * 1000;
   const state = remaining === null ? "pending" : done ? "done" : warning ? "warning" : "running";

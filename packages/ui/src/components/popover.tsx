@@ -24,8 +24,7 @@ function PopoverContent({
         className={cn(
           "z-50 w-72 border border-border bg-popover p-4 text-popover-foreground shadow-lg outline-none",
           "max-h-[var(--radix-popover-content-available-height)] overflow-y-auto",
-          "duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+          "origin-(--radix-popover-content-transform-origin) data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out",
           className,
         )}
         {...props}

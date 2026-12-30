@@ -1,3 +1,5 @@
+import { closest, didYouMean } from "./suggest.js";
+
 const BOOLEAN_FLAGS = new Set([
   "yes",
   "overwrite",
@@ -11,6 +13,13 @@ const BOOLEAN_FLAGS = new Set([
   "version",
 ]);
 
+/** Options that take a value, with the placeholder the help text shows. */
+const VALUE_FLAGS = new Map([
+  ["cwd", "<dir>"],
+  ["registry", "<url>"],
+  ["css", "<file>"],
+]);
+
 const ALIASES: Record<string, string> = {
   y: "yes",
   h: "help",
@@ -21,18 +30,26 @@ export interface ParsedArgs {
   command: string | undefined;
   positionals: string[];
   flags: Map<string, string | boolean>;
-  unknown: string[];
+  /** One sentence for each option that cannot be used as typed. */
+  problems: string[];
+}
+
+function unknownOption(token: string): string {
+  const typed = token.replace(/^-+/, "");
+  const suggestion = closest(typed, [...BOOLEAN_FLAGS, ...VALUE_FLAGS.keys()]).slice(0, 1);
+  return `Unknown option ${token}.${didYouMean(suggestion.map((name) => `--${name}`))}`;
 }
 
 /**
  * A deliberately small argument parser. It supports the shapes the CLI
- * documents: `--flag`, `--flag=value`, `--flag value`, `-y`, and `--`.
- * Unknown flags are reported instead of silently ignored.
+ * documents: `--flag`, `--flag=true`, `--flag=value`, `--flag value`, `-y`,
+ * and `--`. Anything else is reported, and never consumes the argument after
+ * it, so a mistyped option cannot change what a command does.
  */
 export function parseArgs(argv: string[]): ParsedArgs {
   const positionals: string[] = [];
   const flags = new Map<string, string | boolean>();
-  const unknown: string[] = [];
+  const problems: string[] = [];
   let command: string | undefined;
   let endOfFlags = false;
 
@@ -40,7 +57,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
     const token = argv[index];
     if (token === undefined) continue;
 
-    if (token === "--") {
+    if (!endOfFlags && token === "--") {
       endOfFlags = true;
       continue;
     }
@@ -54,45 +71,40 @@ export function parseArgs(argv: string[]): ParsedArgs {
       continue;
     }
 
-    if (token.startsWith("--")) {
-      const body = token.slice(2);
-      if (!body) {
-        unknown.push(token);
-        continue;
-      }
+    const equals = token.indexOf("=");
+    const option = equals === -1 ? token : token.slice(0, equals);
+    const value = equals === -1 ? undefined : token.slice(equals + 1);
+    const typed = option.replace(/^--?/, "");
+    const name = ALIASES[typed] ?? typed;
 
-      const equals = body.indexOf("=");
-      const rawName = equals === -1 ? body : body.slice(0, equals);
-      const name = ALIASES[rawName] ?? rawName;
-      if (!BOOLEAN_FLAGS.has(name) && equals === -1) {
-        const next = argv[index + 1];
-        if (next !== undefined && !next.startsWith("-")) {
-          flags.set(name, next);
-          index += 1;
-          continue;
-        }
-        unknown.push(token);
-        continue;
-      }
-
-      if (equals !== -1) {
-        flags.set(name, body.slice(equals + 1));
+    if (BOOLEAN_FLAGS.has(name)) {
+      const setting = value?.toLowerCase() ?? "true";
+      if (setting === "true" || setting === "false") {
+        flags.set(name, setting === "true");
       } else {
-        flags.set(name, true);
+        problems.push(`${option} is on or off. Use ${option}, ${option}=true, or ${option}=false.`);
       }
       continue;
     }
 
-    const short = token.slice(1);
-    const name = ALIASES[short] ?? short;
-    if (BOOLEAN_FLAGS.has(name)) {
-      flags.set(name, true);
-    } else {
-      unknown.push(token);
+    const placeholder = VALUE_FLAGS.get(name);
+    if (placeholder && option.startsWith("--")) {
+      const next = argv[index + 1];
+      if (value) {
+        flags.set(name, value);
+      } else if (value === undefined && next && !next.startsWith("-")) {
+        flags.set(name, next);
+        index += 1;
+      } else {
+        problems.push(`${option} needs a value: ${option} ${placeholder}.`);
+      }
+      continue;
     }
+
+    problems.push(unknownOption(option));
   }
 
-  return { command, positionals, flags, unknown };
+  return { command, positionals, flags, problems };
 }
 
 export function flagString(args: ParsedArgs, name: string): string | undefined {

@@ -12,6 +12,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { copyToClipboard } from "@/components/ui/copy-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -93,7 +94,7 @@ export function UsersTableBlock({
   const [role, setRole] = useState<"all" | MemberRole>("all");
   const [sort, setSort] = useState<"asc" | "desc">("asc");
   const [page, setPage] = useState(1);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [copyResult, setCopyResult] = useState("");
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -191,7 +192,7 @@ export function UsersTableBlock({
       </div>
 
       <p role="status" className="sr-only">
-        {copied ? `Copied ${copied} to the clipboard.` : ""}
+        {copyResult}
       </p>
 
       {filtered.length === 0 ? (
@@ -255,8 +256,10 @@ export function UsersTableBlock({
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
                           onSelect={() => {
-                            void navigator.clipboard?.writeText(member.email);
-                            setCopied(member.email);
+                            copyToClipboard(member.email).then(
+                              () => setCopyResult(`Copied ${member.email} to the clipboard.`),
+                              () => setCopyResult("The email could not be copied. Select it and copy it by hand."),
+                            );
                           }}
                         >
                           Copy email

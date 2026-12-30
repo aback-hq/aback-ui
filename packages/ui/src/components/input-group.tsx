@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { cn } from "../lib/utils";
-import { Input } from "./input";
+import { Input, type InputProps } from "./input";
 
 const CONTROL_SELECTOR = "[data-slot='input-group-control']";
 
@@ -23,6 +23,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
         "has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-focus-ring",
         "has-[[data-slot=input-group-control]:focus-visible]:ring-offset-2 has-[[data-slot=input-group-control]:focus-visible]:ring-offset-background",
         "has-[[data-slot=input-group-control][aria-invalid=true]]:border-destructive",
+        "has-[[data-slot=input-group-control][aria-invalid=true]:focus-visible]:border-destructive has-[[data-slot=input-group-control][aria-invalid=true]:focus-visible]:ring-destructive",
         "has-[[data-slot=input-group-control]:disabled]:cursor-not-allowed has-[[data-slot=input-group-control]:disabled]:opacity-50",
         className,
       )}
@@ -32,7 +33,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /** The text control inside an InputGroup. Accepts every native input prop. */
-const InputGroupInput = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
+const InputGroupInput = React.forwardRef<HTMLInputElement, InputProps>(
   function InputGroupInput({ className, ...props }, ref) {
     return (
       <Input

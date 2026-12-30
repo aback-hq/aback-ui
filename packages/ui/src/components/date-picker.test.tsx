@@ -131,7 +131,7 @@ describe("DateRangePicker", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
     expect(
-      screen.getByRole("button", { name: "Oct 5, 2026 – Oct 9, 2026" }),
+      screen.getByRole("button", { name: "Oct 5, 2026 - Oct 9, 2026" }),
     ).toBeInTheDocument();
   });
 });

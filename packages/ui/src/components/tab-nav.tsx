@@ -33,8 +33,9 @@ function centerCurrent(row: HTMLElement) {
  * that can still scroll fades out, and the current link is scrolled into the
  * middle, so a reader on the fifth page sees where they are.
  */
-function TabNav({ className, children, ...props }: React.ComponentProps<"nav">) {
+function TabNav({ className, children, ref: outerRef, ...props }: React.ComponentProps<"nav">) {
   const ref = React.useRef<HTMLElement>(null);
+  React.useImperativeHandle(outerRef, () => ref.current!, []);
 
   React.useEffect(() => {
     const row = ref.current;

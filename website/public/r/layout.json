@@ -4,6 +4,15 @@
   "type": "registry:ui",
   "title": "Layout",
   "description": "Container, Stack, Group, and Grid primitives that map to the Aback spacing scale.",
+  "keywords": [
+    "container",
+    "stack",
+    "group",
+    "grid",
+    "flex",
+    "row",
+    "column"
+  ],
   "dependencies": [
     "radix-ui"
   ],
@@ -14,12 +23,6 @@
     "Layout"
   ],
   "docs": "https://abackui.com/docs/components/layout",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/layout.tsx",

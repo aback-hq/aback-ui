@@ -4,6 +4,12 @@
   "type": "registry:block",
   "title": "Site header",
   "description": "A sticky header with brand, primary navigation, optional search, theme toggle, actions, and a mobile sheet.",
+  "keywords": [
+    "navbar",
+    "navigation bar",
+    "top bar",
+    "menu"
+  ],
   "dependencies": [
     "@tabler/icons-react"
   ],
@@ -15,18 +21,9 @@
     "https://abackui.com/r/theme-toggle.json"
   ],
   "categories": [
-    "Marketing"
+    "Site"
   ],
   "docs": "https://abackui.com/docs/blocks/site-header",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch",
-      "aback-group",
-      "aback-pdf",
-      "aback-images"
-    ]
-  },
   "files": [
     {
       "path": "components/blocks/site-header.tsx",

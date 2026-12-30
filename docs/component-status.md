@@ -1,6 +1,6 @@
 # Component catalogue
 
-Last reviewed: November 2026.
+Last reviewed: December 2026.
 
 | Component | Layer | Used in |
 | --- | --- | --- |
@@ -31,6 +31,9 @@ Last reviewed: November 2026.
 | Dropzone | Forms | Aback Tools, Aback PDF, Aback Images, Aback Sign |
 | Empty State | Application | Aback Tools, Aback Launch, Aback Sign |
 | Field | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Sign |
+| File List | Data display | Aback Tools, Aback PDF, Aback Images |
+| Filter Chips | Forms | Aback Launch, Aback Group, Aback Chess, Aback Jobs |
+| Form Dialog | Overlay | Aback Launch, Aback PDF |
 | Hover Card | Overlay | New shared pattern |
 | Input | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Input Group | Forms | Aback Tools, Aback Launch |
@@ -38,12 +41,15 @@ Last reviewed: November 2026.
 | Kbd | Foundation | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Jobs |
 | Label | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images |
 | Layout | Layout | Aback Tools, Aback Launch |
+| Line Chart | Data display | Aback Launch, Aback Chess, Aback Jobs |
 | Link List | Navigation | Aback Group |
 | Listbox | Forms | Aback Launch |
 | Meter | Data display | Aback Tools, Aback Launch, Aback Sign, Aback Jobs |
+| Nav Progress | Navigation | Aback Jobs |
 | Page Header | Application | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Pagination | Navigation | Aback Sign |
 | Panel | Layout | Aback Tools |
+| Password Input | Forms | Aback Tools |
 | Popover | Overlay | Aback Chess |
 | Progress | Feedback | Aback Chess, Aback PDF, Aback Images, Aback Sign |
 | Prose | Foundation | Aback Tools, Aback Launch |
@@ -60,6 +66,7 @@ Last reviewed: November 2026.
 | Separator | Foundation | Aback Launch, Aback Group |
 | Share Buttons | Application | Aback Tools, Aback Launch |
 | Sheet | Overlay | Aback Tools, Aback Launch, Aback Group, Aback Chess, Aback PDF, Aback Images, Aback Sign |
+| Sidebar | Navigation | Aback Tools, Aback PDF, Aback Images |
 | Skeleton | Feedback | Aback Launch, Aback Sign |
 | Skip Link | Navigation | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Aback Sign |
 | Slider | Forms | Aback PDF, Aback Images |
@@ -72,6 +79,7 @@ Last reviewed: November 2026.
 | Table | Data display | Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Table of Contents | Navigation | Aback Tools, Aback Launch |
 | Tabs | Navigation | Aback PDF, Aback Images, Aback Sign |
+| Task Progress | Feedback | Aback Tools, Aback PDF |
 | Textarea | Forms | Aback Tools, Aback Launch, Aback PDF, Aback Images, Aback Sign |
 | Theme Toggle | Application | Aback Tools, Aback Launch, Aback Group, Aback PDF, Aback Images, Aback Sign |
 | Toast | Feedback | Aback Chess, Aback Sign |
@@ -108,9 +116,9 @@ Every item ships in the same release and follows semver. Before 1.0 a minor rele
 
 No placeholder routes or fake catalogue entries are published. Candidate work that has not shipped is tracked in the changelog and repository issues rather than listed as a component: form helpers for schema-validated forms, a data-table block with column visibility, a toast-free page-level error pattern, and primitives no Aback product uses yet (context menu, menubar, navigation menu, resizable panels, carousel, input OTP).
 
-Charts started with Column Chart (columns over a period, single or stacked) and Bar List (ranked bars), both drawn in the Aback Blue ramp. Aback Launch also hand-writes line and donut charts in its admin area, and Aback Audit draws its own line chart with five local chart colours; lines, areas, and pies need chart colour tokens in the theme first, so they remain a design decision for the owner rather than drop-in components.
+Charts are Column Chart (columns over a period, single or stacked), Bar List (ranked bars), Line Chart, and Sparkline. The theme has five series colours, `--chart-1` to `--chart-5`. Pie and donut charts are left out: a Bar List compares the same shares more accurately.
 
-"Used in" means the pattern exists in that product's source today. It does not mean the product imports Aback UI yet; migrating the products onto these components is the next integration step.
+"Used in" means the pattern exists in that product's source. It does not say whether the product imports the package. Many now do: on 2026-12-29, 24 Aback repositories depended on `@aback-ui/ui`. Reading how they use it, and what they still write by hand, is where the fixes and components of 0.8.0 came from.
 
 Aback Chess also imports the published packages: in November 2026 it used Button, Dialog, Sheet, Popover, Tooltip, Switch, Toggle Group, Progress, Spinner, and Toast from `@aback-ui/ui` 0.2.2, and it is listed in the "Used in" column for those. Aback Jobs does not import Aback UI; it is listed where its own shared interface package has the same pattern.
 

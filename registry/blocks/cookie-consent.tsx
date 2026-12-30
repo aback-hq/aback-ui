@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -62,7 +62,11 @@ export function CookieConsentBlock({
     () => true,
   );
 
-  if (decided && storageKey) return null;
+  // Where storage is blocked nothing can be remembered, but an answer still
+  // closes the banner for this page view.
+  const [answered, setAnswered] = useState(false);
+
+  if ((decided && storageKey) || answered) return null;
 
   function decide(decision: ConsentDecision) {
     if (storageKey) {
@@ -72,6 +76,7 @@ export function CookieConsentBlock({
         // Not remembered, but the decision still applies to this page view.
       }
       window.dispatchEvent(new Event(EVENT));
+      setAnswered(true);
     }
     onDecision(decision);
   }
@@ -80,7 +85,7 @@ export function CookieConsentBlock({
     <div
       role="region"
       aria-label="Cookie consent"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 p-3 shadow-[0_-2px_8px_rgb(0_0_0/0.06)] backdrop-blur-sm sm:p-4"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-2px_8px_rgb(0_0_0/0.06)] backdrop-blur-sm sm:p-4"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">

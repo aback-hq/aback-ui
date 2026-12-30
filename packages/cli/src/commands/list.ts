@@ -1,8 +1,11 @@
+import { findProjectConfig } from "../config.js";
 import type { Logger } from "../logger.js";
-import { RegistryClient, defaultRegistry } from "../registry.js";
+import { createRegistryClient } from "../registry.js";
+import { didYouMean, suggestItems } from "../suggest.js";
 import type { RegistryFetch, RegistryIndexItem } from "../types.js";
 
 export interface ListCommandOptions {
+  cwd: string;
   registry?: string;
   query?: string;
   json?: boolean;
@@ -11,18 +14,16 @@ export interface ListCommandOptions {
 }
 
 export async function runList(options: ListCommandOptions): Promise<number> {
-  const client = new RegistryClient({
-    registry: options.registry ?? process.env.ABACK_UI_REGISTRY ?? defaultRegistry(),
-    fetchImpl: options.fetchImpl,
-  });
+  const client = createRegistryClient({ ...options, ...(await findProjectConfig(options.cwd)) });
 
   const index = await client.index();
-  const term = options.query?.trim().toLowerCase() ?? "";
-  const items = index.items.filter((item) => {
-    if (!term) return true;
-    const haystack = `${item.name} ${item.title} ${item.description} ${(item.categories ?? []).join(" ")}`;
-    return haystack.toLowerCase().includes(term);
-  });
+  const terms = (options.query ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+  const text = (item: RegistryIndexItem) =>
+    [item.name, item.title, item.description, ...(item.categories ?? [])].join(" ").toLowerCase();
+  const otherNames = (item: RegistryIndexItem) => (item.keywords ?? []).join(" ").toLowerCase();
+  const items = index.items.filter((item) =>
+    terms.every((term) => text(item).includes(term) || otherNames(item).includes(term)),
+  );
 
   if (options.json) {
     options.logger.raw(JSON.stringify(items, null, 2));
@@ -30,7 +31,8 @@ export async function runList(options: ListCommandOptions): Promise<number> {
   }
 
   if (items.length === 0) {
-    options.logger.warn(`No registry items matched "${options.query}".`);
+    const suggestions = suggestItems(options.query ?? "", index.items);
+    options.logger.warn(`No registry items matched "${options.query}".${didYouMean(suggestions)}`);
     return 1;
   }
 
@@ -51,11 +53,20 @@ export async function runList(options: ListCommandOptions): Promise<number> {
     const list = groups.get(group) ?? [];
     options.logger.raw(`${group} (${list.length})`);
     for (const item of list.sort((a, b) => a.title.localeCompare(b.title))) {
-      options.logger.raw(`  ${item.name.padEnd(width)}  ${item.description}`);
+      // Say why an item is here when only one of its other names matched.
+      const hidden = terms.filter((term) => !text(item).includes(term));
+      const alsoKnownAs = (item.keywords ?? []).filter((keyword) =>
+        hidden.some((term) => keyword.toLowerCase().includes(term)),
+      );
+      options.logger.raw(
+        `  ${item.name.padEnd(width)}  ${item.description}${alsoKnownAs.length > 0 ? ` (also: ${alsoKnownAs.join(", ")})` : ""}`,
+      );
     }
     options.logger.raw("");
   }
 
-  options.logger.dim(`Install with: aback-ui add <name>`);
+  options.logger.dim(
+    `${items.length} item${items.length === 1 ? "" : "s"}. Install with: aback-ui add <name>. Details: aback-ui view <name>`,
+  );
   return 0;
 }

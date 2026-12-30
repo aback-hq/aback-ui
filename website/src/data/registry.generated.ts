@@ -5,12 +5,15 @@ export interface RegistryItemSummary {
   type: string;
   title: string;
   description: string;
+  keywords?: string[];
   categories?: string[];
   docs?: string;
   dependencies?: string[];
   registryDependencies?: string[];
   meta?: {
     usedIn?: string[];
+    /** The version the item first shipped in. */
+    since?: string;
   };
   files: string[];
 }
@@ -30,6 +33,30 @@ export const registryItems: RegistryItemSummary[] = [
     ]
   },
   {
+    "name": "return-focus",
+    "type": "registry:lib",
+    "title": "Return focus",
+    "description": "Gives focus back to whatever opened an overlay, with or without a trigger.",
+    "meta": {
+      "since": "0.8.0"
+    },
+    "files": [
+      "lib/return-focus.ts"
+    ]
+  },
+  {
+    "name": "use-overflow",
+    "type": "registry:lib",
+    "title": "Overflow hook",
+    "description": "Reports whether an element's content is larger than the element, so only a box that scrolls joins the Tab order.",
+    "meta": {
+      "since": "0.8.0"
+    },
+    "files": [
+      "lib/use-overflow.ts"
+    ]
+  },
+  {
     "name": "theme",
     "type": "registry:file",
     "title": "Aback theme",
@@ -44,6 +71,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Button",
     "description": "The primary action, with default, brand, outline, ghost, and destructive variants and a loading state.",
+    "keywords": [
+      "cta",
+      "submit",
+      "action"
+    ],
     "categories": [
       "Foundation"
     ],
@@ -77,6 +109,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Input",
     "description": "A single-line text control aligned to the 36px control grid.",
+    "keywords": [
+      "text field",
+      "textbox",
+      "form"
+    ],
     "categories": [
       "Forms"
     ],
@@ -102,6 +139,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Textarea",
     "description": "A multi-line text control for longer input.",
+    "keywords": [
+      "multiline",
+      "text area",
+      "comment box"
+    ],
     "categories": [
       "Forms"
     ],
@@ -127,6 +169,9 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Label",
     "description": "An accessible form label with peer-disabled styling.",
+    "keywords": [
+      "form label"
+    ],
     "categories": [
       "Forms"
     ],
@@ -151,6 +196,14 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Field",
     "description": "A label, hint, and error for one control, wired to it automatically, stacked or side by side.",
+    "keywords": [
+      "form field",
+      "form item",
+      "label",
+      "error message",
+      "help text",
+      "validation"
+    ],
     "categories": [
       "Forms"
     ],
@@ -178,6 +231,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Save Bar",
     "description": "A sticky bar for unsaved changes with Save and Discard, announced states, and an unload guard.",
+    "keywords": [
+      "unsaved changes",
+      "settings bar"
+    ],
     "categories": [
       "Forms"
     ],
@@ -198,13 +255,18 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Checkbox",
     "description": "A tri-state checkbox with label support and visible focus.",
+    "keywords": [
+      "tick",
+      "check",
+      "select all"
+    ],
     "categories": [
       "Forms"
     ],
     "docs": "https://abackui.com/docs/components/checkbox",
     "dependencies": [
-      "radix-ui",
-      "@tabler/icons-react"
+      "@tabler/icons-react",
+      "radix-ui"
     ],
     "registryDependencies": [
       "https://abackui.com/r/utils.json"
@@ -227,6 +289,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Switch",
     "description": "A binary toggle with switch semantics.",
+    "keywords": [
+      "toggle",
+      "on off"
+    ],
     "categories": [
       "Forms"
     ],
@@ -256,6 +322,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Select",
     "description": "A native select with a themed chevron and 36px height.",
+    "keywords": [
+      "dropdown",
+      "picker",
+      "options"
+    ],
     "categories": [
       "Forms"
     ],
@@ -284,6 +355,13 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Badge",
     "description": "Compact labels for status, counts, and categories, with soft status variants and an optional dot.",
+    "keywords": [
+      "tag",
+      "chip",
+      "pill",
+      "label",
+      "status"
+    ],
     "categories": [
       "Foundation"
     ],
@@ -314,6 +392,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Card",
     "description": "A bordered surface for grouping related content and actions.",
+    "keywords": [
+      "box",
+      "surface",
+      "tile"
+    ],
     "categories": [
       "Foundation"
     ],
@@ -341,11 +424,19 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Alert",
     "description": "Inline status messages for information, success, warning, and destructive feedback.",
+    "keywords": [
+      "callout",
+      "notice",
+      "banner",
+      "message",
+      "warning"
+    ],
     "categories": [
       "Feedback"
     ],
     "docs": "https://abackui.com/docs/components/alert",
     "dependencies": [
+      "@tabler/icons-react",
       "class-variance-authority"
     ],
     "registryDependencies": [
@@ -368,6 +459,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Separator",
     "description": "A one-pixel rule for page chrome and grouped content.",
+    "keywords": [
+      "divider",
+      "hr",
+      "line",
+      "rule"
+    ],
     "categories": [
       "Foundation"
     ],
@@ -393,6 +490,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Skeleton",
     "description": "A loading placeholder that preserves layout.",
+    "keywords": [
+      "placeholder",
+      "shimmer",
+      "loading"
+    ],
     "categories": [
       "Feedback"
     ],
@@ -415,6 +517,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Spinner",
     "description": "A loading indicator with a screen-reader label.",
+    "keywords": [
+      "loader",
+      "loading",
+      "busy"
+    ],
     "categories": [
       "Feedback"
     ],
@@ -443,6 +550,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Kbd",
     "description": "A keycap for documenting shortcuts.",
+    "keywords": [
+      "keyboard shortcut",
+      "keycap",
+      "hotkey"
+    ],
     "categories": [
       "Foundation"
     ],
@@ -468,6 +580,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Tooltip",
     "description": "A short label for icon-only or ambiguous controls.",
+    "keywords": [
+      "hint",
+      "title",
+      "help"
+    ],
     "categories": [
       "Overlays"
     ],
@@ -493,6 +610,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Dialog",
     "description": "A modal dialog with focus trapping, Escape dismissal, and focus return.",
+    "keywords": [
+      "modal",
+      "popup",
+      "lightbox",
+      "overlay"
+    ],
     "categories": [
       "Overlays"
     ],
@@ -502,7 +625,8 @@ export const registryItems: RegistryItemSummary[] = [
       "@tabler/icons-react"
     ],
     "registryDependencies": [
-      "https://abackui.com/r/utils.json"
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/return-focus.json"
     ],
     "meta": {
       "usedIn": [
@@ -523,6 +647,13 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Dropdown Menu",
     "description": "A keyboard-navigable action menu with checkbox and radio items.",
+    "keywords": [
+      "menu",
+      "context menu",
+      "kebab",
+      "action menu",
+      "user menu"
+    ],
     "categories": [
       "Overlays"
     ],
@@ -549,6 +680,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Tabs",
     "description": "Switch between related panels with arrow-key navigation.",
+    "keywords": [
+      "tab panel",
+      "tabbed"
+    ],
     "categories": [
       "Navigation"
     ],
@@ -575,6 +710,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Accordion",
     "description": "Disclosure sections for FAQs and grouped settings, with full keyboard support.",
+    "keywords": [
+      "faq",
+      "disclosure",
+      "expand",
+      "collapse"
+    ],
     "categories": [
       "Navigation"
     ],
@@ -603,12 +744,19 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Table",
     "description": "Semantic table primitives for dense data.",
+    "keywords": [
+      "data table",
+      "grid",
+      "rows",
+      "spreadsheet"
+    ],
     "categories": [
       "Data Display"
     ],
     "docs": "https://abackui.com/docs/components/table",
     "registryDependencies": [
-      "https://abackui.com/r/utils.json"
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/use-overflow.json"
     ],
     "meta": {
       "usedIn": [
@@ -627,6 +775,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Breadcrumbs",
     "description": "A hierarchical trail back to parent pages with current-page semantics.",
+    "keywords": [
+      "breadcrumb",
+      "trail"
+    ],
     "categories": [
       "Navigation"
     ],
@@ -655,6 +807,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Page Header",
     "description": "The page title block with one H1, a description, and actions.",
+    "keywords": [
+      "title",
+      "heading",
+      "hero"
+    ],
     "categories": [
       "Application"
     ],
@@ -680,6 +837,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Empty State",
     "description": "A clear zero-data state with an optional action.",
+    "keywords": [
+      "no data",
+      "no results",
+      "blank slate",
+      "zero state"
+    ],
     "categories": [
       "Application"
     ],
@@ -706,6 +869,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Alert Dialog",
     "description": "A modal that requires an explicit response before an irreversible action runs.",
+    "keywords": [
+      "confirm",
+      "modal",
+      "are you sure"
+    ],
     "categories": [
       "Overlays"
     ],
@@ -714,7 +882,9 @@ export const registryItems: RegistryItemSummary[] = [
       "radix-ui"
     ],
     "registryDependencies": [
-      "https://abackui.com/r/utils.json"
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/return-focus.json",
+      "https://abackui.com/r/button.json"
     ],
     "files": [
       "components/ui/alert-dialog.tsx"
@@ -725,6 +895,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Confirm Dialog",
     "description": "Asks before a destructive action, with optional typed confirmation, a pending state, and errors kept in the dialog.",
+    "keywords": [
+      "delete confirmation",
+      "type to confirm",
+      "are you sure",
+      "modal"
+    ],
     "categories": [
       "Overlays"
     ],
@@ -748,6 +924,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Avatar",
     "description": "A square identity chip with an initials fallback, and an overlapping group with a counted overflow.",
+    "keywords": [
+      "profile picture",
+      "user image",
+      "initials"
+    ],
     "categories": [
       "Data Display"
     ],
@@ -772,6 +953,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Popover",
     "description": "A floating panel anchored to a trigger, for filters and compact detail.",
+    "keywords": [
+      "popup",
+      "floating",
+      "flyout"
+    ],
     "categories": [
       "Overlays"
     ],
@@ -796,6 +982,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Progress",
     "description": "A determinate or indeterminate bar for work that takes time.",
+    "keywords": [
+      "loading bar",
+      "progress bar"
+    ],
     "categories": [
       "Feedback"
     ],
@@ -823,6 +1013,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Radio Group",
     "description": "Mutually exclusive choices with arrow-key selection and a visible label.",
+    "keywords": [
+      "radio button",
+      "options"
+    ],
     "categories": [
       "Forms"
     ],
@@ -842,6 +1036,14 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Sheet",
     "description": "A modal panel that slides in from an edge for settings and filters.",
+    "keywords": [
+      "drawer",
+      "side panel",
+      "offcanvas",
+      "slide over",
+      "bottom sheet",
+      "mobile menu"
+    ],
     "categories": [
       "Overlays"
     ],
@@ -851,7 +1053,8 @@ export const registryItems: RegistryItemSummary[] = [
       "radix-ui"
     ],
     "registryDependencies": [
-      "https://abackui.com/r/utils.json"
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/return-focus.json"
     ],
     "meta": {
       "usedIn": [
@@ -873,6 +1076,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Toggle Group",
     "description": "A set of related toggles with shared styling and keyboard behavior.",
+    "keywords": [
+      "button group",
+      "toolbar",
+      "view switcher"
+    ],
     "categories": [
       "Forms"
     ],
@@ -898,6 +1106,13 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Command",
     "description": "A keyboard-first command palette with filtering, groups, and shortcuts.",
+    "keywords": [
+      "command palette",
+      "cmdk",
+      "spotlight",
+      "search dialog",
+      "quick open"
+    ],
     "categories": [
       "Overlays"
     ],
@@ -927,6 +1142,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Toast",
     "description": "Transient status messages with actions, themed by the Aback tokens.",
+    "keywords": [
+      "notification",
+      "snackbar",
+      "sonner",
+      "message"
+    ],
     "categories": [
       "Feedback"
     ],
@@ -952,7 +1173,11 @@ export const registryItems: RegistryItemSummary[] = [
     "name": "slider",
     "type": "registry:ui",
     "title": "Slider",
-    "description": "A single-value range control with keyboard support and a square thumb.",
+    "description": "A range control for one value or two ends, with keyboard support and square thumbs.",
+    "keywords": [
+      "range",
+      "price range"
+    ],
     "categories": [
       "Forms"
     ],
@@ -978,6 +1203,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Scroll Area",
     "description": "A focusable, themed scroll container for long lists and panels.",
+    "keywords": [
+      "scrollbar",
+      "overflow",
+      "scroll"
+    ],
     "categories": [
       "Layout"
     ],
@@ -986,7 +1216,8 @@ export const registryItems: RegistryItemSummary[] = [
       "radix-ui"
     ],
     "registryDependencies": [
-      "https://abackui.com/r/utils.json"
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/use-overflow.json"
     ],
     "files": [
       "components/ui/scroll-area.tsx"
@@ -997,6 +1228,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Copy Button",
     "description": "Copies a value and confirms it in place, with an announced result and a failure state.",
+    "keywords": [
+      "clipboard",
+      "copy"
+    ],
     "categories": [
       "Foundation"
     ],
@@ -1026,6 +1261,13 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Input Group",
     "description": "Joins an input with units, prefixes, icons, or a compact button inside one 36px frame.",
+    "keywords": [
+      "prefix",
+      "suffix",
+      "addon",
+      "search input",
+      "currency input"
+    ],
     "categories": [
       "Forms"
     ],
@@ -1049,6 +1291,13 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Dropzone",
     "description": "A keyboard-operable drag-and-drop file area that validates type, size, and count.",
+    "keywords": [
+      "file upload",
+      "uploader",
+      "drag and drop",
+      "file input",
+      "paste image"
+    ],
     "categories": [
       "Forms"
     ],
@@ -1076,6 +1325,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Rating",
     "description": "A star rating built on native radios, with a read-only display for averages.",
+    "keywords": [
+      "stars",
+      "review",
+      "score"
+    ],
     "categories": [
       "Forms"
     ],
@@ -1101,6 +1355,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Stat",
     "description": "A labelled number with unit, trend, hint, and tone, plus a responsive grid.",
+    "keywords": [
+      "metric",
+      "kpi",
+      "number",
+      "statistic"
+    ],
     "categories": [
       "Data Display"
     ],
@@ -1127,6 +1387,13 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Description List",
     "description": "Key and value rows for metadata, breakdowns, and totals, as a real description list.",
+    "keywords": [
+      "key value",
+      "details",
+      "definition list",
+      "receipt",
+      "metadata"
+    ],
     "categories": [
       "Data Display"
     ],
@@ -1148,6 +1415,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Relative Time",
     "description": "A hydration-safe \"3 hours ago\" timestamp, localized by Intl and refreshed on one shared clock.",
+    "keywords": [
+      "time ago",
+      "timeago",
+      "timestamp",
+      "local time"
+    ],
     "categories": [
       "Data Display"
     ],
@@ -1171,6 +1444,13 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Steps",
     "description": "An ordered sequence with complete, current, and upcoming states for onboarding and how-it-works sections.",
+    "keywords": [
+      "stepper",
+      "wizard",
+      "timeline",
+      "progress steps",
+      "onboarding"
+    ],
     "categories": [
       "Data Display"
     ],
@@ -1197,13 +1477,19 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Code Block",
     "description": "A captioned, scrollable code sample with a copy button and optional line numbers.",
+    "keywords": [
+      "snippet",
+      "syntax",
+      "pre"
+    ],
     "categories": [
       "Data Display"
     ],
     "docs": "https://abackui.com/docs/components/code-block",
     "registryDependencies": [
       "https://abackui.com/r/utils.json",
-      "https://abackui.com/r/copy-button.json"
+      "https://abackui.com/r/copy-button.json",
+      "https://abackui.com/r/use-overflow.json"
     ],
     "meta": {
       "usedIn": [
@@ -1219,6 +1505,15 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Layout",
     "description": "Container, Stack, Group, and Grid primitives that map to the Aback spacing scale.",
+    "keywords": [
+      "container",
+      "stack",
+      "group",
+      "grid",
+      "flex",
+      "row",
+      "column"
+    ],
     "categories": [
       "Layout"
     ],
@@ -1244,6 +1539,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Section Heading",
     "description": "The eyebrow, title, description, and action that open a page section.",
+    "keywords": [
+      "title",
+      "heading",
+      "eyebrow"
+    ],
     "categories": [
       "Application"
     ],
@@ -1269,6 +1569,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Theme Toggle",
     "description": "A light and dark switch, a useTheme hook, and a no-flash theme script.",
+    "keywords": [
+      "dark mode",
+      "light mode",
+      "color scheme",
+      "night mode"
+    ],
     "categories": [
       "Application"
     ],
@@ -1299,6 +1605,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Skip Link",
     "description": "The first focusable element, which jumps keyboard users past the header to the content.",
+    "keywords": [
+      "skip to content",
+      "accessibility"
+    ],
     "categories": [
       "Navigation"
     ],
@@ -1325,6 +1635,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Table of Contents",
     "description": "An \"On this page\" list of anchors that tracks the section in view.",
+    "keywords": [
+      "toc",
+      "on this page",
+      "scrollspy"
+    ],
     "categories": [
       "Navigation"
     ],
@@ -1350,6 +1665,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Reading Progress",
     "description": "A decorative bar that fills as the reader moves through an article.",
+    "keywords": [
+      "scroll progress",
+      "scroll indicator"
+    ],
     "categories": [
       "Feedback"
     ],
@@ -1372,6 +1691,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Share Buttons",
     "description": "Share links for X, LinkedIn, and more, with copy link and the native share sheet.",
+    "keywords": [
+      "social",
+      "twitter",
+      "linkedin",
+      "copy link"
+    ],
     "categories": [
       "Application"
     ],
@@ -1399,8 +1724,14 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Sign in",
     "description": "A complete sign-in card with email, password, remember me, and account links.",
+    "keywords": [
+      "login",
+      "log in",
+      "auth",
+      "authentication"
+    ],
     "categories": [
-      "Authentication"
+      "Application"
     ],
     "docs": "https://abackui.com/docs/blocks/sign-in",
     "registryDependencies": [
@@ -1410,7 +1741,8 @@ export const registryItems: RegistryItemSummary[] = [
       "https://abackui.com/r/checkbox.json",
       "https://abackui.com/r/field.json",
       "https://abackui.com/r/input.json",
-      "https://abackui.com/r/label.json"
+      "https://abackui.com/r/label.json",
+      "https://abackui.com/r/alert.json"
     ],
     "files": [
       "components/blocks/sign-in.tsx"
@@ -1421,8 +1753,13 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Settings section",
     "description": "A workspace settings section with identity fields, preferences, a save bar, and a confirmed danger zone.",
+    "keywords": [
+      "preferences",
+      "account",
+      "danger zone"
+    ],
     "categories": [
-      "Settings"
+      "Application"
     ],
     "docs": "https://abackui.com/docs/blocks/settings-section",
     "registryDependencies": [
@@ -1444,6 +1781,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Dashboard shell",
     "description": "A responsive application shell with persistent navigation, a mobile sheet, top bar, and page header.",
+    "keywords": [
+      "admin",
+      "app shell",
+      "sidebar layout",
+      "console"
+    ],
     "categories": [
       "Application"
     ],
@@ -1452,11 +1795,12 @@ export const registryItems: RegistryItemSummary[] = [
       "@tabler/icons-react"
     ],
     "registryDependencies": [
-      "https://abackui.com/r/utils.json",
       "https://abackui.com/r/avatar.json",
       "https://abackui.com/r/button.json",
       "https://abackui.com/r/dropdown-menu.json",
-      "https://abackui.com/r/sheet.json"
+      "https://abackui.com/r/sheet.json",
+      "https://abackui.com/r/sidebar.json",
+      "https://abackui.com/r/utils.json"
     ],
     "files": [
       "components/blocks/dashboard-shell.tsx"
@@ -1467,8 +1811,14 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Users table",
     "description": "A searchable member directory with role filters, sorting, row actions, empty state, and pagination.",
+    "keywords": [
+      "data table",
+      "members",
+      "team",
+      "admin table"
+    ],
     "categories": [
-      "Data Display"
+      "Application"
     ],
     "docs": "https://abackui.com/docs/blocks/users-table",
     "dependencies": [
@@ -1483,7 +1833,8 @@ export const registryItems: RegistryItemSummary[] = [
       "https://abackui.com/r/empty-state.json",
       "https://abackui.com/r/input.json",
       "https://abackui.com/r/pagination.json",
-      "https://abackui.com/r/table.json"
+      "https://abackui.com/r/table.json",
+      "https://abackui.com/r/copy-button.json"
     ],
     "files": [
       "components/blocks/users-table.tsx"
@@ -1494,6 +1845,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Pagination",
     "description": "Page controls with a current-page marker, collapsing ranges, and link mode.",
+    "keywords": [
+      "pager",
+      "page numbers",
+      "next previous"
+    ],
     "categories": [
       "Navigation"
     ],
@@ -1515,6 +1871,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Collapsible",
     "description": "A single disclosure region for optional or advanced content.",
+    "keywords": [
+      "disclosure",
+      "show more",
+      "expand"
+    ],
     "categories": [
       "Navigation"
     ],
@@ -1534,6 +1895,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Hover Card",
     "description": "A short profile or context card shown on hover and keyboard focus.",
+    "keywords": [
+      "preview card",
+      "profile card"
+    ],
     "categories": [
       "Overlays"
     ],
@@ -1553,6 +1918,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Calendar",
     "description": "A square-cornered month grid with single, multiple, and range selection.",
+    "keywords": [
+      "date",
+      "month view"
+    ],
     "categories": [
       "Data Display"
     ],
@@ -1573,6 +1942,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Date Picker",
     "description": "A date field and a range field, with real keyboard behavior and native form support.",
+    "keywords": [
+      "datepicker",
+      "date range",
+      "calendar input"
+    ],
     "categories": [
       "Forms"
     ],
@@ -1595,7 +1969,15 @@ export const registryItems: RegistryItemSummary[] = [
     "name": "combobox",
     "type": "registry:ui",
     "title": "Combobox",
-    "description": "A searchable single-select field built on Popover and Command.",
+    "description": "A searchable field for one choice or several, with groups, icons, and server results.",
+    "keywords": [
+      "autocomplete",
+      "typeahead",
+      "searchable select",
+      "multi select",
+      "multiselect",
+      "tags input"
+    ],
     "categories": [
       "Forms"
     ],
@@ -1617,6 +1999,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Item",
     "description": "A row of media, title, description, and actions for feature lists, link cards, and file rows.",
+    "keywords": [
+      "list item",
+      "row",
+      "media object",
+      "link card"
+    ],
     "categories": [
       "Data Display"
     ],
@@ -1643,6 +2031,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Meter",
     "description": "A measurement in a known range, such as a score or a quota, with a label, value, and tone.",
+    "keywords": [
+      "gauge",
+      "score",
+      "quota",
+      "usage bar"
+    ],
     "categories": [
       "Data Display"
     ],
@@ -1668,6 +2062,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Bar List",
     "description": "Ranked horizontal bars with each value and its share written beside it.",
+    "keywords": [
+      "ranking",
+      "horizontal bar chart",
+      "top list",
+      "leaderboard"
+    ],
     "categories": [
       "Data Display"
     ],
@@ -1685,13 +2085,20 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Column Chart",
     "description": "Columns over time, read one at a time with the arrow keys, with stacked series and a table view.",
+    "keywords": [
+      "bar chart",
+      "graph",
+      "histogram",
+      "stacked chart"
+    ],
     "categories": [
       "Data Display"
     ],
     "docs": "https://abackui.com/docs/components/column-chart",
     "dependencies": [],
     "registryDependencies": [
-      "https://abackui.com/r/utils.json"
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/use-overflow.json"
     ],
     "files": [
       "components/ui/column-chart.tsx"
@@ -1702,6 +2109,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Panel",
     "description": "A bordered zone inside a card for options and results, with a quiet heading row.",
+    "keywords": [
+      "section",
+      "fieldset",
+      "options"
+    ],
     "categories": [
       "Layout"
     ],
@@ -1724,6 +2136,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Prose",
     "description": "Typography for long-form content and HTML rendered from Markdown, styled from the theme.",
+    "keywords": [
+      "typography",
+      "markdown",
+      "rich text",
+      "article"
+    ],
     "categories": [
       "Foundation"
     ],
@@ -1749,6 +2167,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Listbox",
     "description": "A styled single-select with groups, keyboard navigation, and native form support.",
+    "keywords": [
+      "custom select",
+      "dropdown",
+      "options"
+    ],
     "categories": [
       "Forms"
     ],
@@ -1774,6 +2197,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Arrow Link",
     "description": "A text link with an arrow that says where it goes: right for this site, up and out for another.",
+    "keywords": [
+      "read more",
+      "learn more",
+      "call to action"
+    ],
     "categories": [
       "Navigation"
     ],
@@ -1801,6 +2229,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Link List",
     "description": "A ruled list of destinations with a note under each label and an arrow at the edge.",
+    "keywords": [
+      "navigation list",
+      "menu"
+    ],
     "categories": [
       "Navigation"
     ],
@@ -1826,6 +2258,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Status Indicator",
     "description": "A square status mark and a word, where the mark's shape carries the state as well as its colour.",
+    "keywords": [
+      "dot",
+      "online",
+      "presence",
+      "health"
+    ],
     "categories": [
       "Data Display"
     ],
@@ -1848,6 +2286,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Segmented Control",
     "description": "One choice from a few short options side by side, as a radio group with arrow keys and form support.",
+    "keywords": [
+      "radio tabs",
+      "switcher",
+      "button group"
+    ],
     "categories": [
       "Forms"
     ],
@@ -1875,6 +2318,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Tab Nav",
     "description": "A row of links to sibling pages that scrolls sideways on a phone and keeps the current page in view.",
+    "keywords": [
+      "nav tabs",
+      "subnav",
+      "page tabs"
+    ],
     "categories": [
       "Navigation"
     ],
@@ -1900,6 +2348,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Countdown",
     "description": "Time left until a deadline, ticking once a second, with a warning state and one announcement at each change.",
+    "keywords": [
+      "timer",
+      "clock",
+      "deadline"
+    ],
     "categories": [
       "Data Display"
     ],
@@ -1925,6 +2378,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:ui",
     "title": "Search Trigger",
     "description": "A button drawn as a search field that opens your search, with a working Cmd+K or Ctrl+K shortcut.",
+    "keywords": [
+      "search button",
+      "search bar",
+      "command k"
+    ],
     "categories": [
       "Navigation"
     ],
@@ -1949,12 +2407,305 @@ export const registryItems: RegistryItemSummary[] = [
     ]
   },
   {
+    "name": "filter-chips",
+    "type": "registry:ui",
+    "title": "Filter Chips",
+    "description": "Filters that switch on and off above a list, one at a time or several, with counts and icons.",
+    "keywords": [
+      "filter pills",
+      "tags",
+      "choice chips",
+      "facets",
+      "filter bar",
+      "toggle chips",
+      "categories"
+    ],
+    "categories": [
+      "Forms"
+    ],
+    "docs": "https://abackui.com/docs/components/filter-chips",
+    "dependencies": [
+      "@tabler/icons-react",
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "https://abackui.com/r/utils.json"
+    ],
+    "meta": {
+      "usedIn": [
+        "aback-launch",
+        "aback-group",
+        "aback-chess",
+        "aback-jobs"
+      ],
+      "since": "0.8.0"
+    },
+    "files": [
+      "components/ui/filter-chips.tsx"
+    ]
+  },
+  {
+    "name": "form-dialog",
+    "type": "registry:ui",
+    "title": "Form Dialog",
+    "description": "A short form in a dialog that closes on success, keeps errors inside, and can ask before losing what was entered.",
+    "keywords": [
+      "modal form",
+      "create dialog",
+      "edit dialog",
+      "popup form",
+      "dialog with form",
+      "unsaved changes"
+    ],
+    "categories": [
+      "Overlays"
+    ],
+    "docs": "https://abackui.com/docs/components/form-dialog",
+    "dependencies": [
+      "@tabler/icons-react"
+    ],
+    "registryDependencies": [
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/alert.json",
+      "https://abackui.com/r/button.json",
+      "https://abackui.com/r/dialog.json"
+    ],
+    "meta": {
+      "usedIn": [
+        "aback-launch",
+        "aback-pdf"
+      ],
+      "since": "0.8.0"
+    },
+    "files": [
+      "components/ui/form-dialog.tsx"
+    ]
+  },
+  {
+    "name": "password-input",
+    "type": "registry:ui",
+    "title": "Password Input",
+    "description": "A password field with a button that shows what was typed and hides it again when the form is submitted.",
+    "keywords": [
+      "show password",
+      "hide password",
+      "password field",
+      "reveal",
+      "passphrase",
+      "sign in"
+    ],
+    "categories": [
+      "Forms"
+    ],
+    "docs": "https://abackui.com/docs/components/password-input",
+    "dependencies": [
+      "@tabler/icons-react"
+    ],
+    "registryDependencies": [
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/input.json"
+    ],
+    "meta": {
+      "usedIn": [
+        "aback-tools"
+      ],
+      "since": "0.8.0"
+    },
+    "files": [
+      "components/ui/password-input.tsx"
+    ]
+  },
+  {
+    "name": "sidebar",
+    "type": "registry:ui",
+    "title": "Sidebar",
+    "description": "Navigation for an app or a docs site, with sections, groups that open for the current page, counts, and an icon-only mode.",
+    "keywords": [
+      "side navigation",
+      "sidenav",
+      "nav menu",
+      "app shell",
+      "navigation drawer",
+      "tree",
+      "docs navigation",
+      "vertical menu"
+    ],
+    "categories": [
+      "Navigation"
+    ],
+    "docs": "https://abackui.com/docs/components/sidebar",
+    "dependencies": [
+      "@tabler/icons-react",
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/popover.json",
+      "https://abackui.com/r/tooltip.json"
+    ],
+    "meta": {
+      "usedIn": [
+        "aback-tools",
+        "aback-pdf",
+        "aback-images"
+      ],
+      "since": "0.8.0"
+    },
+    "files": [
+      "components/ui/sidebar.tsx"
+    ]
+  },
+  {
+    "name": "file-list",
+    "type": "registry:ui",
+    "title": "File List",
+    "description": "Picked files with size, progress, and status in words, and controls to retry, reorder, and remove.",
+    "keywords": [
+      "upload list",
+      "file queue",
+      "attachments",
+      "uploaded files",
+      "reorder files",
+      "batch upload"
+    ],
+    "categories": [
+      "Data Display"
+    ],
+    "docs": "https://abackui.com/docs/components/file-list",
+    "dependencies": [
+      "@tabler/icons-react"
+    ],
+    "registryDependencies": [
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/button.json",
+      "https://abackui.com/r/dropzone.json",
+      "https://abackui.com/r/progress.json"
+    ],
+    "meta": {
+      "usedIn": [
+        "aback-tools",
+        "aback-pdf",
+        "aback-images"
+      ],
+      "since": "0.8.0"
+    },
+    "files": [
+      "components/ui/file-list.tsx"
+    ]
+  },
+  {
+    "name": "line-chart",
+    "type": "registry:ui",
+    "title": "Line Chart",
+    "description": "Lines over time with gaps, a comparison, and a table view, read with the arrow keys, plus a small Sparkline.",
+    "keywords": [
+      "sparkline",
+      "area chart",
+      "graph",
+      "trend",
+      "time series",
+      "analytics"
+    ],
+    "categories": [
+      "Data Display"
+    ],
+    "docs": "https://abackui.com/docs/components/line-chart",
+    "dependencies": [],
+    "registryDependencies": [
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/use-overflow.json"
+    ],
+    "meta": {
+      "usedIn": [
+        "aback-launch",
+        "aback-chess",
+        "aback-jobs"
+      ],
+      "since": "0.8.0"
+    },
+    "files": [
+      "components/ui/line-chart.tsx"
+    ]
+  },
+  {
+    "name": "nav-progress",
+    "type": "registry:ui",
+    "title": "Nav Progress",
+    "description": "A thin bar along the top of the window while the next page loads, shown only when it is slow.",
+    "keywords": [
+      "route progress",
+      "page loading bar",
+      "top loader",
+      "navigation progress",
+      "nprogress"
+    ],
+    "categories": [
+      "Navigation"
+    ],
+    "docs": "https://abackui.com/docs/components/nav-progress",
+    "dependencies": [],
+    "registryDependencies": [
+      "https://abackui.com/r/utils.json"
+    ],
+    "meta": {
+      "usedIn": [
+        "aback-jobs"
+      ],
+      "since": "0.8.0"
+    },
+    "files": [
+      "components/ui/nav-progress.tsx"
+    ]
+  },
+  {
+    "name": "task-progress",
+    "type": "registry:ui",
+    "title": "Task Progress",
+    "description": "A long-running job with its stage, percentage, and Cancel, announced sparingly until it ends.",
+    "keywords": [
+      "job progress",
+      "export progress",
+      "processing",
+      "long-running task",
+      "cancel button",
+      "upload progress"
+    ],
+    "categories": [
+      "Feedback"
+    ],
+    "docs": "https://abackui.com/docs/components/task-progress",
+    "dependencies": [
+      "@tabler/icons-react"
+    ],
+    "registryDependencies": [
+      "https://abackui.com/r/utils.json",
+      "https://abackui.com/r/button.json",
+      "https://abackui.com/r/progress.json"
+    ],
+    "meta": {
+      "usedIn": [
+        "aback-tools",
+        "aback-pdf"
+      ],
+      "since": "0.8.0"
+    },
+    "files": [
+      "components/ui/task-progress.tsx"
+    ]
+  },
+  {
     "name": "site-header",
     "type": "registry:block",
     "title": "Site header",
     "description": "A sticky header with brand, primary navigation, optional search, theme toggle, actions, and a mobile sheet.",
+    "keywords": [
+      "navbar",
+      "navigation bar",
+      "top bar",
+      "menu"
+    ],
     "categories": [
-      "Marketing"
+      "Site"
     ],
     "docs": "https://abackui.com/docs/blocks/site-header",
     "dependencies": [
@@ -1985,8 +2736,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Site footer",
     "description": "Brand column, link columns, and a legal bar that collapse cleanly from four columns to one.",
+    "keywords": [
+      "footer"
+    ],
     "categories": [
-      "Marketing"
+      "Site"
     ],
     "docs": "https://abackui.com/docs/blocks/site-footer",
     "dependencies": [
@@ -2011,6 +2765,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Hero",
     "description": "A landing-page opening with announcement, h1, highlight line, actions, proof points, and an aside.",
+    "keywords": [
+      "landing page",
+      "headline",
+      "above the fold"
+    ],
     "categories": [
       "Marketing"
     ],
@@ -2036,6 +2795,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Search Hero",
     "description": "A home or directory opening: h1, a large search field with a search dialog, popular links, and category cards.",
+    "keywords": [
+      "directory",
+      "search page",
+      "landing page"
+    ],
     "categories": [
       "Marketing"
     ],
@@ -2062,6 +2826,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Feature grid",
     "description": "A titled grid of features with brand icon chips and optional links, joined by hairlines.",
+    "keywords": [
+      "features",
+      "benefits"
+    ],
     "categories": [
       "Marketing"
     ],
@@ -2088,6 +2856,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Pricing",
     "description": "Plan cards with a monthly or yearly switch, Intl prices, included and excluded features, and aligned actions.",
+    "keywords": [
+      "plans",
+      "subscription",
+      "billing"
+    ],
     "categories": [
       "Marketing"
     ],
@@ -2116,6 +2889,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "FAQ",
     "description": "Questions in an accordion with indexable closed answers and optional FAQPage structured data.",
+    "keywords": [
+      "questions",
+      "answers",
+      "help"
+    ],
     "categories": [
       "Marketing"
     ],
@@ -2142,6 +2920,11 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Newsletter signup",
     "description": "An email signup with real submitting, success, and error states driven by your subscribe call.",
+    "keywords": [
+      "email signup",
+      "subscribe",
+      "mailing list"
+    ],
     "categories": [
       "Marketing"
     ],
@@ -2152,8 +2935,7 @@ export const registryItems: RegistryItemSummary[] = [
     "registryDependencies": [
       "https://abackui.com/r/utils.json",
       "https://abackui.com/r/button.json",
-      "https://abackui.com/r/input-group.json",
-      "https://abackui.com/r/spinner.json"
+      "https://abackui.com/r/input-group.json"
     ],
     "meta": {
       "usedIn": [
@@ -2170,6 +2952,10 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Call to action",
     "description": "A closing banner with one primary and one optional secondary action, in brand or neutral tone.",
+    "keywords": [
+      "call to action",
+      "banner"
+    ],
     "categories": [
       "Marketing"
     ],
@@ -2195,8 +2981,14 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Cookie consent",
     "description": "A non-blocking consent banner with equally prominent accept and decline, remembered per browser.",
+    "keywords": [
+      "gdpr",
+      "cookie banner",
+      "privacy",
+      "consent"
+    ],
     "categories": [
-      "Application"
+      "Site"
     ],
     "docs": "https://abackui.com/docs/blocks/cookie-consent",
     "registryDependencies": [
@@ -2216,8 +3008,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Not found",
     "description": "A 404 page with a way forward: home, an alternative, and the destinations people usually want.",
+    "keywords": [
+      "404",
+      "error page"
+    ],
     "categories": [
-      "Application"
+      "Site"
     ],
     "docs": "https://abackui.com/docs/blocks/not-found",
     "dependencies": [
@@ -2243,8 +3039,13 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Contact form",
     "description": "A contact form with field-level errors, focus on the first error, a character count, and submit states.",
+    "keywords": [
+      "support form",
+      "message",
+      "feedback form"
+    ],
     "categories": [
-      "Forms"
+      "Marketing"
     ],
     "docs": "https://abackui.com/docs/blocks/contact-form",
     "dependencies": [
@@ -2256,7 +3057,6 @@ export const registryItems: RegistryItemSummary[] = [
       "https://abackui.com/r/field.json",
       "https://abackui.com/r/input.json",
       "https://abackui.com/r/select.json",
-      "https://abackui.com/r/spinner.json",
       "https://abackui.com/r/textarea.json"
     ],
     "meta": {
@@ -2273,8 +3073,12 @@ export const registryItems: RegistryItemSummary[] = [
     "type": "registry:block",
     "title": "Article layout",
     "description": "A long-form page with meta bar, scoped typography, sticky contents, share links, and reading progress.",
+    "keywords": [
+      "blog post",
+      "reading page"
+    ],
     "categories": [
-      "Content"
+      "Site"
     ],
     "docs": "https://abackui.com/docs/blocks/article-layout",
     "dependencies": [

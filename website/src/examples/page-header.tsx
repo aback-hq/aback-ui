@@ -27,6 +27,7 @@ export function PageHeaderExample() {
         }
       />
       <Breadcrumbs
+        aria-label="Workspace trail"
         items={[
           { label: "Workspace", href: "/docs" },
           { label: "Settings", href: "/docs" },

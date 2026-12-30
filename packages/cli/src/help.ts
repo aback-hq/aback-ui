@@ -1,6 +1,6 @@
-export const CLI_VERSION = "0.7.0";
+export const CLI_VERSION = "0.8.0";
 
-export const HELP = `Aback UI — copy accessible React components into your project
+export const HELP = `Aback UI: copy accessible React components into your project
 
 Usage
   aback-ui <command> [options]
@@ -10,7 +10,7 @@ Commands
   add <items...>       Copy component or block source into the project
   diff [items...]      Compare installed files with the registry (or --all)
   doctor               Check the project setup, theme, aliases, and dependencies
-  list [query]         List installable items
+  list [query]         List installable items, by name, category, or other name
   view <item>          Show an item's metadata, dependencies, and files
 
 Options
@@ -24,7 +24,7 @@ Options
   --no-install         Write files but skip package installation
   --dry-run            Report what would change without writing
   --json               Print machine-readable output (diff, list, view, doctor)
-  --all                Compare every installed UI and block item (diff)
+  --all                Compare every installed component, block, and utility (diff)
   --version, -v        Print the CLI version
   --help, -h           Print this help
 

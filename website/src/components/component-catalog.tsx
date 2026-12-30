@@ -2,18 +2,19 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
-import { IconArrowRight, IconSearch, IconX } from "@tabler/icons-react";
+import { IconSearch, IconX } from "@tabler/icons-react";
 
 import { categoryAnchor } from "@/data/category-accents";
+import { searchEntries } from "@/lib/search-rank";
 
 import {
   Button,
   EmptyState,
+  FilterChip,
+  FilterChips,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  ToggleGroup,
-  ToggleGroupItem,
 } from "@aback-ui/ui";
 
 export interface CatalogItem {
@@ -21,22 +22,9 @@ export interface CatalogItem {
   title: string;
   description: string;
   category: string;
-  usedIn: string[];
-}
-
-// Every query word must start a word in the item, so "date" finds Date Picker
-// but not "validates".
-function matches(item: CatalogItem, query: string) {
-  if (!query) return true;
-  const words = `${item.title} ${item.name} ${item.description} ${item.category}`
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean);
-  return query
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((term) => words.some((word) => word.startsWith(term)));
+  keywords: string[];
+  /** The component as static HTML, from scripts/build-thumbnails.tsx. */
+  thumbnail: string;
 }
 
 /**
@@ -51,20 +39,27 @@ export function ComponentCatalog({
   categories: string[];
 }) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
+  const [category, setCategory] = useState("");
   const deferredQuery = useDeferredValue(query.trim());
 
-  const groups = useMemo(
-    () =>
-      categories
-        .filter((name) => category === "all" || name === category)
-        .map((name) => ({
-          name,
-          items: items.filter((item) => item.category === name && matches(item, deferredQuery)),
-        }))
-        .filter((group) => group.items.length > 0),
-    [categories, category, items, deferredQuery],
-  );
+  // The same ranking as the site search, so "modal" finds Dialog here too.
+  const found = useMemo(() => {
+    if (!deferredQuery) return null;
+    const entries = items.map((item) => ({
+      title: item.title,
+      description: item.description,
+      href: item.name,
+      group: item.category,
+      keywords: item.keywords,
+    }));
+    return new Set(searchEntries(deferredQuery, entries).map((entry) => entry.href));
+  }, [items, deferredQuery]);
+
+  const matching = found ? items.filter((item) => found.has(item.name)) : items;
+  const groups = categories
+    .filter((name) => !category || name === category)
+    .map((name) => ({ name, items: matching.filter((item) => item.category === name) }))
+    .filter((group) => group.items.length > 0);
   const count = groups.reduce((total, group) => total + group.items.length, 0);
 
   return (
@@ -80,7 +75,7 @@ export function ComponentCatalog({
           <InputGroupInput
             id="catalog-search"
             type="search"
-            placeholder="Filter by name or purpose, such as date or file"
+            placeholder="Filter by name or purpose, such as modal"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-describedby="catalog-count"
@@ -94,23 +89,13 @@ export function ComponentCatalog({
             </InputGroupAddon>
           ) : null}
         </InputGroup>
-        <div className="overflow-x-auto pb-1">
-          <ToggleGroup
-            type="single"
-            size="sm"
-            variant="outline"
-            aria-label="Category"
-            value={category}
-            onValueChange={(value) => setCategory(value || "all")}
-          >
-            <ToggleGroupItem value="all">All</ToggleGroupItem>
-            {categories.map((name) => (
-              <ToggleGroupItem key={name} value={name}>
-                {name}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
+        <FilterChips type="single" label="Category" value={category} onValueChange={setCategory} scroll>
+          {categories.map((name) => (
+            <FilterChip key={name} value={name} count={matching.filter((item) => item.category === name).length}>
+              {name}
+            </FilterChip>
+          ))}
+        </FilterChips>
         <p id="catalog-count" role="status" className="text-xs text-muted-foreground">
           {count === items.length ? `${count} components` : `${count} of ${items.length} components`}
         </p>
@@ -126,7 +111,7 @@ export function ComponentCatalog({
               variant="outline"
               onClick={() => {
                 setQuery("");
-                setCategory("all");
+                setCategory("");
               }}
             >
               Clear filters
@@ -134,42 +119,41 @@ export function ComponentCatalog({
           }
         />
       ) : (
-        <div className="flex flex-col gap-12">
+        <div className="flex flex-col gap-14">
           {groups.map((group) => (
             <section key={group.name} aria-labelledby={categoryAnchor(group.name)}>
-              <div className="mb-4 flex items-end justify-between gap-4 border-b border-border pb-2">
-                <h2
-                  id={categoryAnchor(group.name)}
-                  className="scroll-mt-24 text-xl font-semibold tracking-tight text-foreground"
-                >
-                  {group.name}
-                </h2>
-                <span className="text-xs text-muted-foreground">
-                  {group.items.length} {group.items.length === 1 ? "component" : "components"}
-                </span>
-              </div>
+              <h2
+                id={categoryAnchor(group.name)}
+                className="mb-4 scroll-mt-24 text-xl font-semibold tracking-tight text-foreground"
+              >
+                {group.name}
+              </h2>
 
               <ul className="grid-joined grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
                 {group.items.map((item) => (
-                  <li key={item.name}>
-                    <Link
-                      href={`/docs/components/${item.name}`}
-                      className="group flex h-full flex-col gap-2 border border-border bg-card p-4 outline-none transition-colors duration-200 hover:border-primary-300 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:hover:border-primary-700"
-                    >
-                      <span className="flex items-start justify-between gap-3">
-                        <span className="text-sm font-semibold text-foreground group-hover:text-link">
+                  <li
+                    key={item.name}
+                    className="group flex flex-col border border-border bg-card transition-colors duration-200 hover:border-primary-300 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-focus-ring dark:hover:border-primary-700"
+                  >
+                    {/* The picture is inert markup beside the link, never inside
+                        it: some components are links, and links cannot nest. */}
+                    <div
+                      aria-hidden="true"
+                      inert
+                      className="pointer-events-none flex h-36 items-center justify-center overflow-hidden border-b sm:h-44 border-border bg-background p-4 select-none"
+                      dangerouslySetInnerHTML={{ __html: item.thumbnail }}
+                    />
+                    <div className="flex flex-1 flex-col gap-1 p-4">
+                      <h3 className="text-sm font-semibold text-foreground group-hover:text-link">
+                        <Link
+                          href={`/docs/components/${item.name}`}
+                          className="outline-none after:absolute after:inset-0"
+                        >
                           {item.title}
-                        </span>
-                        <IconArrowRight
-                          aria-hidden="true"
-                          className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-link motion-reduce:group-hover:translate-x-0"
-                        />
-                      </span>
-                      <span className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{item.description}</span>
-                      <span className="mt-auto truncate pt-1 text-xs text-muted-foreground">
-                        {item.usedIn.length ? `Used in ${item.usedIn.join(", ")}` : "New shared pattern"}
-                      </span>
-                    </Link>
+                        </Link>
+                      </h3>
+                      <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
+                    </div>
                   </li>
                 ))}
               </ul>

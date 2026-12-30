@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { useOverflow } from "../lib/use-overflow";
 import { cn } from "../lib/utils";
 
 export interface ColumnChartPoint {
@@ -86,6 +87,8 @@ function ColumnChart({
 }: ColumnChartProps) {
   const id = React.useId();
   const [active, setActive] = React.useState<number | null>(null);
+  const tableRef = React.useRef<HTMLDivElement>(null);
+  const tableScrolls = useOverflow(tableRef);
 
   const stacks = (series ?? []).map((item, index) => ({
     ...item,
@@ -265,7 +268,11 @@ function ColumnChart({
           <summary className="w-fit cursor-pointer text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus-ring">
             View as table
           </summary>
-          <div tabIndex={0} className="mt-2 max-h-64 overflow-auto border border-border outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+          <div
+            ref={tableRef}
+            {...(tableScrolls ? { tabIndex: 0, role: "region", "aria-label": `${title}, as a table` } : {})}
+            className="mt-2 max-h-64 overflow-auto border border-border outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
             <table className="w-full border-collapse text-sm">
               <caption className="sr-only">{title}</caption>
               <thead className="sticky top-0 bg-muted">

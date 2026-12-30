@@ -42,7 +42,7 @@ export function ProseExample() {
         </tbody>
       </table>
       <blockquote>A colour that passes on white can fail on a tinted surface.</blockquote>
-      <pre>
+      <pre tabIndex={0} role="region" aria-label="Link colour in CSS">
         <code>{`:root {\n  --link: #005d95; /* 7.0:1 on white */\n}`}</code>
       </pre>
     </Prose>

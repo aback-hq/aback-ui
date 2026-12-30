@@ -1,4 +1,6 @@
 import { blockDocs, blocks } from "@/data/blocks";
+import { exampleVariants } from "@/examples/variants";
+import { readBlockSource, readExampleSource, readVariantSource } from "@/lib/example-source";
 import { componentDocs } from "@/data/component-docs";
 import { componentGroups, components } from "@/data/component-catalog";
 import { faqItems } from "@/data/faq";
@@ -16,6 +18,7 @@ const intro = `# ${site.name}
 - Registry item JSON: ${site.registry}/{name}.json, index: ${site.registry}/index.json
 - License: MIT (code). The Aback name and mark are trademarks.
 - Versioning: semver. Before 1.0 a minor release can change an API; the changelog says what to do.
+- Markdown: add \`.md\` to a page's address, such as ${site.url}/docs/theming.md
 - Requirements: React 19, Tailwind CSS v4, a \`@/\` path alias.
 
 ## Install with the CLI
@@ -147,6 +150,43 @@ export function blockMarkdown(name: string) {
     parts.push("");
   }
   return parts.join("\n");
+}
+
+const fence = (code: string) => `\`\`\`tsx\n${code.replace(/\n$/, "")}\n\`\`\``;
+
+/** A component's page: its reference, then every example's source. */
+export async function componentPageMarkdown(name: string) {
+  const variants = exampleVariants[name] ?? [];
+  const [example, ...sources] = await Promise.all([
+    readExampleSource(name),
+    ...variants.map((variant) => readVariantSource(name, variant.id)),
+  ]);
+  return [
+    componentMarkdown(name).replace(/^#(#+ )/gm, "$1"),
+    "## Example",
+    "",
+    fence(example ?? ""),
+    "",
+    ...variants.flatMap((variant, index) => [
+      `### ${variant.title}`,
+      "",
+      variant.description,
+      "",
+      fence(sources[index] ?? ""),
+      "",
+    ]),
+  ].join("\n");
+}
+
+/** A block's page: its notes and its source. */
+export async function blockPageMarkdown(name: string) {
+  return [
+    blockMarkdown(name).replace(/^#(#+ )/gm, "$1"),
+    "## Source",
+    "",
+    fence((await readBlockSource(name)) ?? ""),
+    "",
+  ].join("\n");
 }
 
 /** The full reference: every component's install command, API, keyboard, and accessibility notes. */

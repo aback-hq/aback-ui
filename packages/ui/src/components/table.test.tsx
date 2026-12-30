@@ -1,10 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../test-utils/axe.js";
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -53,11 +54,29 @@ describe("Table", () => {
     expect(screen.getByRole("cell", { name: "Stable" })).toBeInTheDocument();
   });
 
-  it("makes the scroll container keyboard focusable by default", () => {
+  it("is not a Tab stop while everything fits", () => {
     const { container } = render(<Example />);
-
     const scrollContainer = container.querySelector("[data-slot='table-container']");
-    expect(scrollContainer).toHaveAttribute("tabindex", "0");
+    expect(scrollContainer).not.toHaveAttribute("tabindex");
+    expect(scrollContainer).not.toHaveAttribute("role");
+  });
+
+  it("becomes a named region in the Tab order while it scrolls", async () => {
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(900);
+    const { container } = render(
+      <Table>
+        <TableCaption>Team members</TableCaption>
+        <TableBody>
+          <TableRow>
+            <TableCell numeric>12</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    const region = await screen.findByRole("region", { name: "Team members" });
+    expect(region).toHaveAttribute("tabindex", "0");
+    expect(screen.getByRole("cell", { name: "12" })).toHaveClass("text-right", "tabular-nums");
+    await expectNoA11yViolations(container);
   });
 
   it("lets the consumer override the container tabindex", () => {

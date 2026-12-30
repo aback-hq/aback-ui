@@ -29,7 +29,7 @@ describe("CopyButton", () => {
     expect(writeText).toHaveBeenCalledWith("npm install @aback-ui/ui");
     expect(onCopy).toHaveBeenCalledWith("npm install @aback-ui/ui");
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Copied to clipboard");
+    expect(screen.getByRole("status")).toHaveTextContent("Copied");
   });
 
   it("returns to the idle label after the timeout", async () => {

@@ -4,6 +4,10 @@
   "type": "registry:block",
   "title": "Call to action",
   "description": "A closing banner with one primary and one optional secondary action, in brand or neutral tone.",
+  "keywords": [
+    "call to action",
+    "banner"
+  ],
   "dependencies": [
     "@tabler/icons-react"
   ],
@@ -15,11 +19,6 @@
     "Marketing"
   ],
   "docs": "https://abackui.com/docs/blocks/cta-banner",
-  "meta": {
-    "usedIn": [
-      "aback-launch"
-    ]
-  },
   "files": [
     {
       "path": "components/blocks/cta-banner.tsx",

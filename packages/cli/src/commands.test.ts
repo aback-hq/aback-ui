@@ -2,14 +2,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { registryBaseFromConfig, runAdd } from "./commands/add.js";
+import { runAdd } from "./commands/add.js";
 import { runDiff } from "./commands/diff.js";
 import { runDoctor } from "./commands/doctor.js";
 import { runInit } from "./commands/init.js";
 import { runList } from "./commands/list.js";
 import { runView } from "./commands/view.js";
 import type { InstallDependenciesOptions } from "./install.js";
-import { defaultRegistry } from "./registry.js";
+import { defaultRegistry, registryBaseFromConfig } from "./registry.js";
 import type { RegistryFetch } from "./types.js";
 import {
   acceptPrompter,
@@ -357,18 +357,24 @@ describe("doctor", () => {
 describe("list and view", () => {
   it("lists registry items and supports json output", async () => {
     const { logger, lines } = captureLogger();
-    await runList({ registry: registry.dir, logger });
+    await runList({ cwd: project.root, registry: registry.dir, logger });
     expect(lines.join("\n")).toContain("button");
 
     const json = captureLogger();
-    await runList({ registry: registry.dir, logger: json.logger, json: true, query: "button" });
+    await runList({
+      cwd: project.root,
+      registry: registry.dir,
+      logger: json.logger,
+      json: true,
+      query: "button",
+    });
     const parsed = JSON.parse(json.lines.join("\n")) as Array<{ name: string }>;
     expect(parsed[0]?.name).toBe("button");
   });
 
   it("prints item details", async () => {
     const { logger, lines } = captureLogger();
-    await runView({ item: "button", registry: registry.dir, logger });
+    await runView({ cwd: project.root, item: "button", registry: registry.dir, logger });
     expect(lines).toContain("Files");
     expect(lines.join("\n")).toContain("components/ui/button.tsx");
   });

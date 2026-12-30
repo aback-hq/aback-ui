@@ -4,6 +4,11 @@
   "type": "registry:ui",
   "title": "Skeleton",
   "description": "A loading placeholder that preserves layout.",
+  "keywords": [
+    "placeholder",
+    "shimmer",
+    "loading"
+  ],
   "registryDependencies": [
     "https://abackui.com/r/utils.json"
   ],
@@ -11,12 +16,6 @@
     "Feedback"
   ],
   "docs": "https://abackui.com/docs/components/skeleton",
-  "meta": {
-    "usedIn": [
-      "aback-launch",
-      "aback-sign"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/skeleton.tsx",

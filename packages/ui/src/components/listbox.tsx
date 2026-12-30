@@ -87,10 +87,12 @@ function ListboxTrigger({ className, size = "default", children, ...props }: Lis
       className={cn(
         "group/listbox flex w-full min-w-0 items-center justify-between gap-2 border border-input bg-background px-3 text-left text-sm text-foreground shadow-xs",
         "outline-none transition-[color,background-color,border-color,box-shadow] duration-200",
-        "hover:bg-muted/40",
+        "hover:border-foreground/30",
+        // Radix keeps the value's own class names, so the trigger does the truncating.
+        "[&>[data-slot=listbox-value]]:min-w-0 [&>[data-slot=listbox-value]]:truncate [&>span]:min-w-0 [&>span]:truncate",
         "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+        "aria-invalid:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive",
         "data-[placeholder]:text-muted-foreground",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         triggerSizes[size],
@@ -125,8 +127,7 @@ function ListboxContent({
         sideOffset={sideOffset}
         className={cn(
           "relative z-50 min-w-[8rem] overflow-hidden border border-border bg-popover text-popover-foreground shadow-lg",
-          "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+          "data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out",
           popper &&
             "max-h-[min(var(--radix-select-content-available-height),22rem)] min-w-[var(--radix-select-trigger-width)]",
           className,
@@ -179,7 +180,7 @@ function ListboxItem({
       data-slot="listbox-item"
       className={cn(
         "relative flex w-full cursor-default select-none items-center py-2 pl-3 pr-9 text-sm outline-none",
-        "transition-colors duration-150 focus:bg-muted focus:text-foreground",
+        "focus:bg-accent focus:text-accent-foreground focus-visible:shadow-[inset_2px_0_0_0_var(--focus-ring)]",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,

@@ -13,7 +13,7 @@ const SYMBOL: Record<DoctorStatus, string> = {
   pass: "✓",
   warn: "!",
   fail: "✗",
-  skip: "–",
+  skip: "-",
 };
 
 export async function runDoctor(options: DoctorCommandOptions): Promise<number> {

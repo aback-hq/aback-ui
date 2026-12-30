@@ -61,11 +61,13 @@ export function PricingBlock({
 }: PricingBlockProps) {
   const headingId = useId();
   const [period, setPeriod] = useState<BillingPeriod>(defaultPeriod);
-  const format = new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  });
+  // $29 rather than $29.00, but $9.50 keeps its cents.
+  const format = (amount: number) =>
+    new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+      ...(Number.isInteger(amount) ? { maximumFractionDigits: 0 } : {}),
+    }).format(amount);
 
   return (
     <section aria-labelledby={headingId} className="mx-auto w-full max-w-6xl px-4 py-16 md:px-6 lg:py-20">
@@ -92,7 +94,7 @@ export function PricingBlock({
         </ToggleGroup>
       </div>
 
-      <ul className={cn("mt-10 grid gap-6", plans.length >= 3 ? "lg:grid-cols-3" : "md:grid-cols-2")}>
+      <ul className={cn("mt-10 grid grid-cols-1 gap-6", plans.length >= 3 ? "lg:grid-cols-3" : "md:grid-cols-2")}>
         {plans.map((plan) => {
           const amount = plan.price[period];
           return (
@@ -113,7 +115,7 @@ export function PricingBlock({
 
               <p className="mt-6 flex items-baseline gap-1">
                 <span className="text-4xl font-extrabold tracking-tight tabular-nums text-foreground">
-                  {amount === 0 ? "Free" : format.format(amount)}
+                  {amount === 0 ? "Free" : format(amount)}
                 </span>
                 {amount === 0 ? null : (
                   <span className="text-sm text-muted-foreground">

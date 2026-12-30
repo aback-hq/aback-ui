@@ -4,6 +4,12 @@
   "type": "registry:ui",
   "title": "Meter",
   "description": "A measurement in a known range, such as a score or a quota, with a label, value, and tone.",
+  "keywords": [
+    "gauge",
+    "score",
+    "quota",
+    "usage bar"
+  ],
   "dependencies": [],
   "registryDependencies": [
     "https://abackui.com/r/utils.json"
@@ -12,14 +18,6 @@
     "Data Display"
   ],
   "docs": "https://abackui.com/docs/components/meter",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch",
-      "aback-sign",
-      "aback-jobs"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/meter.tsx",

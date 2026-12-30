@@ -4,6 +4,10 @@
   "type": "registry:block",
   "title": "Not found",
   "description": "A 404 page with a way forward: home, an alternative, and the destinations people usually want.",
+  "keywords": [
+    "404",
+    "error page"
+  ],
   "dependencies": [
     "@tabler/icons-react"
   ],
@@ -12,16 +16,9 @@
     "https://abackui.com/r/button.json"
   ],
   "categories": [
-    "Application"
+    "Site"
   ],
   "docs": "https://abackui.com/docs/blocks/not-found",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch",
-      "aback-group"
-    ]
-  },
   "files": [
     {
       "path": "components/blocks/not-found.tsx",

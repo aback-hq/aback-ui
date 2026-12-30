@@ -1,4 +1,5 @@
 import * as React from "react";
+import { IconAlertCircle, IconAlertTriangle, IconCircleCheck, IconInfoCircle } from "@tabler/icons-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../lib/utils";
@@ -29,18 +30,33 @@ const alertVariants = cva(
   },
 );
 
+const variantIcons = {
+  info: IconInfoCircle,
+  success: IconCircleCheck,
+  warning: IconAlertTriangle,
+  destructive: IconAlertCircle,
+  muted: IconInfoCircle,
+} as const;
+
 export interface AlertProps
   extends React.ComponentProps<"div">,
-    VariantProps<typeof alertVariants> {}
+    VariantProps<typeof alertVariants> {
+  /** `true` shows the variant's own icon. Pass an icon to use another one. */
+  icon?: boolean | React.ReactNode;
+}
 
-function Alert({ className, variant = "info", ...props }: AlertProps) {
+function Alert({ className, variant = "info", icon = false, children, ...props }: AlertProps) {
+  const VariantIcon = variantIcons[variant ?? "info"];
   return (
     <div
       data-slot="alert"
       data-variant={variant}
       className={cn(alertVariants({ variant }), className)}
       {...props}
-    />
+    >
+      {icon === true ? <VariantIcon aria-hidden="true" /> : icon || null}
+      {children}
+    </div>
   );
 }
 
@@ -48,7 +64,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="alert-title"
-      className={cn("font-medium leading-snug", className)}
+      className={cn("min-w-0 font-medium leading-snug break-words", className)}
       {...props}
     />
   );
@@ -58,7 +74,7 @@ function AlertDescription({ className, ...props }: React.ComponentProps<"div">) 
   return (
     <div
       data-slot="alert-description"
-      className={cn("text-sm leading-relaxed text-current", className)}
+      className={cn("min-w-0 text-sm leading-relaxed break-words text-current", className)}
       {...props}
     />
   );

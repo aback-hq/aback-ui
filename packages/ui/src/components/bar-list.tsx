@@ -23,6 +23,11 @@ export interface BarListProps extends Omit<React.ComponentProps<"ul">, "children
   formatValue?: (value: number) => string;
   /** Shown instead of the list when there are no items. */
   empty?: React.ReactNode;
+  /**
+   * The component for links, such as your router's `Link`, so moving between
+   * pages does not reload the app. It receives `href`. Defaults to `<a>`.
+   */
+  linkComponent?: React.ElementType<{ href: string }>;
 }
 
 const defaultFormat = (value: number) => value.toLocaleString("en-US");
@@ -39,12 +44,17 @@ function BarList({
   showShare = true,
   formatValue = defaultFormat,
   empty = "Nothing to show yet.",
+  linkComponent: Link = "a",
   className,
   ...props
 }: BarListProps) {
   if (items.length === 0) {
     return (
-      <p data-slot="bar-list-empty" className={cn("text-sm text-muted-foreground", className)}>
+      <p
+        {...(props as React.ComponentProps<"p">)}
+        data-slot="bar-list-empty"
+        className={cn("text-sm text-muted-foreground", className)}
+      >
         {empty}
       </p>
     );
@@ -62,13 +72,13 @@ function BarList({
           <li key={item.key ?? title ?? index} data-slot="bar-list-item" className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-3 text-sm">
               {item.href ? (
-                <a
+                <Link
                   href={item.href}
                   title={title}
                   className="min-w-0 truncate text-foreground underline-offset-4 outline-none hover:text-link hover:underline focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
                   {item.label}
-                </a>
+                </Link>
               ) : (
                 <span title={title} className="min-w-0 truncate text-foreground">
                   {item.label}

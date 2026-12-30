@@ -1,0 +1,18 @@
+{
+  "$schema": "https://abackui.com/schema/registry-item.json",
+  "name": "use-overflow",
+  "type": "registry:lib",
+  "title": "Overflow hook",
+  "description": "Reports whether an element's content is larger than the element, so only a box that scrolls joins the Tab order.",
+  "meta": {
+    "since": "0.8.0"
+  },
+  "files": [
+    {
+      "path": "lib/use-overflow.ts",
+      "content": "import * as React from \"react\";\n\n/**\n * True while the element's content is larger than the element, so it scrolls.\n * A scroll area only needs to be a Tab stop with a name while there is\n * something to scroll to.\n */\nexport function useOverflow(ref: React.RefObject<HTMLElement | null>) {\n  const [overflows, setOverflows] = React.useState(false);\n\n  React.useEffect(() => {\n    const element = ref.current;\n    if (!element) return;\n    const measure = () => {\n      setOverflows(\n        element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1,\n      );\n    };\n    measure();\n    const observer = new ResizeObserver(measure);\n    observer.observe(element);\n    for (const child of element.children) observer.observe(child);\n    return () => observer.disconnect();\n  }, [ref]);\n\n  return overflows;\n}\n",
+      "type": "registry:lib",
+      "target": "lib/use-overflow.ts"
+    }
+  ]
+}

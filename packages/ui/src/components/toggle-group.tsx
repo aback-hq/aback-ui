@@ -34,6 +34,9 @@ const toggleGroupItemVariants = cva(
   },
 );
 
+// The group's size and variant reach every item, unless an item sets its own.
+const ToggleGroupContext = React.createContext<VariantProps<typeof toggleGroupItemVariants>>({});
+
 export type ToggleGroupProps = React.ComponentProps<typeof ToggleGroupPrimitive.Root> &
   VariantProps<typeof toggleGroupItemVariants>;
 
@@ -47,31 +50,37 @@ function ToggleGroup({
   size = "default",
   ...props
 }: ToggleGroupProps) {
+  const context = React.useMemo(() => ({ variant, size }), [variant, size]);
   return (
-    <ToggleGroupRoot
-      data-slot="toggle-group"
-      data-variant={variant}
-      data-size={size}
-      className={cn(
-        "inline-flex w-fit divide-x divide-border border border-border bg-background",
-        className,
-      )}
-      {...props}
-    />
+    <ToggleGroupContext.Provider value={context}>
+      <ToggleGroupRoot
+        data-slot="toggle-group"
+        data-variant={variant}
+        data-size={size}
+        className={cn(
+          "inline-flex w-fit max-w-full border border-border bg-background",
+          // The group draws the frame, so an outlined item only needs its colour.
+          "divide-x divide-border *:border-y-0 *:border-l-0 [&>*:last-child]:border-r-0",
+          className,
+        )}
+        {...props}
+      />
+    </ToggleGroupContext.Provider>
   );
 }
 
 function ToggleGroupItem({
   className,
-  variant = "default",
-  size = "default",
+  variant,
+  size,
   ...props
 }: React.ComponentProps<typeof ToggleGroupPrimitive.Item> &
   VariantProps<typeof toggleGroupItemVariants>) {
+  const group = React.useContext(ToggleGroupContext);
   return (
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
-      className={cn(toggleGroupItemVariants({ variant, size }), className)}
+      className={cn(toggleGroupItemVariants({ variant: variant ?? group.variant, size: size ?? group.size }), className)}
       {...props}
     />
   );

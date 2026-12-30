@@ -32,20 +32,20 @@ export interface SiteRoute {
   published?: string;
   /** ISO date of the newest commit to `sources`. Filled in below. */
   lastModified?: string;
-  /** A Markdown version of the page for agents, when one exists. */
+  /** The page as Markdown, written by scripts/build-markdown.ts. Filled in below. */
   markdown?: string;
 }
 
 const app = (file: string) => `website/src/app/(site)/${file}`;
 
-type RouteInput = Omit<SiteRoute, "lastModified">;
+type RouteInput = Omit<SiteRoute, "lastModified" | "markdown">;
 
 const staticRoutes: RouteInput[] = [
   {
     path: "/",
     title: "Aback UI | React Components for Serious Applications",
     description:
-      "Open-source React components, blocks, and design tokens for Tailwind CSS v4. Copy the source with the aback-ui CLI or import @aback-ui/ui from npm. MIT licensed.",
+      "Open-source React components, blocks, and design tokens for Tailwind CSS v4. Copy the source with the aback-ui CLI or import it from npm. MIT licensed.",
     kind: "home",
     eyebrow: "Design system",
     sources: [app("page.tsx"), "website/src/components/home-showcase.tsx"],
@@ -298,7 +298,11 @@ const componentRoutes: RouteInput[] = components.map((item) => {
 
 const blockRoutes: RouteInput[] = blocks.map((block) => ({
   path: `/docs/blocks/${block.name}`,
-  title: `${block.title} block for React and Tailwind CSS`,
+  // " | Aback UI" follows, and a search result shows about 60 characters.
+  title:
+    block.title.length <= 18
+      ? `${block.title} block for React and Tailwind CSS`
+      : `${block.title} block for React`,
   description: clampDescription(
     `${block.description.replace(/\.$/, "")}. A copyable React and Tailwind CSS v4 block with a live preview and full source.`,
   ),
@@ -335,7 +339,12 @@ export const routes: SiteRoute[] = [
   ...blockRoutes,
   ...postRoutes,
   ...toolRoutes,
-].map((route) => ({ ...route, lastModified: lastModified(route.sources) }));
+].map((route) => ({
+  ...route,
+  lastModified: lastModified(route.sources),
+  // The tools are interactive, so a text copy of one would say nothing.
+  markdown: route.kind === "tool" ? undefined : `${route.path === "/" ? "/index" : route.path}.md`,
+}));
 
 const byPath = new Map(routes.map((route) => [route.path, route]));
 

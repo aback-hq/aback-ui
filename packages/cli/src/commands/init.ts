@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import {
@@ -5,13 +6,11 @@ import {
   detectAlias,
   detectCssFile,
   detectFramework,
-  detectPackageManager,
-  detectTailwindMajor,
   findProjectRoot,
   loadConfig,
   readPackageJson,
   readTsconfig,
-  resolveInstallDirs,
+  resolveInstallLayout,
   writeConfig,
 } from "../config.js";
 import {
@@ -21,11 +20,13 @@ import {
   type InstallDependenciesOptions,
 } from "../install.js";
 import type { Logger } from "../logger.js";
-import { safeJoin } from "../paths.js";
+import { safeJoin, toPosix } from "../paths.js";
 import type { Prompter } from "../prompt.js";
-import { RegistryClient, defaultRegistry } from "../registry.js";
+import { createRegistryClient } from "../registry.js";
+import { starterStyles } from "../stylesheet.js";
 import type { RegistryFetch } from "../types.js";
 import { commandError } from "../errors.js";
+import { detectPackageManager, detectVersion } from "../workspace.js";
 
 export interface InitCommandOptions {
   cwd: string;
@@ -59,15 +60,33 @@ export async function runInit(options: InitCommandOptions): Promise<number> {
   }
 
   const pkg = await readPackageJson(projectRoot);
-  const tailwindMajor = detectTailwindMajor(pkg);
-  if (tailwindMajor === null) {
+  const tailwind = await detectVersion(projectRoot, pkg, "tailwindcss");
+  if (!tailwind) {
     throw commandError(
       "Tailwind CSS is not installed. Aback UI needs Tailwind CSS v4; install it before running init.",
     );
   }
-  if (tailwindMajor < 4) {
+  if (tailwind.major === null) {
+    logger.warn(
+      `Could not read which Tailwind CSS version "${tailwind.declared}" is. Aback UI needs v4.`,
+    );
+  } else if (tailwind.major < 4) {
     throw commandError(
-      `Tailwind CSS v${tailwindMajor} detected. The Aback theme uses Tailwind v4 directives (@theme inline); upgrade to v4 first.`,
+      `Tailwind CSS v${tailwind.major} detected. The Aback theme uses Tailwind v4 directives (@theme inline); upgrade to v4 first.`,
+    );
+  }
+
+  const react = await detectVersion(projectRoot, pkg, "react");
+  if (!react) {
+    throw commandError(
+      "React is not installed. Aback UI needs React 19; install react and react-dom before running init.",
+    );
+  }
+  if (react.major === null) {
+    logger.warn(`Could not read which React version "${react.declared}" is. Aback UI needs 19.`);
+  } else if (react.major < 19) {
+    throw commandError(
+      `React ${react.major} detected. Aback UI components use React 19 APIs; upgrade react and react-dom first.`,
     );
   }
 
@@ -76,7 +95,7 @@ export async function runInit(options: InitCommandOptions): Promise<number> {
   const alias = detectAlias(tsconfig, projectRoot);
   if (!alias) {
     logger.warn(
-      "No path alias found in tsconfig.json. Writing components with @/… aliases; add \"@/*\": [\"./src/*\"] to compilerOptions.paths if your build cannot resolve them.",
+      "No path alias found in tsconfig.json. Writing components with @/ aliases; add \"@/*\": [\"./src/*\"] to compilerOptions.paths if your build cannot resolve them.",
     );
   }
 
@@ -89,26 +108,19 @@ export async function runInit(options: InitCommandOptions): Promise<number> {
   const cssFile = safeJoin(projectRoot, cssRelative.replace(/^\.\//, ""));
 
   const config = createConfig({
-    aliasPrefix: alias?.prefix ?? "@",
+    aliasPrefix: alias?.prefix ?? "@/",
     css: cssRelative.replace(/^\.\//, ""),
     rsc: framework === "next",
     tsx: true,
     framework,
   });
 
-  const registryBase =
-    options.registry ?? process.env.ABACK_UI_REGISTRY ?? defaultRegistry();
-  const client = new RegistryClient({
-    registry: registryBase,
-    cwd: projectRoot,
-    registries: config.registries,
-    fetchImpl: options.fetchImpl,
-  });
+  const client = createRegistryClient({ ...options, cwd: projectRoot, projectRoot, config });
 
   logger.step("Adding the theme and shared utilities");
   const items = await client.collect(["utils", "theme"]);
 
-  const dirs = await resolveInstallDirs(projectRoot, config);
+  const { dirs, aliases } = await resolveInstallLayout(projectRoot, config);
   const themeFile = path.join(dirs.styles, "aback.css");
 
   if (!options.dryRun) {
@@ -122,6 +134,7 @@ export async function runInit(options: InitCommandOptions): Promise<number> {
     items,
     projectRoot,
     dirs,
+    aliases,
     overwrite: options.yes ? "never" : "prompt",
     dryRun: options.dryRun,
     log: logger,
@@ -136,6 +149,14 @@ export async function runInit(options: InitCommandOptions): Promise<number> {
   });
   if (themeImport === "missing") {
     logger.warn(`Stylesheet ${cssRelative} does not exist. Add the theme import manually.`);
+  } else {
+    const starter = starterStyles(await readFile(cssFile, "utf8"));
+    if (starter.length > 0) {
+      logger.warn(
+        `${toPosix(path.relative(projectRoot, cssFile))} still has starter styles that override the Aback theme: ${starter.join(", ")}. ` +
+          "Delete them: the theme sets the page colours, the fonts, and dark mode.",
+      );
+    }
   }
 
   const install = options.installPackages ?? installDependencies;
@@ -149,6 +170,10 @@ export async function runInit(options: InitCommandOptions): Promise<number> {
   });
 
   logger.raw("");
+  if (options.dryRun) {
+    logger.info("Dry run, nothing was written.");
+    return 0;
+  }
   logger.success("Aback UI is ready.");
   logger.info("Next steps:");
   logger.dim("  aback-ui add button");

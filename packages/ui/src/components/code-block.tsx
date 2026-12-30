@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { useOverflow } from "../lib/use-overflow";
 import { cn } from "../lib/utils";
 import { CopyButton } from "./copy-button";
 
@@ -23,9 +24,10 @@ export interface CodeBlockProps extends Omit<React.ComponentProps<"figure">, "ch
 }
 
 /**
- * A captioned code sample with a copy button. The scroll region is focusable
- * so a keyboard can scroll a long line, and it has a name. No highlighter is
- * bundled; the block renders plain text so it stays light and safe.
+ * A captioned code sample with a copy button. While a line is too long to fit,
+ * the code is a named region in the Tab order, so a keyboard can scroll it. No
+ * highlighter is bundled; the block renders plain text so it stays light and
+ * safe.
  */
 function CodeBlock({
   code,
@@ -39,6 +41,8 @@ function CodeBlock({
   ...props
 }: CodeBlockProps) {
   const lines = React.useMemo(() => code.replace(/\n$/, "").split("\n"), [code]);
+  const pre = React.useRef<HTMLPreElement>(null);
+  const scrolls = useOverflow(pre);
   const hasCaption = Boolean(filename || language || copyable);
 
   return (
@@ -63,8 +67,10 @@ function CodeBlock({
         </figcaption>
       ) : null}
       <pre
-        tabIndex={0}
-        aria-label={filename ? `${filename} source` : "Code sample"}
+        ref={pre}
+        tabIndex={scrolls ? 0 : undefined}
+        role={scrolls ? "region" : undefined}
+        aria-label={scrolls ? (filename ?? "Code sample") : undefined}
         className="overflow-auto p-4 text-[13px] leading-relaxed text-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
         style={maxHeight !== undefined ? { maxHeight } : undefined}
       >

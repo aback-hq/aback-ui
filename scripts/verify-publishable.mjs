@@ -10,7 +10,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 // npm runs lifecycle scripts with cwd set to the package directory, which is
@@ -27,6 +27,20 @@ function fail(message) {
 
 // 1. Entry points named in `exports` must exist on disk.
 for (const [specifier, target] of Object.entries(pkg.exports ?? {})) {
+  if (specifier.includes("*")) {
+    // A pattern: every file it can match has to come with its types.
+    const [directory, extension] = target.import.split("*");
+    const [, typeExtension] = target.types.split("*");
+    const names = existsSync(path.join(packageDir, directory))
+      ? readdirSync(path.join(packageDir, directory)).filter((name) => name.endsWith(extension))
+      : [];
+    if (names.length === 0) fail(`exports["${specifier}"] matches no files`);
+    for (const name of names) {
+      const types = name.slice(0, -extension.length) + typeExtension;
+      if (!existsSync(path.join(packageDir, directory, types))) fail(`${directory}${name} has no ${types}`);
+    }
+    continue;
+  }
   if (typeof target === "string") {
     if (!existsSync(path.join(packageDir, target))) {
       fail(`exports["${specifier}"] points at a missing file: ${target}`);

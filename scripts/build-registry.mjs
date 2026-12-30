@@ -10,6 +10,7 @@ const root = path.resolve(scriptDir, "..");
 const registryPath = path.join(root, "registry", "registry.json");
 const outDir = path.join(root, "website", "public", "r");
 const generatedTsPath = path.join(root, "website", "src", "data", "registry.generated.ts");
+const navTsPath = path.join(path.dirname(generatedTsPath), "registry-nav.generated.ts");
 const check = process.argv.includes("--check");
 const PRODUCTION_BASE = "https://abackui.com";
 const baseUrlArgument = process.argv.find((argument) =>
@@ -68,15 +69,22 @@ function securityIssues(content, filePath) {
   }
 }
 
+/**
+ * What an installed project can use from `meta`. `usedIn` names Aback
+ * products, some of them not launched, and only the website needs it: it
+ * shows the live ones.
+ */
+function publicMeta(meta) {
+  const entries = Object.entries(meta ?? {}).filter(([key]) => key !== "usedIn");
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+}
+
 function transformForConsumer(content, itemName) {
   let output = content;
 
   // Canonical source uses a relative import so the package build is plain ESM.
   // The copied file lives at components/ui and imports the installed lib alias.
-  output = output.replaceAll('from "../lib/utils.js"', 'from "@/lib/utils"');
-  output = output.replaceAll('from "../lib/utils"', 'from "@/lib/utils"');
-  output = output.replaceAll("from '../lib/utils.js'", 'from "@/lib/utils"');
-  output = output.replaceAll("from '../lib/utils'", 'from "@/lib/utils"');
+  output = output.replace(/from ["']\.\.\/lib\/([a-z0-9-]+)(?:\.js)?["']/g, 'from "@/lib/$1"');
 
   // Composed components import siblings with a relative path so the package
   // build resolves them. The installed copy must use the consumer alias and
@@ -89,8 +97,8 @@ function transformForConsumer(content, itemName) {
     },
   );
 
-  if (output.includes("../lib/utils")) {
-    fail(`${itemName}: could not rewrite the lib/utils import`);
+  if (output.includes("../lib/")) {
+    fail(`${itemName}: could not rewrite a lib import`);
   }
 
   return output;
@@ -120,6 +128,14 @@ function validateImports(content, item, filePath) {
     if (specifier === "@/lib/utils") {
       if (!hasUtilsDependency) {
         fail(`${filePath}: imports @/lib/utils but the item does not depend on the utils item`);
+      }
+      continue;
+    }
+
+    if (specifier.startsWith("@/lib/")) {
+      const helper = specifier.slice("@/lib/".length);
+      if (![...registryDependencies].some((dependency) => dependency.endsWith(`/r/${helper}.json`))) {
+        fail(`${filePath}: imports ${specifier} but the item does not declare the "${helper}" registry dependency`);
       }
       continue;
     }
@@ -167,6 +183,7 @@ function toSummary(item) {
     type: item.type,
     title: item.title,
     description: item.description,
+    ...(item.keywords ? { keywords: item.keywords } : {}),
     ...(item.categories ? { categories: item.categories } : {}),
     ...(item.docs ? { docs: item.docs } : {}),
     ...(item.dependencies ? { dependencies: item.dependencies } : {}),
@@ -183,6 +200,7 @@ async function main() {
   const config = JSON.parse(await readFile(registryPath, "utf8"));
   const names = new Set();
   const outputFiles = new Map();
+  const siteMeta = new Map();
   const items = [];
 
   if (!Array.isArray(config.items) || config.items.length === 0) {
@@ -204,6 +222,10 @@ async function main() {
     }
     if (!item.title || !item.description) {
       fail(`${item.name}: title and description are required`);
+    }
+    // The CLI and the site search find an item by these, so "modal" finds Dialog.
+    if ((item.type === "registry:ui" || item.type === "registry:block") && !item.keywords?.length) {
+      fail(`${item.name}: add the other names people search for as "keywords"`);
     }
     if (item.type === "registry:ui") {
       const category = item.categories?.[0];
@@ -256,6 +278,7 @@ async function main() {
       type: item.type,
       title: item.title,
       description: item.description,
+      ...(item.keywords ? { keywords: item.keywords } : {}),
       ...(item.author ? { author: item.author } : {}),
       ...(item.dependencies ? { dependencies: item.dependencies } : {}),
       ...(item.devDependencies ? { devDependencies: item.devDependencies } : {}),
@@ -264,12 +287,13 @@ async function main() {
         : {}),
       ...(item.categories ? { categories: item.categories } : {}),
       ...(item.docs ? { docs: item.docs } : {}),
-      ...(item.meta ? { meta: item.meta } : {}),
+      ...(publicMeta(item.meta) ? { meta: publicMeta(item.meta) } : {}),
       files,
     };
 
     outputFiles.set(`${item.name}.json`, serialise(builtItem));
     items.push(builtItem);
+    if (item.meta) siteMeta.set(item.name, item.meta);
   }
 
   const index = {
@@ -285,17 +309,26 @@ async function main() {
     type: item.type,
     title: item.title,
     description: item.description,
+    ...(item.keywords ? { keywords: item.keywords } : {}),
     ...(item.categories ? { categories: item.categories } : {}),
     ...(item.docs ? { docs: item.docs } : {}),
     ...(item.dependencies ? { dependencies: item.dependencies } : {}),
     ...(item.registryDependencies
       ? { registryDependencies: item.registryDependencies }
       : {}),
-    ...(item.meta ? { meta: item.meta } : {}),
+    ...(siteMeta.has(item.name) ? { meta: siteMeta.get(item.name) } : {}),
     files: item.files.map((file) => file.path),
   }));
 
-  const generatedTs = `// Generated by scripts/build-registry.mjs. Do not edit by hand.\n\nexport interface RegistryItemSummary {\n  name: string;\n  type: string;\n  title: string;\n  description: string;\n  categories?: string[];\n  docs?: string;\n  dependencies?: string[];\n  registryDependencies?: string[];\n  meta?: {\n    usedIn?: string[];\n  };\n  files: string[];\n}\n\nexport const registryItems: RegistryItemSummary[] = ${JSON.stringify(summaries, null, 2)};\n`;
+  const generatedTs = `// Generated by scripts/build-registry.mjs. Do not edit by hand.\n\nexport interface RegistryItemSummary {\n  name: string;\n  type: string;\n  title: string;\n  description: string;\n  keywords?: string[];\n  categories?: string[];\n  docs?: string;\n  dependencies?: string[];\n  registryDependencies?: string[];\n  meta?: {\n    usedIn?: string[];\n    /** The version the item first shipped in. */\n    since?: string;\n  };\n  files: string[];\n}\n\nexport const registryItems: RegistryItemSummary[] = ${JSON.stringify(summaries, null, 2)};\n`;
+
+  // The sidebar is on every page and needs only names, not the whole registry.
+  const nav = (type) =>
+    summaries
+      .filter((item) => item.type === type)
+      .map(({ name, title, categories }) => ({ name, title, category: categories?.[0] ?? "" }))
+      .sort((a, b) => a.title.localeCompare(b.title));
+  const navTs = `// Generated by scripts/build-registry.mjs. Do not edit by hand.\n\nexport interface RegistryNavItem {\n  name: string;\n  title: string;\n  category: string;\n}\n\nexport const componentNav: RegistryNavItem[] = ${JSON.stringify(nav("registry:ui"), null, 2)};\n\nexport const blockNav: RegistryNavItem[] = ${JSON.stringify(nav("registry:block"), null, 2)};\n`;
 
   if (errors.length > 0) {
     console.error(`Registry validation failed with ${errors.length} error(s):\n`);
@@ -320,6 +353,10 @@ async function main() {
       : null;
     if (generatedActual !== generatedTs) {
       stale.push("website/src/data/registry.generated.ts (out of date)");
+    }
+
+    if ((await readFile(navTsPath, "utf8").catch(() => null)) !== navTs) {
+      stale.push("website/src/data/registry-nav.generated.ts (out of date)");
     }
 
     if (stale.length > 0) {
@@ -347,6 +384,7 @@ async function main() {
     await writeFile(path.join(outDir, fileName), content, "utf8");
   }
   await writeFile(generatedTsPath, generatedTs, "utf8");
+  await writeFile(navTsPath, navTs, "utf8");
 
   console.log(
     `Built ${items.length} registry items -> website/public/r (${outputFiles.size} files).`,

@@ -10,11 +10,11 @@ import {
 import { Alert, AlertDescription, AlertTitle, cn } from "@aback-ui/ui";
 
 import { DocsPager } from "@/components/docs-page";
-import { guides, site } from "@/data/site";
+import { guides, isReleased, site } from "@/data/site";
 
 /**
- * Numbered instructions. Each step's title is an h3 with an id, so steps can
- * be linked and listed in the "On this page" rail.
+ * Numbered instructions. Each step's title is a heading with an id, so steps
+ * can be linked and listed in the "On this page" rail.
  */
 export function DocsSteps({ children }: { children: React.ReactNode }) {
   return <ol className="docs-steps flex flex-col">{children}</ol>;
@@ -23,10 +23,13 @@ export function DocsSteps({ children }: { children: React.ReactNode }) {
 export function DocsStep({
   id,
   title,
+  as: Heading = "h3",
   children,
 }: {
   id: string;
   title: string;
+  /** h2 when the steps are the page's own sections, h3 inside a section. */
+  as?: "h2" | "h3";
   children: React.ReactNode;
 }) {
   return (
@@ -40,9 +43,9 @@ export function DocsStep({
         className="docs-step-marker relative flex size-8 shrink-0 items-center justify-center bg-brand-fill text-xs font-bold tabular-nums text-on-brand-fill"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-3 pt-1">
-        <h3 id={id} className="scroll-mt-20 text-base font-semibold text-foreground">
+        <Heading id={id} className="scroll-mt-20 text-base font-semibold text-foreground">
           {title}
-        </h3>
+        </Heading>
         <div className="prose-docs flex flex-col gap-3 [&>*+*]:mt-0">{children}</div>
       </div>
     </li>
@@ -81,13 +84,14 @@ export function Callout({
   );
 }
 
-/** Shown on install pages until the packages are on npm. */
-export function PreReleaseNotice() {
-  if (site.npmPublished) return null;
+/** Shown while the site documents a version that is not on npm yet. */
+export function PreReleaseNotice({ className }: { className?: string }) {
+  if (isReleased) return null;
   return (
-    <Callout type="warning" title="Not on npm yet">
-      <code>aback-ui</code>, <code>@aback-ui/ui</code>, and <code>@aback-ui/tokens</code> are built and
-      tested but have not been published. The commands on this page work from the first release.
+    <Callout type="note" title={`${site.version} is not on npm yet`} className={className}>
+      These pages describe {site.version}. npm has {site.npmVersion}, so some props and items listed
+      here arrive with the next release. The{" "}
+      <Link href="/docs/changelog">changelog</Link> says which.
     </Callout>
   );
 }

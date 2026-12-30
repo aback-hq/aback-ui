@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { findProjectRoot, loadConfig, resolveInstallDirs, detectPackageManager } from "../config.js";
+import { findProjectRoot, loadConfig, resolveInstallLayout } from "../config.js";
 import { commandError } from "../errors.js";
 import {
   installDependencies,
@@ -10,8 +10,9 @@ import {
 } from "../install.js";
 import type { Logger } from "../logger.js";
 import type { Prompter } from "../prompt.js";
-import { DEFAULT_REGISTRY, RegistryClient, defaultRegistry } from "../registry.js";
-import type { OverwriteMode, RegistryFetch } from "../types.js";
+import { createRegistryClient } from "../registry.js";
+import type { FileWriteResult, OverwriteMode, RegistryFetch } from "../types.js";
+import { detectPackageManager } from "../workspace.js";
 
 export interface AddCommandOptions {
   cwd: string;
@@ -26,20 +27,6 @@ export interface AddCommandOptions {
   prompter: Prompter;
   fetchImpl?: RegistryFetch;
   installPackages?: (options: InstallDependenciesOptions) => Promise<void>;
-}
-
-const REGISTRY_TEMPLATE = /\/?\{name\}\.json$/;
-
-/**
- * The registry a project installs from. The standard "@aback" entry means
- * the registry bundled with this CLI; any other template is a mirror or a
- * self-hosted copy and is used as written.
- */
-export function registryBaseFromConfig(config: { registries?: Record<string, string> }): string {
-  const template = config.registries?.["@aback"];
-  if (!template) return defaultRegistry();
-  const base = template.replace(REGISTRY_TEMPLATE, "");
-  return base === DEFAULT_REGISTRY ? defaultRegistry() : base;
 }
 
 export async function runAdd(options: AddCommandOptions): Promise<number> {
@@ -60,16 +47,17 @@ export async function runAdd(options: AddCommandOptions): Promise<number> {
     throw commandError("No aback-ui.json found. Run `aback-ui init` first.");
   }
 
-  const client = new RegistryClient({
-    registry: options.registry ?? process.env.ABACK_UI_REGISTRY ?? registryBaseFromConfig(config),
-    cwd: projectRoot,
-    registries: config.registries,
-    fetchImpl: options.fetchImpl,
-  });
+  const client = createRegistryClient({ ...options, cwd: projectRoot, projectRoot, config });
 
   logger.step(`Resolving ${options.items.length} item(s)`);
   const items = await client.collect(options.items);
-  const dirs = await resolveInstallDirs(projectRoot, config);
+  const { dirs, aliases, unresolved } = await resolveInstallLayout(projectRoot, config);
+  if (unresolved.length > 0) {
+    logger.warn(
+      `No path mapping covers ${unresolved.map(({ configured }) => `"${configured}"`).join(", ")} from aback-ui.json. ` +
+        `Using ${unresolved.map(({ used }) => used).join(", ")} instead.`,
+    );
+  }
 
   const overwrite: OverwriteMode = options.overwrite
     ? "always"
@@ -81,6 +69,7 @@ export async function runAdd(options: AddCommandOptions): Promise<number> {
     items,
     projectRoot,
     dirs,
+    aliases,
     overwrite,
     dryRun: options.dryRun,
     log: logger,
@@ -103,7 +92,7 @@ export async function runAdd(options: AddCommandOptions): Promise<number> {
 
   logger.raw("");
   if (options.dryRun) {
-    logger.info(`Dry run: ${items.length} item(s), ${results.length} file(s), ${written} new.`);
+    logger.info(`Dry run, nothing was written: ${describeResults(results)}.`);
     return 0;
   }
 
@@ -112,10 +101,25 @@ export async function runAdd(options: AddCommandOptions): Promise<number> {
   );
 
   for (const item of items) {
-    if (item.docs) logger.dim(`  ${item.docs.replace("https://abackui.com", "")}`);
+    if (item.docs) logger.dim(`  ${item.docs}`);
   }
 
   return 0;
+}
+
+/** "2 new, 1 replaced, 1 to confirm", leaving out what did not happen. */
+function describeResults(results: FileWriteResult[]): string {
+  const labels = new Map<string, number>();
+  for (const { status, existed } of results) {
+    const label = {
+      written: existed ? "replaced" : "new",
+      skipped: "kept",
+      undecided: "to confirm",
+      unchanged: "unchanged",
+    }[status];
+    labels.set(label, (labels.get(label) ?? 0) + 1);
+  }
+  return [...labels].map(([label, total]) => `${total} ${label}`).join(", ");
 }
 
 export function describeInstallCommand(command: DependencyCommand): string {

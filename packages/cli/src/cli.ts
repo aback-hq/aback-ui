@@ -1,3 +1,5 @@
+import { statSync } from "node:fs";
+
 import { flagBoolean, flagString, parseArgs } from "./args.js";
 import { runAdd } from "./commands/add.js";
 import { runDiff } from "./commands/diff.js";
@@ -10,7 +12,10 @@ import { CLI_VERSION, HELP } from "./help.js";
 import type { InstallDependenciesOptions } from "./install.js";
 import { createLogger, type Logger } from "./logger.js";
 import { createPrompter, type Prompter } from "./prompt.js";
+import { closest, didYouMean } from "./suggest.js";
 import type { RegistryFetch } from "./types.js";
+
+const COMMANDS = ["init", "add", "diff", "doctor", "list", "view"];
 
 export interface CliContext {
   cwd?: string;
@@ -26,8 +31,8 @@ export async function runCli(argv: string[], context: CliContext = {}): Promise<
   const args = parseArgs(argv);
   const cwd = flagString(args, "cwd") ?? context.cwd ?? process.cwd();
 
-  if (args.unknown.length > 0) {
-    logger.error(`Unknown option: ${args.unknown.join(", ")}`);
+  if (args.problems.length > 0) {
+    for (const problem of args.problems) logger.error(problem);
     logger.dim("Run `aback-ui --help` to see the available options.");
     return 1;
   }
@@ -40,6 +45,13 @@ export async function runCli(argv: string[], context: CliContext = {}): Promise<
   if (flagBoolean(args, "help") || args.command === "help" || args.command === undefined) {
     logger.raw(HELP);
     return 0;
+  }
+
+  // Commands look for the project upwards from here, so a mistyped path would
+  // otherwise find a parent project and change that one.
+  if (!statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) {
+    logger.error(`${cwd} is not a directory.`);
+    return 1;
   }
 
   const shared = {
@@ -89,7 +101,7 @@ export async function runCli(argv: string[], context: CliContext = {}): Promise<
       case "list":
         return await runList({
           ...shared,
-          query: args.positionals[0],
+          query: args.positionals.join(" "),
           json: flagBoolean(args, "json"),
         });
       case "view":
@@ -102,7 +114,9 @@ export async function runCli(argv: string[], context: CliContext = {}): Promise<
           json: flagBoolean(args, "json"),
         });
       default:
-        logger.error(`Unknown command: ${args.command}`);
+        logger.error(
+          `Unknown command: ${args.command}.${didYouMean(closest(args.command, COMMANDS).slice(0, 1))}`,
+        );
         logger.dim("Run `aback-ui --help` for usage.");
         return 1;
     }

@@ -44,7 +44,7 @@ function FooterLink({ link, className }: { link: SiteFooterLink; className: stri
 }
 
 const linkClass =
-  "inline-flex items-center gap-1 text-xs text-muted-foreground outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "inline-flex min-h-6 items-center gap-1 text-xs text-muted-foreground outline-none transition-colors duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 /**
  * A site footer with a brand column, link columns, and a legal bar. Columns
@@ -54,7 +54,7 @@ const linkClass =
 export function SiteFooterBlock({ brand, tagline, columns, copyright, legal = [] }: SiteFooterBlockProps) {
   return (
     <footer className="border-t border-separator bg-background">
-      <div className="mx-auto grid w-full max-w-6xl gap-x-8 gap-y-10 px-4 py-10 sm:grid-cols-2 md:px-6 lg:grid-cols-4">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-x-8 gap-y-10 px-4 py-10 sm:grid-cols-2 md:px-6 lg:grid-cols-4">
         <div className="flex flex-col gap-3">
           {brand}
           {tagline ? (
@@ -66,7 +66,7 @@ export function SiteFooterBlock({ brand, tagline, columns, copyright, legal = []
             <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               {column.title}
             </h2>
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-1">
               {column.links.map((link) => (
                 <li key={link.href}>
                   <FooterLink link={link} className={linkClass} />

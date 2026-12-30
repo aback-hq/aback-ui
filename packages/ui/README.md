@@ -1,6 +1,6 @@
 # @aback-ui/ui
 
-Accessible, square-cornered React components for the Aback design system: 69 components, from Button and Dialog to Countdown, Dropzone, Meter, Prose, Search Trigger, Segmented Control, Stat, Steps, and Table of Contents.
+Accessible, square-cornered React components for the Aback design system: more than 80 components, from Button and Dialog to Sidebar, Combobox, Dropzone, Line Chart, File List, Form Dialog, and Table of Contents.
 
 - Documentation and live previews: [abackui.com](https://abackui.com)
 - Status: pre-1.0. APIs may change before the first stable release.
@@ -40,6 +40,12 @@ export function SaveBar({ token }: { token: string }) {
     </div>
   );
 }
+```
+
+Every component also has its own entry point, so a server component or a small bundle can load one without the rest:
+
+```tsx
+import { Button } from "@aback-ui/ui/button";
 ```
 
 ## Dark mode

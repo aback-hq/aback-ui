@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { RegistryClient, RegistryError } from "./registry.js";
+import { RegistryClient, RegistryError, validateItem } from "./registry.js";
 import { createRegistry, type CreatedRegistry } from "./test-utils/fixtures.js";
 
 let registry: CreatedRegistry;
@@ -41,8 +41,45 @@ describe("RegistryClient", () => {
     await expect(client().collect(["cyclic-a"])).rejects.toThrow(/Circular/);
   });
 
-  it("rejects an item without files", async () => {
-    await expect(client().item("missing")).rejects.toThrow(/not found/);
+  it("names an item the registry does not have", async () => {
+    await expect(client().item("missing")).rejects.toThrow(
+      'No item named "missing". Run aback-ui list to see everything.',
+    );
+  });
+
+  it("suggests an item by its other name, then by a near miss", async () => {
+    const message = async (name: string) =>
+      client()
+        .item(name)
+        .then(
+          () => "",
+          (error: Error) => error.message,
+        );
+    expect(await message("modal")).toBe(
+      'No item named "modal". Did you mean dialog? Run aback-ui list to see everything.',
+    );
+    expect(await message("buton")).toContain("Did you mean button?");
+    expect(await message("dialgo")).toContain("Did you mean dialog?");
+    expect(await message("sign")).toContain("Did you mean sign-in?");
+    expect(await message("SignIn")).toContain("Did you mean sign-in?");
+    expect(await message("@aback/modal")).toContain("Did you mean dialog?");
+    expect(await message("Not A Thing")).toContain("Invalid item name");
+  });
+
+  it("reads @aback from the active registry without a config", async () => {
+    expect((await client().item("@aback/button")).name).toBe("button");
+    await expect(client().item("@aback/../button")).rejects.toThrow(/Invalid item name/);
+  });
+
+  it("refuses an npm dependency that is not a package name", async () => {
+    for (const dependency of ["left-pad & calc", "--registry=http://x", "a b", "%PATH%", 'x"']) {
+      const raw = {
+        name: "bad",
+        dependencies: [dependency],
+        files: [{ target: "components/ui/bad.tsx", content: "" }],
+      };
+      expect(() => validateItem(raw, "bad")).toThrow(/invalid npm dependency/);
+    }
   });
 
   it("reads the registry index", async () => {

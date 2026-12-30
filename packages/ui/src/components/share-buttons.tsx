@@ -69,6 +69,16 @@ function subscribeNothing() {
   return () => {};
 }
 
+/** Every word ShareButtons writes, for translation. */
+export interface ShareButtonsLabels {
+  share?: string;
+  copyLink?: string;
+  linkCopied?: string;
+  email?: string;
+  /** The accessible name of a network's link. Defaults to "Share on LinkedIn". */
+  network?: (name: string, network: ShareNetwork) => string;
+}
+
 export interface ShareButtonsProps extends Omit<React.ComponentProps<"div">, "title"> {
   /** The absolute URL being shared. */
   url: string;
@@ -81,6 +91,7 @@ export interface ShareButtonsProps extends Omit<React.ComponentProps<"div">, "ti
   nativeShare?: boolean;
   /** Show network names next to the icons. */
   showLabels?: boolean;
+  labels?: ShareButtonsLabels;
 }
 
 /**
@@ -95,8 +106,9 @@ function ShareButtons({
   copyLink = true,
   nativeShare = false,
   showLabels = false,
+  labels = {},
   className,
-  "aria-label": ariaLabel = "Share",
+  "aria-label": ariaLabel = labels.share ?? "Share",
   ...props
 }: ShareButtonsProps) {
   const canShare = React.useSyncExternalStore(
@@ -118,7 +130,7 @@ function ShareButtons({
         <button
           type="button"
           className={buttonVariants({ variant: "outline", size })}
-          aria-label={showLabels ? undefined : "Share"}
+          aria-label={showLabels ? undefined : (labels.share ?? "Share")}
           onClick={() => {
             navigator.share({ url, title: title || undefined }).catch(() => {
               // The visitor closed the share sheet; nothing to report.
@@ -126,13 +138,15 @@ function ShareButtons({
           }}
         >
           <IconShare aria-hidden="true" />
-          {showLabels ? "Share" : null}
+          {showLabels ? (labels.share ?? "Share") : null}
         </button>
       ) : null}
       {selected.map((network) => {
         const config = networks[network];
         const Icon = config.icon;
-        const label = network === "email" ? "Share by email" : `Share on ${config.name}`;
+        const label =
+          labels.network?.(config.name, network) ??
+          (network === "email" ? "Share by email" : `Share on ${config.name}`);
         return (
           <a
             key={network}
@@ -144,7 +158,7 @@ function ShareButtons({
             className={cn(buttonVariants({ variant: "outline", size }), "text-muted-foreground hover:text-foreground")}
           >
             <Icon aria-hidden="true" />
-            {showLabels ? <span>{network === "email" ? "Email" : config.name}</span> : null}
+            {showLabels ? <span>{network === "email" ? (labels.email ?? "Email") : config.name}</span> : null}
           </a>
         );
       })}
@@ -152,8 +166,8 @@ function ShareButtons({
         <CopyButton
           value={url}
           variant="outline"
-          label="Copy link"
-          copiedLabel="Link copied"
+          label={labels.copyLink ?? "Copy link"}
+          copiedLabel={labels.linkCopied ?? "Link copied"}
           showLabel={showLabels}
           className="text-muted-foreground hover:text-foreground"
         />

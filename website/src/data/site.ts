@@ -11,18 +11,25 @@ export const site = {
   author: "Aback Group",
   repository: "https://github.com/aback-hq/aback-ui",
   npm: "https://www.npmjs.com/package/@aback-ui/ui",
+  /** The version this site documents: what the packages in this repository are. */
+  version: "0.8.0",
   /**
-   * Whether aback-ui, @aback-ui/ui, and @aback-ui/tokens are on npm. While
-   * false, install pages say the packages are not on npm yet, so nobody
-   * mistakes a failing command for a broken setup.
+   * The newest version on npm. While it is behind `version`, the pages say
+   * so, and new items show a command that works before the release. Set it to
+   * `version` right after publishing (docs/release-process.md).
    */
-  npmPublished: true,
+  npmVersion: "0.7.0" as string,
 } as const;
+
+/** False between deploying the docs for a version and publishing it to npm. */
+export const isReleased = site.npmVersion === site.version;
 
 export interface NavItem {
   title: string;
   href: string;
   description?: string;
+  /** Other words people search for. */
+  keywords?: string[];
   external?: boolean;
   /** A static file or route handler, linked with a plain anchor instead of the router. */
   file?: boolean;
@@ -61,11 +68,13 @@ export const guideNav: NavSection[] = [
         title: "Installation",
         href: "/docs/installation",
         description: "Set up a project and add your first component with the aback-ui CLI.",
+        keywords: ["install", "setup", "getting started", "quick start"],
       },
       {
         title: "Next.js",
         href: "/docs/installation/next",
         description: "Step-by-step setup for a Next.js App Router project.",
+        keywords: ["nextjs", "app router"],
       },
       {
         title: "Vite",
@@ -81,6 +90,7 @@ export const guideNav: NavSection[] = [
         title: "CLI",
         href: "/docs/cli",
         description: "Every aback-ui command, option, and the aback-ui.json reference.",
+        keywords: ["command line", "terminal", "add", "init", "diff", "doctor"],
       },
     ],
   },
@@ -91,11 +101,13 @@ export const guideNav: NavSection[] = [
         title: "Theming",
         href: "/docs/theming",
         description: "Semantic colour roles and how to override them safely.",
+        keywords: ["theme", "css variables", "brand color", "customize"],
       },
       {
         title: "Dark mode",
         href: "/docs/dark-mode",
         description: "Light, dark, and system themes without a flash on load.",
+        keywords: ["night mode", "color scheme", "theme script"],
       },
       {
         title: "Design tokens",
@@ -106,6 +118,7 @@ export const guideNav: NavSection[] = [
         title: "Accessibility",
         href: "/docs/accessibility",
         description: "Keyboard behavior by component and what has been verified.",
+        keywords: ["a11y", "wcag", "screen reader", "keyboard"],
       },
     ],
   },

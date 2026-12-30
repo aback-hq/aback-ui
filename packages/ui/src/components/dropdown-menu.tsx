@@ -6,6 +6,11 @@ import { IconCheck, IconChevronRight } from "@tabler/icons-react";
 
 import { cn } from "../lib/utils";
 
+// The highlighted row. The fill follows the pointer and the keyboard; the bar
+// marks it for the keyboard, where the fill alone is too quiet to find.
+const highlight =
+  "focus:bg-accent focus:text-accent-foreground focus-visible:shadow-[inset_2px_0_0_0_var(--focus-ring)]";
+
 const DropdownMenu = DropdownMenuPrimitive.Root;
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 const DropdownMenuGroup = DropdownMenuPrimitive.Group;
@@ -26,8 +31,7 @@ function DropdownMenuContent({
         className={cn(
           "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[12rem] overflow-y-auto",
           "border border-border bg-popover p-1 text-popover-foreground shadow-lg",
-          "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+          "origin-(--radix-dropdown-menu-content-transform-origin) data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out",
           className,
         )}
         {...props}
@@ -51,7 +55,7 @@ function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         "relative flex cursor-default select-none items-center gap-2 px-3 py-2 text-sm outline-none",
-        "transition-colors focus:bg-muted focus:text-foreground",
+        highlight,
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "[&_svg]:size-4 [&_svg]:shrink-0",
         inset && "pl-8",
@@ -76,7 +80,8 @@ function DropdownMenuCheckboxItem({
       checked={checked}
       className={cn(
         "relative flex cursor-default select-none items-center gap-2 py-2 pl-8 pr-3 text-sm outline-none",
-        "transition-colors focus:bg-muted focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        highlight,
+        "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}
@@ -101,14 +106,15 @@ function DropdownMenuRadioItem({
       data-slot="dropdown-menu-radio-item"
       className={cn(
         "relative flex cursor-default select-none items-center gap-2 py-2 pl-8 pr-3 text-sm outline-none",
-        "transition-colors focus:bg-muted focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        highlight,
+        "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}
     >
       <span className="absolute left-2 flex size-4 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
-          <span className="size-2 bg-current" />
+          <span className="block size-2 bg-current" />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {children}
@@ -127,7 +133,7 @@ function DropdownMenuLabel({
     <DropdownMenuPrimitive.Label
       data-slot="dropdown-menu-label"
       className={cn(
-        "px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground",
+        "px-3 py-1.5 text-xs font-medium text-muted-foreground break-words",
         inset && "pl-8",
         className,
       )}
@@ -175,7 +181,8 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       className={cn(
         "flex cursor-default select-none items-center gap-2 px-3 py-2 text-sm outline-none",
-        "focus:bg-muted data-[state=open]:bg-muted",
+        highlight,
+        "data-[state=open]:bg-accent",
         inset && "pl-8",
         className,
       )}
@@ -195,7 +202,8 @@ function DropdownMenuSubContent({
     <DropdownMenuPrimitive.SubContent
       data-slot="dropdown-menu-sub-content"
       className={cn(
-        "z-50 min-w-[10rem] overflow-hidden border border-border bg-popover p-1 text-popover-foreground shadow-lg",
+        "z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[10rem] overflow-y-auto border border-border bg-popover p-1 text-popover-foreground shadow-lg",
+        "origin-(--radix-dropdown-menu-content-transform-origin) data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out",
         className,
       )}
       {...props}

@@ -1,7 +1,8 @@
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import path from "node:path";
 
-import type { AbackConfig, InstallDirs, PackageManager } from "./types.js";
+import type { AbackConfig, ImportAliases, InstallDirs } from "./types.js";
 
 export interface PackageJson {
   name?: string;
@@ -12,7 +13,8 @@ export interface PackageJson {
 }
 
 export interface TsconfigPaths {
-  baseUrl?: string;
+  /** Absolute directory the path targets are relative to. */
+  base: string;
   paths: Record<string, string[]>;
 }
 
@@ -65,25 +67,6 @@ export async function readPackageJson(root: string): Promise<PackageJson> {
   }
 }
 
-export async function detectPackageManager(root: string): Promise<PackageManager> {
-  if ((await exists(path.join(root, "bun.lock"))) || (await exists(path.join(root, "bun.lockb")))) {
-    return "bun";
-  }
-  if (await exists(path.join(root, "pnpm-lock.yaml"))) return "pnpm";
-  if (await exists(path.join(root, "yarn.lock"))) return "yarn";
-  if (await exists(path.join(root, "package-lock.json"))) return "npm";
-
-  try {
-    const pkg = await readPackageJson(root);
-    if (pkg.packageManager?.startsWith("bun")) return "bun";
-    if (pkg.packageManager?.startsWith("pnpm")) return "pnpm";
-    if (pkg.packageManager?.startsWith("yarn")) return "yarn";
-  } catch {
-    // Fall through to npm.
-  }
-  return "npm";
-}
-
 export function detectFramework(pkg: PackageJson): "next" | "vite" | "remix" | "astro" | "unknown" {
   const dependencies = { ...pkg.dependencies, ...pkg.devDependencies };
   if (dependencies.next) return "next";
@@ -93,16 +76,18 @@ export function detectFramework(pkg: PackageJson): "next" | "vite" | "remix" | "
   return "unknown";
 }
 
-/** Major version of the installed Tailwind package, or null when absent. */
-export function detectTailwindMajor(pkg: PackageJson): number | null {
-  const version = pkg.devDependencies?.tailwindcss ?? pkg.dependencies?.tailwindcss;
-  if (!version) return null;
-  const match = /(\d+)/.exec(version);
-  return match?.[1] ? Number(match[1]) : null;
-}
-
 export async function detectSrcDir(root: string): Promise<string> {
-  const candidates = ["src/app", "src/pages", "src/components", "src/lib", "src/routes"];
+  const candidates = [
+    "src/app",
+    "src/pages",
+    "src/components",
+    "src/lib",
+    "src/routes",
+    // A new Vite app has none of those directories yet, only its entry files.
+    "src/main.tsx",
+    "src/main.jsx",
+    "src/index.css",
+  ];
   for (const candidate of candidates) {
     if (await exists(path.join(root, candidate))) return "src";
   }
@@ -116,7 +101,7 @@ export async function detectSrcDir(root: string): Promise<string> {
  */
 export function parseJsonc(source: string): unknown {
   let output = "";
-  let index = 0;
+  let index = source.charCodeAt(0) === 0xfeff ? 1 : 0;
   while (index < source.length) {
     const char = source[index];
     const next = source[index + 1];
@@ -144,23 +129,131 @@ export function parseJsonc(source: string): unknown {
   return JSON.parse(output);
 }
 
-export async function readTsconfig(root: string): Promise<TsconfigPaths> {
-  for (const name of ["tsconfig.json", "jsconfig.json"]) {
-    const file = path.join(root, name);
-    if (!(await exists(file))) continue;
-    try {
-      const parsed = parseJsonc(await readFile(file, "utf8")) as {
-        compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> };
-      };
-      return {
-        baseUrl: parsed.compilerOptions?.baseUrl,
-        paths: parsed.compilerOptions?.paths ?? {},
-      };
-    } catch (error) {
-      throw new ConfigError(`Could not read ${name}: ${(error as Error).message}`);
-    }
+interface TsconfigFile {
+  extends?: string | string[];
+  references?: Array<{ path?: string }>;
+  compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> };
+}
+
+/** The alias settings of one tsconfig after its `extends` chain is applied. */
+interface TsconfigAliases {
+  baseUrl?: string;
+  paths?: Record<string, string[]>;
+  /** Directory of the file that declared `paths`. */
+  pathsDirectory?: string;
+}
+
+async function isFile(file: string): Promise<boolean> {
+  try {
+    return (await stat(file)).isFile();
+  } catch {
+    return false;
   }
-  return { paths: {} };
+}
+
+async function firstFile(candidates: string[]): Promise<string | null> {
+  for (const candidate of candidates) {
+    if (await isFile(candidate)) return candidate;
+  }
+  return null;
+}
+
+async function readTsconfigFile(file: string, root: string): Promise<TsconfigFile> {
+  try {
+    return (parseJsonc(await readFile(file, "utf8")) ?? {}) as TsconfigFile;
+  } catch (error) {
+    throw new ConfigError(
+      `Could not read ${path.relative(root, file) || file}: ${(error as Error).message}`,
+    );
+  }
+}
+
+/** Find the file an `extends` entry names, or null when it is not installed. */
+async function resolveExtends(specifier: string, from: string): Promise<string | null> {
+  if (/^\.\.?(?:[\\/]|$)/.test(specifier) || path.isAbsolute(specifier)) {
+    const target = path.resolve(path.dirname(from), specifier);
+    return firstFile([target, `${target}.json`]);
+  }
+
+  // A package: `@tsconfig/next`, `@acme/tsconfig/react.json`, `astro/tsconfigs/base`.
+  let directory = path.dirname(from);
+  for (;;) {
+    const target = path.join(directory, "node_modules", specifier);
+    const found = await firstFile([target, `${target}.json`, path.join(target, "tsconfig.json")]);
+    if (found) return found;
+    const parent = path.dirname(directory);
+    if (parent === directory) break;
+    directory = parent;
+  }
+
+  // A package that maps its configs through `exports`.
+  try {
+    const resolved = createRequire(from).resolve(specifier);
+    return resolved.endsWith(".json") ? resolved : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Read one tsconfig the way TypeScript does: parents first, then its own options. */
+async function loadTsconfigAliases(
+  file: string,
+  root: string,
+  seen: ReadonlySet<string> = new Set(),
+): Promise<TsconfigAliases> {
+  if (seen.has(file)) return {};
+  const chain = new Set([...seen, file]);
+  const parsed = await readTsconfigFile(file, root);
+  const directory = path.dirname(file);
+
+  let result: TsconfigAliases = {};
+  for (const specifier of [parsed.extends ?? []].flat()) {
+    const parent = await resolveExtends(specifier, file);
+    if (parent) result = { ...result, ...(await loadTsconfigAliases(parent, root, chain)) };
+  }
+
+  const { baseUrl, paths } = parsed.compilerOptions ?? {};
+  if (baseUrl !== undefined) result.baseUrl = path.resolve(directory, baseUrl);
+  if (paths) {
+    result.paths = paths;
+    result.pathsDirectory = directory;
+  }
+  return result;
+}
+
+/**
+ * The path aliases of a project. They can sit in tsconfig.json itself, in a
+ * file it extends, or in a project it references, which is where the Vite
+ * templates keep them (tsconfig.app.json).
+ */
+export async function readTsconfig(root: string): Promise<TsconfigPaths> {
+  const file = await firstFile(["tsconfig.json", "jsconfig.json"].map((name) => path.join(root, name)));
+  if (!file) return { base: root, paths: {} };
+
+  async function pathsFrom(config: string): Promise<TsconfigPaths> {
+    const loaded = await loadTsconfigAliases(config, root);
+    const paths: Record<string, string[]> = {};
+    for (const [key, targets] of Object.entries(loaded.paths ?? {})) {
+      // ${configDir} is the directory of the config that was opened, not of
+      // the shared one that uses it.
+      paths[key] = targets.map((target) => target.replace("${configDir}", path.dirname(config)));
+    }
+    return { base: loaded.baseUrl ?? loaded.pathsDirectory ?? root, paths };
+  }
+
+  const own = await pathsFrom(file);
+  if (detectAlias(own, root)) return own;
+
+  for (const reference of (await readTsconfigFile(file, root)).references ?? []) {
+    if (!reference.path) continue;
+    const target = path.resolve(root, reference.path);
+    const config = await firstFile([target, path.join(target, "tsconfig.json")]);
+    // A reference to another package in a workspace has its own aliases.
+    if (!config || (await findProjectRoot(path.dirname(config))) !== root) continue;
+    const referenced = await pathsFrom(config);
+    if (detectAlias(referenced, root)) return referenced;
+  }
+  return own;
 }
 
 function isInside(root: string, candidate: string): boolean {
@@ -184,7 +277,8 @@ export function resolveAlias(
     if (!target) continue;
     if (key.endsWith("/*")) {
       const keyPrefix = key.slice(0, -1); // keep the trailing slash
-      if (!alias.startsWith(keyPrefix)) continue;
+      // `@ui` names the directory that `@ui/*` maps into.
+      if (!`${alias}/`.startsWith(keyPrefix)) continue;
       if (best && best.key.length >= key.length) continue;
       best = { key, target };
     } else if (key === alias) {
@@ -198,10 +292,7 @@ export function resolveAlias(
   const remainder = best.key.endsWith("/*")
     ? alias.slice(best.key.length - 1) // drop the wildcard, keep the slash
     : "";
-  const baseDirectory = tsconfig.baseUrl
-    ? path.resolve(root, tsconfig.baseUrl)
-    : root;
-  const resolved = path.resolve(baseDirectory, `${targetBase}${remainder}`);
+  const resolved = path.resolve(tsconfig.base, `${targetBase}${remainder}`);
 
   if (!isInside(root, resolved)) return null;
   return { absolute: resolved, prefix: alias };
@@ -267,6 +358,17 @@ export async function loadConfig(root: string): Promise<AbackConfig | null> {
   }
 }
 
+/**
+ * The project around `cwd` and its aback-ui.json, for commands that also work
+ * outside a project.
+ */
+export async function findProjectConfig(
+  cwd: string,
+): Promise<{ projectRoot?: string; config?: AbackConfig | null }> {
+  const projectRoot = await findProjectRoot(cwd);
+  return projectRoot ? { projectRoot, config: await loadConfig(projectRoot) } : {};
+}
+
 export async function writeConfig(root: string, config: AbackConfig): Promise<void> {
   await writeFile(path.join(root, CONFIG_FILE), `${JSON.stringify(config, null, 2)}\n`, "utf8");
 }
@@ -302,30 +404,93 @@ export function createConfig({ aliasPrefix, css, rsc, tsx, framework }: ConfigIn
   };
 }
 
-/** Project directories for each alias, resolved against the project root. */
-export async function resolveInstallDirs(
+/**
+ * Resolve an aliased module the way a bundler would: the alias points at a
+ * module name, not a file, so `@/lib/utils` must find `utils.ts` as well as
+ * `utils/index.ts`.
+ */
+export async function resolveModuleFile(
+  base: string,
+  extensions = [".ts", ".tsx", ".js", ".jsx"],
+): Promise<string | null> {
+  return firstFile([
+    ...(path.extname(base) ? [base] : []),
+    ...extensions.map((extension) => `${base}${extension}`),
+    ...extensions.map((extension) => path.join(base, `index${extension}`)),
+  ]);
+}
+
+export interface UnresolvedAlias {
+  key: string;
+  configured: string;
+  used: string;
+}
+
+export interface InstallLayout {
+  /** Where files are written. */
+  dirs: InstallDirs;
+  /** What their imports say. Always names the same place as `dirs`. */
+  aliases: ImportAliases;
+  /** Aliases in aback-ui.json that no path mapping covers, so a default is used. */
+  unresolved: UnresolvedAlias[];
+}
+
+/**
+ * Where items go in this project and how they import each other. The two are
+ * worked out together, so an installed file is always at the path another
+ * installed file imports.
+ */
+export async function resolveInstallLayout(
   root: string,
   config: AbackConfig,
-): Promise<InstallDirs> {
+): Promise<InstallLayout> {
   const tsconfig = await readTsconfig(root);
   const alias = detectAlias(tsconfig, root);
   const base = alias?.base ?? path.join(root, await detectSrcDir(root));
+  const prefix = alias?.prefix ?? "@/";
+  // With no mapping to read, `@/` and `~/` mean the source directory, which is
+  // how the framework guides set them up in the bundler.
+  const mapping: TsconfigPaths = alias
+    ? tsconfig
+    : { base, paths: { "@/*": ["./*"], "~/*": ["./*"] } };
+  const unresolved: UnresolvedAlias[] = [];
 
-  function resolve(aliasValue: string | undefined, fallback: string): string {
-    if (!aliasValue) return path.join(base, fallback);
-    const resolved = resolveAlias(aliasValue, tsconfig, root);
-    return resolved?.absolute ?? path.join(base, fallback);
+  function place(key: string, specifier: string, directory: string) {
+    const configured = config.aliases?.[key]?.replace(/\/+$/, "");
+    if (!configured) return { specifier, directory };
+    const resolved = resolveAlias(configured, mapping, root);
+    if (resolved) return { specifier: configured, directory: resolved.absolute };
+    unresolved.push({ key, configured, used: specifier });
+    return { specifier, directory };
   }
 
-  const components = resolve(config.aliases?.components, "components");
+  const under = (name: string) => [`${prefix}${name}`, path.join(base, name)] as const;
+  const components = place("components", ...under("components"));
+  const ui = place("ui", ...under("components/ui"));
+  const lib = place("lib", ...under("lib"));
+  const hooks = place("hooks", ...under("hooks"));
+  const utils = place("utils", `${lib.specifier}/utils`, path.join(lib.directory, "utils"));
 
   return {
-    components,
-    ui: resolve(config.aliases?.ui, "components/ui"),
-    blocks: path.join(components, "blocks"),
-    lib: resolve(config.aliases?.lib, "lib"),
-    hooks: resolve(config.aliases?.hooks, "hooks"),
-    styles: path.join(root, "styles"),
+    dirs: {
+      components: components.directory,
+      ui: ui.directory,
+      blocks: path.join(components.directory, "blocks"),
+      lib: lib.directory,
+      utils:
+        (await resolveModuleFile(utils.directory, [".ts", ".tsx"])) ??
+        (/\.tsx?$/.test(utils.directory) ? utils.directory : `${utils.directory}.ts`),
+      hooks: hooks.directory,
+      styles: path.join(root, "styles"),
+    },
+    aliases: {
+      components: components.specifier,
+      ui: ui.specifier,
+      lib: lib.specifier,
+      utils: utils.specifier,
+      hooks: hooks.specifier,
+    },
+    unresolved,
   };
 }
 

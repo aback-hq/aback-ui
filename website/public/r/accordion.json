@@ -4,6 +4,12 @@
   "type": "registry:ui",
   "title": "Accordion",
   "description": "Disclosure sections for FAQs and grouped settings, with full keyboard support.",
+  "keywords": [
+    "faq",
+    "disclosure",
+    "expand",
+    "collapse"
+  ],
   "dependencies": [
     "radix-ui",
     "@tabler/icons-react"
@@ -15,14 +21,6 @@
     "Navigation"
   ],
   "docs": "https://abackui.com/docs/components/accordion",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-pdf",
-      "aback-images",
-      "aback-sign"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/accordion.tsx",

@@ -4,6 +4,12 @@
   "type": "registry:ui",
   "title": "Prose",
   "description": "Typography for long-form content and HTML rendered from Markdown, styled from the theme.",
+  "keywords": [
+    "typography",
+    "markdown",
+    "rich text",
+    "article"
+  ],
   "dependencies": [
     "radix-ui"
   ],
@@ -14,12 +20,6 @@
     "Foundation"
   ],
   "docs": "https://abackui.com/docs/components/prose",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/prose.tsx",

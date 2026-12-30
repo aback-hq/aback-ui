@@ -13,23 +13,30 @@ export interface SpinnerProps extends React.ComponentProps<"span"> {
   /** Announced to assistive technology. */
   label?: string;
   size?: keyof typeof spinnerSizes;
+  /**
+   * Hides the spinner from assistive technology. Use it when the text beside
+   * it already says what is happening, so it is not announced twice.
+   */
+  decorative?: boolean;
 }
 
 function Spinner({
   label = "Loading",
   size = "md",
+  decorative = false,
   className,
   ...props
 }: SpinnerProps) {
   return (
     <span
       data-slot="spinner"
-      role="status"
+      role={decorative ? undefined : "status"}
+      aria-hidden={decorative || undefined}
       className={cn("inline-flex items-center justify-center text-muted-foreground", className)}
       {...props}
     >
       <IconLoader2 aria-hidden="true" className={cn("animate-spin", spinnerSizes[size])} />
-      <span className="sr-only">{label}</span>
+      {decorative ? null : <span className="sr-only">{label}</span>}
     </span>
   );
 }

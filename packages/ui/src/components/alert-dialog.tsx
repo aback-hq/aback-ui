@@ -3,18 +3,13 @@
 import * as React from "react";
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 
+import { useReturnFocus } from "../lib/return-focus";
 import { cn } from "../lib/utils";
+import { buttonVariants, type ButtonProps } from "./button";
 
 const AlertDialog = AlertDialogPrimitive.Root;
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 const AlertDialogPortal = AlertDialogPrimitive.Portal;
-
-const buttonBase =
-  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap text-sm font-medium outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50";
-const buttonSizes = {
-  default: "h-9 px-4",
-  sm: "h-8 px-3",
-} as const;
 
 function AlertDialogOverlay({
   className,
@@ -25,8 +20,7 @@ function AlertDialogOverlay({
       data-slot="alert-dialog-overlay"
       className={cn(
         "fixed inset-0 z-50 bg-black/40 backdrop-blur-sm dark:bg-black/60",
-        "data-[state=open]:animate-in data-[state=open]:fade-in-0",
-        "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+        "data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out",
         className,
       )}
       {...props}
@@ -34,25 +28,43 @@ function AlertDialogOverlay({
   );
 }
 
-function AlertDialogContent({
-  className,
-  ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
+/** The panel. Closing it gives focus back to whatever opened it, with or without a trigger. */
+function AlertDialogContent(props: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
-      <AlertDialogPrimitive.Content
-        data-slot="alert-dialog-content"
-        className={cn(
-          "fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto",
-          "border border-border bg-popover p-6 text-popover-foreground shadow-2xl",
-          "duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
-          className,
-        )}
-        {...props}
-      />
+      <AlertDialogPanel {...props} />
     </AlertDialogPortal>
+  );
+}
+
+// Mounts when the dialog opens, which is when useReturnFocus has to look.
+function AlertDialogPanel({
+  className,
+  onCloseAutoFocus,
+  onSubmit,
+  ...props
+}: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
+  const returnFocus = useReturnFocus(onCloseAutoFocus);
+
+  return (
+    <AlertDialogPrimitive.Content
+      data-slot="alert-dialog-content"
+      onCloseAutoFocus={returnFocus}
+      onSubmit={(event) => {
+        onSubmit?.(event);
+        // React events pass through portals, so without this a form in here
+        // would also submit a form the dialog was rendered in.
+        event.stopPropagation();
+      }}
+      className={cn(
+        "fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 grid-cols-1 gap-4 overflow-y-auto",
+        "border border-border bg-popover p-6 text-popover-foreground shadow-2xl",
+        "data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -77,7 +89,7 @@ function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn("text-lg font-semibold leading-none tracking-tight", className)}
+      className={cn("text-lg font-semibold leading-snug tracking-tight break-words", className)}
       {...props}
     />
   );
@@ -96,19 +108,17 @@ function AlertDialogDescription({
   );
 }
 
-function AlertDialogAction({
-  className,
-  ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Action>) {
+export interface AlertDialogActionProps extends React.ComponentProps<typeof AlertDialogPrimitive.Action> {
+  /** `destructive` for an action that deletes or cannot be undone. */
+  variant?: ButtonProps["variant"];
+}
+
+function AlertDialogAction({ className, variant = "default", ...props }: AlertDialogActionProps) {
   return (
     <AlertDialogPrimitive.Action
       data-slot="alert-dialog-action"
-      className={cn(
-        buttonBase,
-        buttonSizes.default,
-        "bg-primary text-primary-foreground hover:bg-primary/90",
-        className,
-      )}
+      data-variant={variant}
+      className={cn(buttonVariants({ variant }), className)}
       {...props}
     />
   );
@@ -121,12 +131,7 @@ function AlertDialogCancel({
   return (
     <AlertDialogPrimitive.Cancel
       data-slot="alert-dialog-cancel"
-      className={cn(
-        buttonBase,
-        buttonSizes.default,
-        "border border-input bg-background text-foreground shadow-xs hover:bg-muted",
-        className,
-      )}
+      className={cn(buttonVariants({ variant: "outline" }), className)}
       {...props}
     />
   );

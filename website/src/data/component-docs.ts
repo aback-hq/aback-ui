@@ -51,7 +51,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
         type: "number",
         defaultValue: "1",
         description:
-          "Months rendered side by side. Two months suit range selection on wide screens; check the narrow layout before using more than two.",
+          "Months rendered at once, side by side from 640px and stacked on a phone. Two suit range selection; check the narrow layout before using more.",
       },
       {
         prop: "captionLayout",
@@ -75,10 +75,21 @@ export const componentDocs: Record<string, ComponentDoc> = {
           "Moves focus into the grid when the calendar mounts. DatePicker sets this when its popover opens.",
       },
       {
+        prop: "labels",
+        type: "Partial<Labels>",
+        description:
+          "Replaces the accessible names, for translation. A day reads as \"Sunday, November 1, 2026\", with Today before it or selected after it when that applies.",
+      },
+      {
         prop: "classNames / className",
         type: "Partial<ClassNames> / string",
         description:
           "Adjust one slot or add layout around the calendar. Omitted slots keep the Aback token styling.",
+      },
+      {
+        prop: "formatCalendarDate(date, locale, options)",
+        type: "(date: Date, locale?: string, options?: Intl.DateTimeFormatOptions) => string",
+        description: "The exported formatter behind DatePicker's text, such as Oct 24, 2026. It uses Intl, not a date library.",
       },
     ],
     accessibility: [
@@ -105,80 +116,124 @@ export const componentDocs: Record<string, ComponentDoc> = {
         prop: "options",
         type: "ComboboxOption[]",
         description:
-          "The list: { value, label, description?, disabled?, keywords? }. Labels are visible and searchable; keywords add hidden search terms.",
+          "The list: { value, label, description?, icon?, group?, keywords?, disabled? }. Labels are visible and searchable; keywords add hidden search terms. Options with the same group are listed together under it.",
       },
       {
-        prop: "value / onValueChange",
-        type: "string | undefined / (value: string) => void",
+        prop: "value / defaultValue / onValueChange",
+        type: "string / string / (value: string) => void",
         description:
-          "Controlled selection. The component renders the matching option's label, so the consumer keeps owning the value.",
+          "Controlled or uncontrolled choice. The field shows the label of the matching option. Clearing passes an empty string. With `multiple`, all three use string[].",
+      },
+      {
+        prop: "multiple",
+        type: "boolean",
+        defaultValue: "false",
+        description:
+          "Takes any number of choices. The list stays open while choosing, and picking a chosen option again removes it.",
       },
       {
         prop: "placeholder",
         type: "string",
         defaultValue: '"Select an option"',
-        description: "Shown on the trigger when no option is selected.",
+        description: "Shown in the field when nothing is chosen.",
       },
       {
         prop: "searchPlaceholder / emptyMessage",
-        type: "string / string",
+        type: "string / ReactNode",
+        defaultValue: '"Search" / "No matching options."',
         description:
           "Copy for the search field and the no-results state. Give a recovery hint rather than only saying nothing matched.",
       },
       {
+        prop: "clearable / clearLabel",
+        type: "boolean / string",
+        defaultValue: 'false / "Clear"',
+        description: "Adds a row under the list that empties the field. It shows only while something is chosen.",
+      },
+      {
+        prop: "onSearchChange / shouldFilter",
+        type: "(search: string) => void / boolean",
+        defaultValue: "- / true",
+        description:
+          "For results from a server, load matching options in `onSearchChange` and set `shouldFilter` to false, so `options` are shown as given. Closing the list after a search calls it with an empty string.",
+      },
+      {
+        prop: "loading / loadingMessage",
+        type: "boolean / ReactNode",
+        defaultValue: 'false / "Loading options"',
+        description: "Shows a spinner and a status message in place of the options while they are fetched.",
+      },
+      {
+        prop: "onOpenChange",
+        type: "(open: boolean) => void",
+        description: "Called when the list opens or closes, for example to load the options the first time.",
+      },
+      {
+        prop: "size",
+        type: '"sm" | "default"',
+        defaultValue: '"default"',
+        description: "Field height: 32 or 36 pixels.",
+      },
+      {
         prop: "disabled",
         type: "boolean",
-        description: "Disables the trigger. Use aria-describedby to explain why when the reason is not obvious.",
+        description:
+          "Disables the field and leaves its value out of a native form. Use aria-describedby to explain why when the reason is not obvious.",
       },
       {
         prop: "name",
         type: "string",
         description:
-          "Renders a hidden input with the selected value so the field submits with a native form.",
+          "Renders a hidden input so the value submits with a native form. With `multiple` there is one entry per choice.",
       },
       {
-        prop: "aria-label / aria-labelledby / aria-describedby / aria-invalid",
-        type: "string / string / string / boolean",
+        prop: "id / aria-label / aria-labelledby / aria-describedby / aria-invalid / aria-required",
+        type: "string / string / string / string / boolean / boolean",
         description:
-          "Names the trigger and dialog and connects help or error text. Pass a visible label through aria-labelledby when one is present.",
+          "Labelling for the field. Field sets these for you when Combobox is its child. Use aria-label only when there is no visible label.",
       },
       {
         prop: "className / triggerClassName / align",
         type: 'string / string / "start" | "center" | "end"',
-        description: "Layout and placement hooks; the selected state and keyboard behavior stay intact.",
+        defaultValue: '- / - / "start"',
+        description:
+          "`className` goes on the outer box, `triggerClassName` on the field, and `align` places the list against the field.",
       },
     ],
     accessibility: [
-      "The trigger is a button with aria-haspopup=listbox and aria-expanded, so the closed field is announced as a control, not a text input.",
-      "The search field is the combobox and owns the listbox. Arrow keys, Home, End, Enter, and Escape operate the list.",
-      "The selected option is marked with a check icon and aria-selected; the check is hidden from assistive technology so the announcement is not doubled.",
+      "The field is a button with role combobox. It is named by its label and its text is the choice, so a screen reader hears both.",
+      "It opens a dialog with a search field and a listbox. Focus goes to the search field and stays there while the arrow keys move the highlight.",
+      "`aria-selected` marks the highlighted option and `aria-checked` marks what is chosen. A check icon and a heavier label show the choice too, so it does not depend on colour.",
+      "The list opens on the current choice, scrolled into view.",
       "Disabled options stay in the list with aria-disabled, so the option set does not change shape between searches.",
-      "The trigger keeps its value label; nothing relies on placeholder text alone to explain the field.",
+      "Name it with a Field, a Label pointing at its id, or aria-label. The placeholder is not a label.",
     ],
     keyboard: [
-      { key: "Enter / Space", action: "Open the list from the trigger." },
-      { key: "Arrow Down / Arrow Up", action: "Move through the filtered options." },
-      { key: "Home / End", action: "Jump to the first or last option." },
-      { key: "Enter", action: "Select the active option and close the list." },
-      { key: "Escape", action: "Close the list and return focus to the trigger." },
+      { key: "Enter / Space", action: "Open the list from the field." },
+      { key: "ArrowDown / ArrowUp", action: "Move the highlight through the matching options, wrapping at the ends." },
+      { key: "Home / End", action: "Move the highlight to the first or last option." },
+      { key: "Enter", action: "Choose the highlighted option. The list closes, or stays open with `multiple`." },
+      { key: "Tab", action: "Move from the search field to the clear row, when there is one." },
+      { key: "Escape", action: "Close the list and return focus to the field." },
     ],
     related: ["select", "command", "popover"],
     note:
-      "Use Combobox when the option set is long enough to need search. For a short, fixed set, the native Select is simpler and keeps the platform's mobile picker.",
+      "Use Combobox when the option set is long enough to need search. For a short, fixed set, the native Select is simpler and keeps the platform's mobile picker. Search ignores case and accents, and ranks a match at the start of a label first.",
   },
   "date-picker": {
     api: [
       {
         prop: "value / onChange",
-        type: "Date | DateRange | undefined / (value) => void",
+        type: "Date | undefined / (date: Date | undefined) => void",
         description:
-          "The selected date, or range in DateRangePicker. The consumer owns the value; the field does not drift out of sync with a form library.",
+          "The chosen date. The consumer owns the value, so the field does not drift out of sync with a form library. In DateRangePicker both use DateRange, which is { from, to }, and the first click passes `from` alone.",
       },
       {
         prop: "placeholder",
         type: "string",
         defaultValue: '"Pick a date"',
-        description: "Shown when there is no value. It is never the only label for the field.",
+        description:
+          "Shown when there is no value. It is never the only label for the field. DateRangePicker says Pick a date range.",
       },
       {
         prop: "min / max",
@@ -190,14 +245,19 @@ export const componentDocs: Record<string, ComponentDoc> = {
         prop: "locale / format",
         type: "string / (date: Date) => string",
         description:
-          "Controls the trigger label. The default uses Intl.DateTimeFormat with the visitor's locale, so no date library is required.",
+          "Controls the field's text. The default uses Intl.DateTimeFormat with the visitor's locale, so no date library is required. Until the page is running it is written in en-US, so it matches the server.",
       },
       {
-        prop: "clearable",
-        type: "boolean",
-        defaultValue: "true",
+        prop: "clearable / clearLabel",
+        type: "boolean / string",
+        defaultValue: 'true / "Clear date"',
         description:
-          "Shows a Clear action in the popover footer when a value is set. Set it to false for required fields.",
+          "Lets the visitor empty the field, with an action under the calendar or by choosing the selected day again. Set `clearable` to false for required fields. DateRangePicker says Clear range.",
+      },
+      {
+        prop: "disabled",
+        type: "boolean",
+        description: "Disables the field.",
       },
       {
         prop: "name",
@@ -206,22 +266,35 @@ export const componentDocs: Record<string, ComponentDoc> = {
           "DatePicker renders a hidden input with a yyyy-mm-dd value for native form submission. DateRangePicker has no name because a range is two values; submit the two dates explicitly.",
       },
       {
-        prop: "defaultMonth / numberOfMonths",
-        type: "Date / number",
-        description:
-          "Opening month and, for DateRangePicker, how many months are shown side by side. Defaults to the selected date and one month.",
+        prop: "defaultMonth",
+        type: "Date",
+        description: "The month shown when nothing is chosen. A chosen date opens on its own month.",
       },
       {
-        prop: "aria-describedby / aria-labelledby / aria-invalid",
-        type: "string / string / boolean",
-        description: "Connects the field to help text, a visible label, and validation state.",
+        prop: "DateRangePicker numberOfMonths",
+        type: "number",
+        defaultValue: "1",
+        description: "Months shown at once, side by side on wide screens.",
+      },
+      {
+        prop: "id / aria-label / aria-labelledby / aria-describedby / aria-invalid / aria-required",
+        type: "string / string / string / string / boolean / boolean",
+        description:
+          "Labelling for the field. Field sets these for you when the picker is its child. `aria-required` is accepted but not rendered, because a button cannot carry it: say required in the label.",
+      },
+      {
+        prop: "className / align",
+        type: 'string / "start" | "center" | "end"',
+        defaultValue: '- / "start"',
+        description: "Layout for the outer box, and where the calendar sits against the field.",
       },
     ],
     accessibility: [
-      "The field is a button, not a text input pretending to be a calendar. Enter or Space opens the dialog and the current value is part of the button's name.",
+      "The field is a button, not a text input pretending to be a calendar. Enter or Space opens the dialog.",
+      "The chosen date is the button's text and also its description, so it is still read when a label names the button.",
       "Focus moves into the calendar grid when the popover opens, and Escape closes it and returns focus to the trigger.",
-      "The calendar is labelled Choose a date or Choose a date range, so the dialog is not anonymous.",
-      "The Clear action is a real button inside the popover; clearing does not rely on a decorative icon on the trigger.",
+      "The dialog is labelled Choose a date or Choose a date range, so it is not anonymous.",
+      "The clear action is a real button inside the popover; clearing does not rely on a decorative icon on the trigger.",
       "A DatePicker with a name submits an ISO yyyy-mm-dd value, preserving native form behavior and server-side parsing.",
     ],
     keyboard: [
@@ -233,7 +306,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
     ],
     related: ["calendar", "popover", "field"],
     note:
-      "Do not close a range picker on the first click: react-day-picker represents that first click as a one-day range. The picker stays open until the two ends differ, and shows the anchor date in the meantime.",
+      "A range takes two clicks. The first sets only the start, so the calendar stays open until the second sets the end; the same day twice is a one-day range. A click after a finished range starts a new one.",
   },
   collapsible: {
     api: [
@@ -247,7 +320,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
         type: "boolean",
         defaultValue: "false",
         description:
-          "Renders the trigger styles onto a child button or link. The child keeps its native semantics.",
+          "Puts the trigger's behavior on a child button. The trigger has no styles of its own. The child keeps its native semantics.",
       },
       {
         prop: "CollapsibleContent forceMount",
@@ -263,10 +336,13 @@ export const componentDocs: Record<string, ComponentDoc> = {
       },
     ],
     accessibility: [
-      "Radix sets aria-expanded and aria-controls on the trigger and removes collapsed content from the accessibility tree.",
+      "Radix sets aria-expanded on the trigger, and aria-controls while it is open. Collapsed content is not rendered.",
       "The trigger is a real button. If you use asChild, keep the child focusable and do not nest another interactive control inside it.",
       "Do not animate height with a fixed pixel value; let the content size itself or use the Radix content-height variable.",
       "A collapsible is not navigation. Use Accordion when several related sections form one set, and Tabs when the content is a view switch.",
+    ],
+    keyboard: [
+      { key: "Enter / Space", action: "Open or close the content from the trigger." },
     ],
     related: ["accordion", "tabs", "card"],
   },
@@ -290,17 +366,26 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Placement relative to the trigger.",
       },
       {
-        prop: "aria-label / aria-labelledby",
+        prop: "HoverCardTrigger asChild",
+        type: "boolean",
+        defaultValue: "false",
+        description: "The trigger is an anchor. Use asChild to put the behavior on your own link or button.",
+      },
+      {
+        prop: "HoverCardContent className",
         type: "string",
-        description:
-          "Names the floating content when it has no visible heading. Pair it with the trigger's accessible name.",
+        description: "Width and layout adjustments. The default is 256px.",
       },
     ],
     accessibility: [
       "The card supplements the trigger; it must never be the only way to reach essential information or an action.",
-      "Radix opens on hover and keyboard focus, so a focusable trigger (link or button) is required. Touch users cannot hover: make the same destination reachable by tapping the trigger.",
-      "Keep the content short and non-interactive. Interactive content belongs in Popover, where focus and dismissal are explicit.",
-      "Give the content a name when it contains a distinct subject, and keep the trigger text meaningful without the card.",
+      "Radix opens it on hover and keyboard focus, so a focusable trigger (link or button) is required. Touch users cannot hover: make the same destination reachable by tapping the trigger.",
+      "Keep the content short and non-interactive. Links inside the card are taken out of the Tab order; interactive content belongs in Popover, where focus and dismissal are explicit.",
+      "The card has no role and focus does not move into it, so a screen reader may never mention it. Keep the trigger text meaningful without the card.",
+    ],
+    keyboard: [
+      { key: "Tab", action: "Focus the trigger, which opens the card after the open delay." },
+      { key: "Escape", action: "Close the card. Focus stays on the trigger." },
     ],
     related: ["tooltip", "popover", "avatar"],
     note:
@@ -325,6 +410,13 @@ export const componentDocs: Record<string, ComponentDoc> = {
           "Renders real links instead of buttons. Use this for server-rendered lists so URLs remain shareable.",
       },
       {
+        prop: "linkComponent",
+        type: "ElementType<{ href: string }>",
+        defaultValue: '"a"',
+        description:
+          "The component for the links `hrefFor` makes, such as your router's `Link`, so changing page does not reload the app.",
+      },
+      {
         prop: "siblingCount",
         type: "number",
         defaultValue: "1",
@@ -332,19 +424,26 @@ export const componentDocs: Record<string, ComponentDoc> = {
       },
       {
         prop: "labels",
-        type: "{ previous?, next?, navigation? }",
-        description: "Localized control labels. The navigation label defaults to Pagination.",
+        type: "{ previous?, next?, navigation?, page? }",
+        description:
+          "Localized control labels. The navigation label defaults to Pagination. `page` is a function that returns a page number's accessible name, Go to page 3 by default.",
+      },
+      {
+        prop: "getPageItems(page, pageCount, siblingCount)",
+        type: '(page: number, pageCount: number, siblingCount?: number) => (number | "ellipsis")[]',
+        description: "The exported helper that decides which pages to show, for your own layout.",
       },
     ],
     accessibility: [
       "Renders a nav landmark with an accessible name, so it appears in the landmark list and can be skipped.",
-      "The current page uses aria-current=page and is not a control. Disabled previous and next are aria-disabled spans, not focusable dead ends.",
+      "The current page has aria-current=page. In button mode it is a button that does nothing, so focus stays on it after the page changes.",
+      "Previous on the first page and Next on the last are aria-disabled buttons that keep focus. With `hrefFor` they are plain text, because there is no page to link to.",
       "Use hrefFor whenever the list has real URLs; buttons alone lose deep links, back/forward, and open-in-new-tab.",
-      "Ellipses are decorative and hidden from assistive technology. Every numbered page keeps a descriptive accessible name.",
+      "Ellipses are decorative and hidden from assistive technology. Every other page number has a descriptive accessible name.",
     ],
     related: ["table", "button", "empty-state"],
     note:
-      "Keep the page size stable across navigation and move focus to the results heading after a page change so keyboard users do not start at the end of the list.",
+      "Keep the page size stable across navigation. Focus stays on the pressed button; move it to the results heading yourself when people should read the new page from the top.",
   },
   command: {
     api: [
@@ -352,20 +451,37 @@ export const componentDocs: Record<string, ComponentDoc> = {
         prop: "label",
         type: "string",
         description:
-          "Accessible name for the search input. Required; cmdk renders a visually hidden label from it.",
+          "Accessible name for the search input. cmdk renders a visually hidden label from it. Required on Command; CommandDialog uses its title.",
       },
       {
-        prop: "shouldFilter",
-        type: "boolean",
-        defaultValue: "true",
+        prop: "shouldFilter / filter",
+        type: "boolean / (value: string, search: string, keywords?: string[]) => number",
+        defaultValue: "true / fuzzy match",
         description:
-          "Filters items by the query. Turn it off when results come from a server and you filter them yourself.",
+          "Filters items by the query. Turn it off when results come from a server and you filter them yourself. `filter` replaces the ranking: 0 hides an item and 1 is the best match.",
+      },
+      {
+        prop: "commandFilter(value, search, keywords)",
+        type: "(value: string, search: string, keywords?: string[]) => number",
+        description:
+          "An exported `filter` for lists of names. It ignores case and accents, needs every typed word, and ranks a match at the start of the name first. The first keyword is taken as the name.",
       },
       {
         prop: "CommandDialog open / onOpenChange",
         type: "boolean / (open: boolean) => void",
-        description:
-          "Renders the palette in a modal Dialog. The dialog title and description are visually hidden but announced.",
+        description: "Renders the palette in a modal Dialog.",
+      },
+      {
+        prop: "CommandDialog title / description",
+        type: "string / string",
+        defaultValue: '"Command palette" / "Search for a command to run."',
+        description: "Visually hidden but announced. The title also names the search input.",
+      },
+      {
+        prop: "CommandDialog showCloseButton / closeLabel / className",
+        type: "boolean / string / string",
+        defaultValue: 'true / "Close" / -',
+        description: "The close button, its accessible name for translation, and layout for the panel.",
       },
       {
         prop: "CommandDialog commandProps",
@@ -374,10 +490,26 @@ export const componentDocs: Record<string, ComponentDoc> = {
           "Props for the Command inside the dialog, such as `filter` for your own ranking, `shouldFilter` for server results, or `loop`.",
       },
       {
+        prop: "CommandInput wrapperClassName / children",
+        type: "string / ReactNode",
+        description:
+          "Classes for the row around the input, such as its height, and content at the end of that row, such as a hint.",
+      },
+      {
         prop: "CommandItem value / keywords / onSelect",
         type: "string / string[] / (value: string) => void",
         description:
           "The value and extra keywords used for filtering, and the callback that runs on click or Enter.",
+      },
+      {
+        prop: "CommandGroup heading",
+        type: "ReactNode",
+        description: "A visible heading that also names the group.",
+      },
+      {
+        prop: "CommandList / CommandEmpty / CommandSeparator",
+        type: "components",
+        description: "The scrolling list, the message when nothing matches, and a divider.",
       },
       {
         prop: "CommandShortcut",
@@ -389,13 +521,15 @@ export const componentDocs: Record<string, ComponentDoc> = {
     accessibility: [
       "The `label` prop is not decoration: it names the combobox input. Without it the input is announced as an unnamed edit field.",
       "CommandDialog renders a real Dialog with an accessible title and description, focus trapping, Escape, and focus return.",
-      "cmdk manages the combobox, listbox, and option roles, aria-activedescendant, and the selected state.",
+      "cmdk manages the combobox, listbox, and option roles and aria-activedescendant. aria-selected marks the highlighted item, the one Enter runs; use aria-checked on an item to mark a current choice.",
+      "The highlighted item has a filled row and a bar at its edge. Focus stays in the search field.",
       "Filtering keeps the list in sync with aria-activedescendant. Keep items short and do not put a second interactive control inside an item.",
     ],
     keyboard: [
       { key: "ArrowUp / ArrowDown", action: "Move the active option." },
+      { key: "Home / End", action: "Move to the first or last option." },
       { key: "Enter", action: "Run the active option." },
-      { key: "Escape", action: "Close the dialog and return focus to the trigger." },
+      { key: "Escape", action: "Close the dialog and return focus to what opened it." },
     ],
     related: ["dialog", "dropdown-menu", "popover"],
     note:
@@ -407,7 +541,13 @@ export const componentDocs: Record<string, ComponentDoc> = {
         prop: "label",
         type: "string",
         description:
-          "Accessible name for the thumb. Required unless you pass aria-labelledby to a visible label.",
+          "Accessible name for the thumb. Required unless you pass aria-label, or aria-labelledby pointing at a visible label.",
+      },
+      {
+        prop: "thumbLabels",
+        type: "string[]",
+        description:
+          'A name for each thumb of a range, such as ["Lowest price", "Highest price"]. Without it, two thumbs labelled Price are named "Price, minimum" and "Price, maximum".',
       },
       {
         prop: "value / defaultValue / onValueChange",
@@ -424,7 +564,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
         prop: "orientation",
         type: '"horizontal" | "vertical"',
         defaultValue: '"horizontal"',
-        description: "Slider direction. Arrow keys follow the orientation.",
+        description: "Slider direction. All four arrow keys work either way.",
       },
       {
         prop: "disabled",
@@ -433,15 +573,17 @@ export const componentDocs: Record<string, ComponentDoc> = {
       },
     ],
     accessibility: [
-      "Renders role slider on the thumb with aria-valuenow, aria-valuemin, and aria-valuemax.",
-      "The thumb needs a name from label or aria-labelledby. A visible label and value beside the slider is the clearest pattern.",
-      "Arrow keys change the value, Home and End jump to the range edges, and Page Up/Down move in larger steps.",
-      "The square thumb follows the Aback geometry. The checked fill and the numeric value both communicate state, not colour alone.",
+      "Renders role slider on each thumb with aria-valuenow, aria-valuemin, and aria-valuemax.",
+      "Every thumb needs a name from label, aria-label, or aria-labelledby. A visible label and value beside the slider is the clearest pattern.",
+      "aria-labelledby, which is what Field sets, names a single thumb only. Give a range a label, an aria-label, or thumbLabels as well, or its thumbs are called just minimum and maximum. With more than two thumbs, use thumbLabels.",
+      "The square thumb follows the Aback geometry. The thumb's position shows the value as well as the fill does, not colour alone. The slider does not print the number.",
+      "On touch screens the target is larger than the 16px thumb.",
     ],
     keyboard: [
-      { key: "ArrowLeft / ArrowRight", action: "Change the value by one step." },
-      { key: "Home / End", action: "Jump to the minimum or maximum." },
-      { key: "PageUp / PageDown", action: "Move in a larger increment." },
+      { key: "ArrowRight / ArrowUp", action: "Raise the value by one step." },
+      { key: "ArrowLeft / ArrowDown", action: "Lower the value by one step." },
+      { key: "Home / End", action: "Move the lowest thumb to the minimum, or the highest to the maximum." },
+      { key: "PageUp / PageDown", action: "Raise or lower the value by ten steps. Shift with an arrow key does the same." },
     ],
     related: ["input", "progress", "field"],
   },
@@ -455,10 +597,16 @@ export const componentDocs: Record<string, ComponentDoc> = {
           "When the custom scrollbar appears. Use always for a container that must advertise overflow at rest.",
       },
       {
+        prop: "orientation",
+        type: '"vertical" | "horizontal" | "both"',
+        defaultValue: '"vertical"',
+        description: "The directions that get a scrollbar.",
+      },
+      {
         prop: "aria-label / aria-labelledby",
         type: "string",
         description:
-          "Names the focusable scroll region. Give it a name when the content is a distinct list or panel.",
+          "Names the scroll region. Give it a name when the content is a distinct list or panel.",
       },
       {
         prop: "className",
@@ -467,10 +615,14 @@ export const componentDocs: Record<string, ComponentDoc> = {
       },
     ],
     accessibility: [
-      "The viewport is focusable, so the region can be scrolled with the keyboard without a pointer.",
+      "While the content overflows, the viewport is a Tab stop, so the arrow keys can scroll it. When everything fits it is not.",
       "When a name is provided, the viewport becomes a named region landmark. Do not wrap it in another landmark with the same name.",
       "The scrollbar thumb uses the published scrollbar tokens and is visible in both themes.",
       "Do not put the only copy of essential content in a fixed-height scroller; keep the full content reachable and avoid nested scroll areas.",
+    ],
+    keyboard: [
+      { key: "Tab", action: "Focus the area while its content overflows." },
+      { key: "Arrow keys", action: "Scroll the focused area." },
     ],
     related: ["table", "card", "sheet"],
   },
@@ -485,7 +637,13 @@ export const componentDocs: Record<string, ComponentDoc> = {
         prop: "AlertDialogAction / AlertDialogCancel",
         type: "component",
         description:
-          "Both close the dialog. Action runs the destructive callback; Cancel dismisses. Style Action as destructive when the action is irreversible.",
+          "Both close the dialog. Action runs its onClick; Cancel dismisses. Always include Cancel: focus starts on it.",
+      },
+      {
+        prop: "AlertDialogAction variant",
+        type: "Button variant",
+        defaultValue: '"default"',
+        description: "Use destructive for an action that deletes something or cannot be undone.",
       },
       {
         prop: "AlertDialogTitle / AlertDialogDescription",
@@ -494,25 +652,32 @@ export const componentDocs: Record<string, ComponentDoc> = {
           "Title names the decision and is required. Description states the consequence in one or two sentences.",
       },
       {
-        prop: "className",
+        prop: "AlertDialogContent onCloseAutoFocus",
+        type: "(event: Event) => void",
+        description:
+          "Runs as focus goes back to what opened the dialog. Call `event.preventDefault()` and focus something else to send it elsewhere.",
+      },
+      {
+        prop: "AlertDialogContent className",
         type: "string",
         description: "Layout adjustments only.",
       },
     ],
     accessibility: [
       "Renders role alertdialog, which screen readers announce as a decision that needs a response.",
-      "Radix traps focus, closes on Escape, and returns focus to the trigger.",
+      "Focus starts on Cancel and stays inside. Escape closes the dialog; a click outside does not.",
+      "Closing returns focus to whatever opened the dialog, with or without a trigger. When a menu item opened it, focus goes to the menu's button.",
       "Use this pattern only when the action is destructive or irreversible; routine forms belong in Dialog.",
       "The action button must name the verb (Delete project), not Yes, so the choice is clear out of context.",
     ],
     keyboard: [
       { key: "Escape", action: "Close without running the action." },
       { key: "Tab / Shift+Tab", action: "Move between Cancel and the action." },
-      { key: "Enter / Space", action: "Activate the focused action." },
+      { key: "Enter / Space", action: "Activate the focused button." },
     ],
     related: ["dialog", "sheet", "button"],
     note:
-      "The action is not a red button by default. Pass the destructive classes when the consequence warrants it, and keep the label specific either way.",
+      "The action is not a red button by default. Set `variant` to destructive when the consequence warrants it, and keep the label specific either way. For a dialog that waits for the action and shows its errors, use Confirm Dialog.",
   },
   avatar: {
     api: [
@@ -528,9 +693,16 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Alt text is required when the avatar identifies a person. Use an empty alt for a decorative avatar.",
       },
       {
-        prop: "AvatarFallback",
-        type: "component",
-        description: "Rendered while the image loads and whenever it fails. Keep it to one or two initials.",
+        prop: "AvatarFallback name",
+        type: "string",
+        description:
+          "Shows this person's initials while the image loads and whenever it fails. Leave it out to pass your own children, such as an icon.",
+      },
+      {
+        prop: "getInitials(name)",
+        type: "(name: string) => string",
+        description:
+          "The exported helper behind it. Aditi Rao is AR, Prince is P, and an email address uses the part before the @.",
       },
       {
         prop: "className",
@@ -540,6 +712,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       {
         prop: "AvatarGroup max / total / size",
         type: "number / number / AvatarSize",
+        defaultValue: '- / - / "default"',
         description: "Overlap avatars, collapse the rest into a +N count, and count people beyond the rendered ones. Size the count to match the avatars.",
       },
     ],
@@ -566,25 +739,32 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Placement relative to the trigger.",
       },
       {
-        prop: "aria-label / aria-labelledby",
+        prop: "PopoverContent aria-label / aria-labelledby",
         type: "string",
-        description: "The panel is a dialog and needs a name when it has no visible heading.",
+        description: "The panel is a dialog and needs a name.",
       },
       {
-        prop: "className",
+        prop: "PopoverContent className",
         type: "string",
-        description: "Width and layout adjustments. The default is 288px.",
+        description:
+          "Width and layout adjustments. The default is 288px. A panel taller than the space beside the trigger scrolls.",
+      },
+      {
+        prop: "PopoverAnchor",
+        type: "component",
+        description: "Places the panel against this element instead of the trigger.",
       },
     ],
     accessibility: [
       "Content renders in a portal with role dialog and is not modal by default, so the page remains reachable.",
+      "Focus moves to the first control in the panel when it opens.",
       "Escape closes the panel and returns focus to the trigger; clicking outside also dismisses it.",
       "Give the panel a name with a heading and aria-labelledby, or aria-label when the content has no heading.",
       "Use Popover for interactive content. A sentence of explanation belongs in Tooltip, and a blocking decision belongs in Dialog.",
     ],
     keyboard: [
       { key: "Enter / Space", action: "Open the popover from the trigger." },
-      { key: "Tab / Shift+Tab", action: "Move through the controls inside the panel." },
+      { key: "Tab / Shift+Tab", action: "Move through the controls inside the panel, wrapping at the ends." },
       { key: "Escape", action: "Close and return focus to the trigger." },
     ],
     related: ["tooltip", "dropdown-menu", "dialog"],
@@ -594,9 +774,8 @@ export const componentDocs: Record<string, ComponentDoc> = {
       {
         prop: "value",
         type: "number | null",
-        defaultValue: "null",
         description:
-          "Completed amount. Pass null when the total is unknown; the bar renders indeterminate and no value is announced.",
+          "Completed amount. Leave it out or pass null when the total is unknown: a bar travels along the track and no value is announced.",
       },
       {
         prop: "max",
@@ -608,13 +787,19 @@ export const componentDocs: Record<string, ComponentDoc> = {
         prop: "label",
         type: "string",
         description:
-          "Accessible name and visible caption. Required unless you pass aria-label on the root.",
+          "Accessible name and visible caption. Required unless you pass aria-label or aria-labelledby.",
       },
       {
         prop: "showValue",
         type: "boolean",
         defaultValue: "false",
-        description: "Shows the rounded percentage beside the label.",
+        description: "Shows the rounded percentage beside the label, or indeterminateLabel while the value is unknown.",
+      },
+      {
+        prop: "indeterminateLabel",
+        type: "string",
+        defaultValue: '"Working"',
+        description: "The words shown in place of the percentage while the value is unknown. Needs showValue.",
       },
       {
         prop: "indicatorClassName",
@@ -626,7 +811,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       "Renders role progressbar with aria-valuenow, aria-valuemin, and aria-valuemax.",
       "The bar needs a name. Use a visible label when the work has a subject, and aria-label when the layout cannot fit one.",
       "Indeterminate work announces no number. Add a status message when the job starts and when it finishes.",
-      "The fill uses a transform transition and is disabled under prefers-reduced-motion.",
+      "Under prefers-reduced-motion the fill changes without a transition, and the travelling bar becomes a still, faded bar across the whole track, so it does not read as a percentage.",
     ],
     related: ["spinner", "skeleton", "alert"],
   },
@@ -640,7 +825,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       {
         prop: "orientation",
         type: '"horizontal" | "vertical"',
-        description: "Arrow-key direction for the group.",
+        description: "Limits the arrow keys to one direction. Without it all four work.",
       },
       {
         prop: "RadioGroupItem value",
@@ -650,12 +835,17 @@ export const componentDocs: Record<string, ComponentDoc> = {
       {
         prop: "disabled",
         type: "boolean",
-        description: "Removes one option or the whole group from interaction.",
+        description: "On the group or on one RadioGroupItem, removes it from interaction.",
       },
       {
-        prop: "aria-label",
+        prop: "name / required",
+        type: "string / boolean",
+        description: "Native form integration through a hidden input managed by Radix.",
+      },
+      {
+        prop: "aria-label / aria-labelledby",
         type: "string",
-        description: "Names the group when no visible legend or heading does.",
+        description: "Names the group. Field sets aria-labelledby for you when the group is its child.",
       },
     ],
     accessibility: [
@@ -666,8 +856,8 @@ export const componentDocs: Record<string, ComponentDoc> = {
     ],
     keyboard: [
       { key: "Tab", action: "Enter or leave the group." },
-      { key: "ArrowUp / ArrowDown", action: "Move and select in a vertical group." },
-      { key: "ArrowLeft / ArrowRight", action: "Move and select in a horizontal group." },
+      { key: "ArrowDown / ArrowRight", action: "Move to the next option and select it." },
+      { key: "ArrowUp / ArrowLeft", action: "Move to the previous option and select it." },
       { key: "Space", action: "Select the focused option without moving." },
     ],
     related: ["checkbox", "switch", "field"],
@@ -680,35 +870,61 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Controlled or uncontrolled visibility.",
       },
       {
-        prop: "side",
+        prop: "SheetContent side",
         type: '"top" | "right" | "bottom" | "left"',
         defaultValue: '"right"',
         description: "Edge the panel slides in from. Right suits settings and filters.",
       },
       {
-        prop: "showCloseButton",
-        type: "boolean",
-        defaultValue: "true",
-        description: "Renders a labelled 32px close control in the top corner.",
+        prop: "SheetContent padding",
+        type: '"default" | "none"',
+        defaultValue: '"default"',
+        description:
+          "none is for content that runs to the edges, such as a navigation list. default is 24px, and more where a phone's notch or home bar needs it.",
+      },
+      {
+        prop: "SheetContent showCloseButton / closeLabel",
+        type: "boolean / string",
+        defaultValue: 'true / "Close"',
+        description: "Renders a labelled 32px close control in the top corner. Translate its name with closeLabel.",
+      },
+      {
+        prop: "SheetHeader / SheetBody / SheetFooter",
+        type: "component",
+        description:
+          "Put long content in SheetBody: it scrolls while the header and footer stay in view. Without a SheetBody the whole panel scrolls.",
       },
       {
         prop: "SheetTitle / SheetDescription",
         type: "component",
         description: "Title is the accessible name and is required. Description supplies the accessible description.",
       },
+      {
+        prop: "SheetContent onCloseAutoFocus",
+        type: "(event: Event) => void",
+        description:
+          "Runs as focus goes back to what opened the sheet. Call `event.preventDefault()` and focus something else to send it elsewhere.",
+      },
+      {
+        prop: "SheetContent className",
+        type: "string",
+        description: "Set the width of a left or right sheet here. The default is three quarters of the screen, up to 384px.",
+      },
     ],
     accessibility: [
-      "Renders a modal dialog, traps focus, locks background scroll, closes on Escape, and returns focus to the trigger.",
+      "Renders a modal dialog, traps focus, locks background scroll, and closes on Escape.",
+      "Closing returns focus to whatever opened the sheet, with or without a SheetTrigger. When a menu item opened it, focus goes to the menu's button.",
       "Always render SheetTitle. If the design shows no title, hide it visually instead of omitting the accessible name.",
       "The panel scrolls internally and is capped at 85dvh on top and bottom edges, so long forms stay reachable.",
       "The close button has a screen-reader label. Do not make the overlay the only way to dismiss the sheet.",
     ],
     keyboard: [
-      { key: "Escape", action: "Close and return focus to the trigger." },
+      { key: "Escape", action: "Close and return focus to what opened the sheet." },
       { key: "Tab / Shift+Tab", action: "Cycle focus inside the panel." },
       { key: "Enter / Space", action: "Activate the focused control." },
     ],
     related: ["dialog", "alert-dialog", "popover"],
+    note: "A form inside a sheet does not submit a form the sheet was rendered in.",
   },
   "toggle-group": {
     api: [
@@ -719,36 +935,45 @@ export const componentDocs: Record<string, ComponentDoc> = {
       },
       {
         prop: "value / defaultValue / onValueChange",
-        type: "string | string[]",
-        description: "Controlled or uncontrolled selection, shaped by type.",
+        type: "string | string[] / string | string[] / (value) => void",
+        description:
+          "Controlled or uncontrolled selection, shaped by type. In single mode, pressing the active item turns it off and passes an empty string.",
       },
       {
         prop: "variant",
         type: '"default" | "outline"',
         defaultValue: '"default"',
-        description: "Separated or bordered items. Outline keeps the outer frame.",
+        description:
+          "Every item takes it. outline gives the items a surface and the input border colour. The group draws the outer frame and the dividers either way.",
       },
       {
         prop: "size",
         type: '"sm" | "default" | "lg"',
         defaultValue: '"default"',
-        description: "32, 36, or 40 pixel control height.",
+        description: "Item height: 32, 36, or 40 pixels. Every item takes it.",
       },
       {
         prop: "ToggleGroupItem value",
         type: "string",
         description: "Identifies the option. Required, and must be unique.",
       },
+      {
+        prop: "ToggleGroupItem variant / size",
+        type: '"default" | "outline" / "sm" | "default" | "lg"',
+        defaultValue: "The group's",
+        description: "Overrides the group's variant or size for one item.",
+      },
     ],
     accessibility: [
-      "In single mode Radix exposes a radiogroup with radio items; in multiple mode each item is a button with aria-pressed.",
-      "Arrow keys move between items, and the group is a single tab stop.",
+      "In single mode Radix exposes a radiogroup with radio items. In multiple mode the group is a toolbar and each item is a button with aria-pressed.",
+      "The group is a single tab stop. Arrow keys move focus between items and do not change the selection.",
       "Icon-only items need an aria-label. Do not rely on the glyph or the selected fill to explain the action.",
       "Use the group for view state such as alignment or density. For settings that save, use Switch or Checkbox.",
     ],
     keyboard: [
       { key: "Tab", action: "Enter or leave the group." },
-      { key: "ArrowLeft / ArrowRight", action: "Move focus between items." },
+      { key: "Arrow keys", action: "Move focus between items, wrapping at the ends." },
+      { key: "Home / End", action: "Move focus to the first or last item." },
       { key: "Space / Enter", action: "Toggle the focused item." },
     ],
     related: ["tabs", "button", "radio-group"],
@@ -777,21 +1002,25 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Controlled open state. Use either the uncontrolled or controlled API.",
       },
       {
-        prop: "forceMount",
+        prop: "AccordionItem value",
+        type: "string",
+        description: "Identifies the panel. Required, and must be unique.",
+      },
+      {
+        prop: "AccordionContent forceMount",
         type: "boolean",
-        description:
-          "On AccordionContent, keeps closed answers in the DOM for SEO. Pair with hidden styling.",
+        description: "Keeps closed answers in the DOM for SEO. Pair with hidden styling.",
       },
     ],
     accessibility: [
-      "Each trigger is a real button inside a heading, with aria-expanded and aria-controls managed by Radix.",
-      "The trigger order forms a single tab stop; arrow keys, Home, and End move between headers.",
+      "Each trigger is a real button inside an h3, with aria-expanded and aria-controls managed by Radix. An open panel is a region named by its trigger.",
+      "Every header is its own Tab stop. Arrow keys, Home, and End also move between headers.",
       "Closed content is unmounted by default. Pass forceMount when the answer must exist in the initial HTML.",
       "The chevron is decorative and hidden from assistive technology; the label alone names the control.",
     ],
     keyboard: [
       { key: "Enter / Space", action: "Toggle the focused panel." },
-      { key: "ArrowDown / ArrowUp", action: "Move focus to the next or previous header." },
+      { key: "ArrowDown / ArrowUp", action: "Move focus to the next or previous header, wrapping at the ends." },
       { key: "Home / End", action: "Move focus to the first or last header." },
     ],
     related: ["tabs", "card", "dialog"],
@@ -807,10 +1036,22 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Sets the semantic tone and surface. It never changes the accessible role.",
       },
       {
+        prop: "icon",
+        type: "boolean | ReactNode",
+        defaultValue: "false",
+        description:
+          "Leads with an icon. `true` shows the variant's own; pass an icon to use another one, with aria-hidden.",
+      },
+      {
         prop: "role",
         type: '"alert" | "status"',
         description:
           "Set explicitly. Use alert for an error that interrupts, and status for a confirmation.",
+      },
+      {
+        prop: "AlertTitle / AlertDescription",
+        type: "component",
+        description: "The title and the text under it. Directly inside Alert they stack in one column beside the icon.",
       },
       {
         prop: "className",
@@ -819,7 +1060,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       },
     ],
     accessibility: [
-      "Every variant pairs color with an icon and a visible title, so meaning is never carried by hue alone.",
+      "Color alone does not say what kind of message it is. Set `icon` and write a title that does; neither is added for you.",
       "Error messages should use role alert and sit next to the control or action that caused them.",
       "A static informational alert needs no live role; adding one announces content on first paint.",
       "Description text inherits the variant color, which meets AA on its tinted surface.",
@@ -858,8 +1099,15 @@ export const componentDocs: Record<string, ComponentDoc> = {
     api: [
       {
         prop: "items",
-        type: "BreadcrumbItem[]",
-        description: "Ordered trail. The last item renders as the current page.",
+        type: "{ label: ReactNode; href?: string }[]",
+        description: "Ordered trail. The last item renders as the current page. Required.",
+      },
+      {
+        prop: "linkComponent",
+        type: "ElementType<{ href: string }>",
+        defaultValue: '"a"',
+        description:
+          "The component for the links, such as your router's `Link`, so moving between pages does not reload the app.",
       },
       {
         prop: "aria-label",
@@ -876,7 +1124,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
     accessibility: [
       "Renders nav and ol semantics, with a chevron separator hidden from assistive technology.",
       "The final item uses aria-current=page and is not a link, even if an href is supplied.",
-      "The component uses native anchors so it works in any framework. Swap in your router link for client-side navigation.",
+      "Links are native anchors by default, so they work in any framework. An item without an href is plain text.",
       "Place breadcrumbs directly below the page H1, not above it.",
     ],
     related: ["page-header", "tabs"],
@@ -891,9 +1139,9 @@ export const componentDocs: Record<string, ComponentDoc> = {
       },
       {
         prop: "size",
-        type: '"xs" | "sm" | "default" | "lg" | "icon" | "icon-sm" | "icon-xs" | "icon-lg"',
+        type: '"xs" | "sm" | "default" | "lg" | "xl" | "icon" | "icon-sm" | "icon-xs" | "icon-lg"',
         defaultValue: '"default"',
-        description: "Controls height, padding, and icon size on the 36px control grid.",
+        description: "Controls height, padding, and icon size. default is 36px like the other controls; xl is 48px, for a landing page.",
       },
       {
         prop: "asChild",
@@ -904,8 +1152,8 @@ export const componentDocs: Record<string, ComponentDoc> = {
       {
         prop: "type",
         type: '"button" | "submit" | "reset"',
-        defaultValue: "Native default",
-        description: "Set submit explicitly on form actions. Native buttons submit inside a form.",
+        defaultValue: '"submit"',
+        description: "The native default. Set button on anything inside a form that should not submit it.",
       },
       {
         prop: "loading",
@@ -922,7 +1170,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       {
         prop: "disabled",
         type: "boolean",
-        description: "Removes pointer events and reduces opacity. Prefer explaining why when possible.",
+        description: "Removes pointer events and reduces opacity. With asChild, where a link cannot be disabled, it sets aria-disabled and ignores clicks. Prefer explaining why when possible.",
       },
       {
         prop: "buttonVariants({ variant, size })",
@@ -952,7 +1200,17 @@ export const componentDocs: Record<string, ComponentDoc> = {
       {
         prop: "CardHeader / CardContent / CardFooter",
         type: "div",
-        description: "Layout slots. Header and content use 24px page insets.",
+        description: "Layout slots with 24px insets.",
+      },
+      {
+        prop: "CardDescription",
+        type: "p",
+        description: "Muted text under the title.",
+      },
+      {
+        prop: "CardAction",
+        type: "div",
+        description: "Inside CardHeader, sits at the end of the title row: a button, a badge, or a menu.",
       },
       {
         prop: "className",
@@ -971,9 +1229,9 @@ export const componentDocs: Record<string, ComponentDoc> = {
   checkbox: {
     api: [
       {
-        prop: "checked",
+        prop: "checked / defaultChecked",
         type: "boolean | \"indeterminate\"",
-        description: "Controlled state. Use defaultChecked for uncontrolled usage.",
+        description: "Controlled or uncontrolled state.",
       },
       {
         prop: "onCheckedChange",
@@ -994,8 +1252,9 @@ export const componentDocs: Record<string, ComponentDoc> = {
     accessibility: [
       "Radix exposes role checkbox, aria-checked, and keyboard support. Space toggles the value.",
       "Associate a visible Label with htmlFor; clicking the label toggles the box.",
-      "Indeterminate is announced as mixed. Use it for a parent selection, not for a third user state.",
+      "Indeterminate is announced as mixed and drawn as a dash, not a tick. Use it for a parent selection, not for a third user state.",
       "Focus is visible on the box itself, so the control must not be wrapped in an overflow-hidden label.",
+      "On touch screens the target is larger than the 16px box.",
     ],
     keyboard: [
       { key: "Space", action: "Toggle the checkbox." },
@@ -1017,29 +1276,49 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Locks background interaction and traps focus while open.",
       },
       {
-        prop: "showCloseButton",
-        type: "boolean",
-        defaultValue: "true",
-        description: "On DialogContent, renders the top-right close control.",
+        prop: "DialogContent size",
+        type: '"sm" | "default" | "lg" | "xl"',
+        defaultValue: '"default"',
+        description: "The widest the dialog gets: 384, 512, 672, or 896 pixels.",
+      },
+      {
+        prop: "DialogContent showCloseButton / closeLabel",
+        type: "boolean / string",
+        defaultValue: 'true / "Close"',
+        description: "Renders the top-right close control. Translate its name with closeLabel.",
+      },
+      {
+        prop: "DialogHeader / DialogBody / DialogFooter",
+        type: "component",
+        description:
+          "Put long content in DialogBody: it scrolls while the header and footer stay in view. Without a DialogBody the whole panel scrolls.",
       },
       {
         prop: "DialogTitle / DialogDescription",
         type: "component",
         description: "Title is required for the accessible name. Description supplies the accessible description.",
       },
+      {
+        prop: "DialogContent onCloseAutoFocus",
+        type: "(event: Event) => void",
+        description:
+          "Runs as focus goes back to what opened the dialog. Call `event.preventDefault()` and focus something else to send it elsewhere.",
+      },
     ],
     accessibility: [
-      "Radix traps focus, hides the rest of the page from assistive technology with aria-hidden, locks page scroll, closes on Escape, and returns focus to the trigger.",
+      "Radix traps focus, hides the rest of the page from assistive technology with aria-hidden, locks page scroll, and closes on Escape.",
+      "Closing returns focus to whatever opened the dialog, with or without a DialogTrigger. When a menu item opened it, focus goes to the menu's button.",
       "Always render DialogTitle. Hide it visually if the design has no title, but never omit the accessible name.",
       "The overlay click closes the dialog. Destructive flows should still require an explicit action in the footer.",
       "The close button is 32px with a visible focus ring and a screen-reader label.",
     ],
     keyboard: [
-      { key: "Escape", action: "Close the dialog and return focus to the trigger." },
+      { key: "Escape", action: "Close the dialog and return focus to what opened it." },
       { key: "Tab / Shift+Tab", action: "Cycle focus inside the dialog." },
       { key: "Enter", action: "Activate the focused control." },
     ],
     related: ["dropdown-menu", "tooltip", "tabs"],
+    note: "A form inside a dialog does not submit a form the dialog was rendered in.",
   },
   "dropdown-menu": {
     api: [
@@ -1049,33 +1328,62 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Controlled or uncontrolled visibility.",
       },
       {
-        prop: "DropdownMenuContent align",
-        type: '"start" | "center" | "end"',
-        defaultValue: '"center"',
-        description: "Alignment relative to the trigger.",
+        prop: "DropdownMenuContent align / sideOffset",
+        type: '"start" | "center" | "end" / number',
+        defaultValue: '"center" / 4',
+        description: "Placement relative to the trigger.",
+      },
+      {
+        prop: "DropdownMenuItem onSelect",
+        type: "(event: Event) => void",
+        description: "Runs the action and closes the menu. Call `event.preventDefault()` to keep it open.",
       },
       {
         prop: "DropdownMenuItem variant",
         type: '"default" | "destructive"',
         defaultValue: '"default"',
-        description: "Destructive items are separated and styled as danger.",
+        description: "destructive colours the item as danger. Add the separator before it yourself.",
       },
       {
-        prop: "DropdownMenuCheckboxItem / RadioItem",
+        prop: "DropdownMenuItem inset / DropdownMenuLabel inset / DropdownMenuSubTrigger inset",
+        type: "boolean",
+        description: "Indents the text to line up with checkbox and radio items.",
+      },
+      {
+        prop: "DropdownMenuCheckboxItem / DropdownMenuRadioItem",
         type: "component",
-        description: "Stateful items with an indicator and managed selection.",
+        description:
+          "Stateful items with an indicator. Use checked and onCheckedChange on a checkbox item. Put radio items in a DropdownMenuRadioGroup with value and onValueChange.",
+      },
+      {
+        prop: "DropdownMenuLabel",
+        type: "component",
+        description: "A small muted heading for the items under it. It is plain text: it takes no focus and does not name a group.",
+      },
+      {
+        prop: "DropdownMenuSub / DropdownMenuSubTrigger / DropdownMenuSubContent",
+        type: "component",
+        description: "A submenu and the item that opens it.",
+      },
+      {
+        prop: "DropdownMenuShortcut",
+        type: "component",
+        description: "A keyboard hint at the end of an item. It does not register the shortcut.",
       },
     ],
     accessibility: [
       "Uses menu semantics, not a listbox or navigation. Use it for actions, not for page links.",
-      "Arrow keys move between items, Home and End jump, typeahead selects by label, Escape closes and returns focus.",
+      "The highlighted item has a filled row. When the keyboard moved the highlight, a bar in the focus colour marks it as well.",
       "Keep a destructive action behind a separator and a clear verb. Never make it the default item.",
       "The trigger must have an accessible name; icon-only triggers need an aria-label.",
     ],
     keyboard: [
       { key: "Enter / Space / ArrowDown", action: "Open the menu and focus the first item." },
       { key: "ArrowUp / ArrowDown", action: "Move focus between items." },
+      { key: "ArrowRight / ArrowLeft", action: "Open a submenu, or close it and go back." },
       { key: "Home / End", action: "Jump to the first or last item." },
+      { key: "A to Z", action: "Jump to the next item that starts with the typed characters." },
+      { key: "Enter / Space", action: "Run the focused item and close the menu." },
       { key: "Escape", action: "Close the menu and return focus to the trigger." },
     ],
     related: ["dialog", "button", "tooltip"],
@@ -1095,7 +1403,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       {
         prop: "icon",
         type: "ReactNode",
-        description: "Optional decorative icon. Defaults to an inbox.",
+        description: "Optional decorative icon. Defaults to an inbox. Give your own icon aria-hidden.",
       },
       {
         prop: "action",
@@ -1122,7 +1430,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
         prop: "children",
         type: "ReactNode | (control) => ReactNode",
         description:
-          "The control. A single element is wired for you: Field sets its id, aria-describedby, aria-invalid, and aria-required. Pass a function when the control is wrapped, such as an input inside an InputGroup, and spread the argument onto the control.",
+          "The control. A single element is wired for you: Field sets its id, aria-labelledby, aria-describedby, aria-invalid, and aria-required. Pass a function when the control is wrapped, such as an input inside an InputGroup, and spread the argument onto the control.",
       },
       {
         prop: "description",
@@ -1147,6 +1455,13 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "horizontal puts the control beside its label, for a checkbox or a switch with a hint.",
       },
       {
+        prop: "controlPosition",
+        type: '"start" | "end"',
+        defaultValue: '"start"',
+        description:
+          "In a horizontal field, end puts the control on the right, for a row of settings switches. A vertical field ignores it.",
+      },
+      {
         prop: "action",
         type: "ReactNode",
         description: "Sits at the end of the label row: a copy button, a counter, or a Forgot password link.",
@@ -1160,9 +1475,10 @@ export const componentDocs: Record<string, ComponentDoc> = {
     ],
     accessibility: [
       "The label is a real label element tied to the control's id, so clicking it focuses the input or toggles the checkbox.",
+      "The control also gets aria-labelledby, so the label names controls a label element cannot: a Radio Group, a Slider, or a Dropzone. A control with its own aria-label keeps that name.",
       "The hint and the error are linked with aria-describedby, so both are read when the control takes focus. Ids the control already lists are kept.",
       "An error sets aria-invalid on the control and is announced when it appears. Anything the control sets itself wins over what Field would add.",
-      "Field wires one control. For a wrapped control use the function form, and for a group of radios use a fieldset with a legend instead.",
+      "Field wires one control. For a wrapped control use the function form, and for several separate controls use a fieldset with a legend.",
       "Use a visible label. A placeholder is an example, not a label.",
     ],
     related: ["input", "textarea", "select"],
@@ -1178,6 +1494,12 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Native input type. Use number with inputMode for numeric keyboard hints.",
       },
       {
+        prop: "size",
+        type: '"sm" | "default" | "lg" | number',
+        defaultValue: '"default"',
+        description: "Height: 32, 36, or 40 pixels. A number is the native size attribute.",
+      },
+      {
         prop: "aria-invalid",
         type: "boolean | \"true\" | \"false\"",
         description: "Turns the border destructive and pairs with a Field error.",
@@ -1190,13 +1512,14 @@ export const componentDocs: Record<string, ComponentDoc> = {
       {
         prop: "className",
         type: "string",
-        description: "Layout adjustments only; control height and focus stay on the system grid.",
+        description: "Layout adjustments only. Set the height with size.",
       },
     ],
     accessibility: [
       "Always pair with a visible Label or Field. Placeholders disappear and are not a substitute.",
       "Error text must be associated through aria-describedby and the control marked aria-invalid.",
       "The control keeps native autofill, form submission, and mobile keyboard behavior.",
+      "On touch screens the text is 16px, so iOS does not zoom the page when the field takes focus.",
       "Do not use opacity on entered text or value text.",
     ],
     related: ["field", "label", "textarea"],
@@ -1266,6 +1589,18 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Primary and secondary actions for the page.",
       },
       {
+        prop: "actionsPlacement",
+        type: '"below" | "end"',
+        defaultValue: '"below"',
+        description: "end puts the actions beside the title from 640px. On a phone they always go below.",
+      },
+      {
+        prop: "size",
+        type: '"sm" | "default" | "lg"',
+        defaultValue: '"default"',
+        description: "Title and description scale: sm for an app page, default for a document, lg for a landing page.",
+      },
+      {
         prop: "as",
         type: '"h1" | "h2" | "h3"',
         defaultValue: '"h1"',
@@ -1276,7 +1611,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
     accessibility: [
       "Renders one heading at the level you choose. A page should contain exactly one h1.",
       "Breadcrumbs belong below the header, not inside it.",
-      "Actions are rendered in source order, which is also the keyboard order.",
+      "Actions come after the text in source order wherever they are placed, which is also the keyboard order.",
       "Keep the description factual and under roughly three lines at desktop width.",
     ],
     related: ["breadcrumbs", "card", "empty-state"],
@@ -1289,6 +1624,12 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Controlled or uncontrolled native selection.",
       },
       {
+        prop: "size",
+        type: '"sm" | "default" | number',
+        defaultValue: '"default"',
+        description: "Height: 32 or 36 pixels. A number is the native size attribute.",
+      },
+      {
         prop: "disabled",
         type: "boolean",
         description: "Prevents interaction and reduces opacity.",
@@ -1299,20 +1640,21 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Styles the border as destructive and pairs with a Field error.",
       },
       {
-        prop: "className",
-        type: "string",
-        description: "Width and layout adjustments.",
+        prop: "containerClassName / className",
+        type: "string / string",
+        description:
+          "Classes for the frame, and for the select inside it. Set the width on the frame, such as w-40; it fills its container by default.",
       },
     ],
     accessibility: [
       "Renders a real select, so screen readers, mobile pickers, and keyboard behavior are native.",
       "Always use a visible label. An unlabeled select is not fixed by a placeholder option.",
       "Use optgroup for long lists and keep option labels short and unambiguous.",
-      "A native select is not a combobox. If you need search, use a command menu rather than recreating one here.",
+      "A native select is not a combobox. If you need search, use Combobox. If the options need icons or the product's own look, use Listbox.",
     ],
     keyboard: [
-      { key: "Space / Enter", action: "Open the native picker." },
-      { key: "ArrowUp / ArrowDown", action: "Change the selected option." },
+      { key: "Space", action: "Open the native picker." },
+      { key: "ArrowUp / ArrowDown", action: "Change the selected option. On macOS they open the picker first." },
       { key: "Escape", action: "Close the picker without changing the value." },
     ],
     related: ["field", "label", "input"],
@@ -1338,7 +1680,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       },
     ],
     accessibility: [
-      "With decorative set to false, Radix exposes role separator and the orientation.",
+      "With decorative set to false, Radix exposes role separator, and aria-orientation when it is vertical.",
       "Use the separator token for page chrome and the hairline for content dividers.",
       "Never draw two adjacent one-pixel rules; use divide-y lists instead.",
       "A separator is not a spacing utility. Use gap or padding for rhythm.",
@@ -1382,15 +1724,22 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Screen-reader text. Make it specific: Saving, Deploying, Loading invoices.",
       },
       {
+        prop: "decorative",
+        type: "boolean",
+        defaultValue: "false",
+        description:
+          "Hides the spinner from assistive technology. Use it when the text beside it already says what is happening, so it is not announced twice.",
+      },
+      {
         prop: "className",
         type: "string",
         description: "Color and layout adjustments, for example text-primary-foreground in a button.",
       },
     ],
     accessibility: [
-      "Renders role status with a visually hidden label, so the loading state is announced.",
+      "Renders role status with a visually hidden label, so the loading state is announced, unless it is decorative.",
       "Use a specific label. Generic Loading gives no useful context.",
-      "Inside a button, keep the visible verb and disable the button while the action runs.",
+      "In a button, use the Button's own loading prop. It shows a spinner, sets aria-busy, and keeps focus.",
       "Do not animate indefinitely after a failure; replace the spinner with a message.",
     ],
     related: ["skeleton", "button", "alert"],
@@ -1438,6 +1787,12 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "A visible caption that also names the table for assistive technology.",
       },
       {
+        prop: "TableHead numeric / TableCell numeric",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Right-aligns a column of numbers, with digits of equal width in the cells. Set it on the header and its cells.",
+      },
+      {
         prop: "TableHead scope",
         type: '"col" | "row"',
         defaultValue: '"col"',
@@ -1447,7 +1802,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
         prop: "containerProps",
         type: "React.ComponentProps<'div'>",
         description:
-          "Props for the scroll container. Pass an aria-label to name a horizontally scrollable region.",
+          "Props for the scroll container. Its aria-label names the region while the table scrolls; it does not name the table.",
       },
       {
         prop: "className",
@@ -1458,9 +1813,14 @@ export const componentDocs: Record<string, ComponentDoc> = {
     accessibility: [
       "Use a caption or a nearby heading to name the table. A table without a name is hard to navigate.",
       "Keep header cells in thead and set scope row when the first column identifies each row.",
-      "The scroll container is keyboard focusable so wide tables can be scrolled without a pointer.",
+      "While the table is wider than its container, the container is a Tab stop and a named region, so the hidden columns can be reached without a pointer. When everything fits it is neither.",
+      "The region takes its name from containerProps, then the table's own aria-label or aria-labelledby, then its caption.",
       "Do not use table layout for page structure. Use CSS grid or flex instead.",
-      "Numbers belong in tabular-nums cells and should be right aligned with their header.",
+      "Set numeric on number cells and their header, so a column of numbers can be compared.",
+    ],
+    keyboard: [
+      { key: "Tab", action: "Focus the table's container while it scrolls." },
+      { key: "ArrowLeft / ArrowRight", action: "Scroll the focused container." },
     ],
     related: ["badge", "card", "empty-state"],
   },
@@ -1475,7 +1835,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
         prop: "orientation",
         type: '"horizontal" | "vertical"',
         defaultValue: '"horizontal"',
-        description: "Arrow-key direction. Also set aria-orientation on the list.",
+        description: "Arrow-key direction, and the aria-orientation of the list. It does not change the layout.",
       },
       {
         prop: "TabsTrigger value",
@@ -1483,16 +1843,22 @@ export const componentDocs: Record<string, ComponentDoc> = {
         description: "Matches the corresponding TabsContent value. Required.",
       },
       {
-        prop: "disabled",
+        prop: "TabsTrigger disabled",
         type: "boolean",
-        description: "On TabsTrigger, removes it from the tab order.",
+        description: "The tab cannot be selected, and the arrow keys skip it.",
+      },
+      {
+        prop: "activationMode",
+        type: '"automatic" | "manual"',
+        defaultValue: '"automatic"',
+        description: "manual selects a tab on Enter or Space instead of on focus, for panels that are slow to load.",
       },
     ],
     accessibility: [
       "Radix manages tablist, tab, and tabpanel roles, aria-selected, and aria-controls.",
-      "Arrow keys move between tabs, Home and End jump to the ends, and activation follows focus.",
+      "The list is a single tab stop. Arrow keys move between tabs, Home and End jump to the ends, and activation follows focus unless activationMode is manual.",
       "Give the tab list an accessible name with aria-label so it is distinguishable from other tab groups.",
-      "Only the selected panel is rendered, so do not hide essential page content behind a tab.",
+      "Only the selected panel's content is rendered, so do not hide essential page content behind a tab.",
     ],
     keyboard: [
       { key: "ArrowLeft / ArrowRight", action: "Move between horizontal tabs." },
@@ -1527,6 +1893,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
     accessibility: [
       "Pair with a visible Label or Field, and associate descriptions and errors with aria-describedby.",
       "The control resizes vertically only, so horizontal layout is never broken.",
+      "On touch screens the text is 16px, so iOS does not zoom the page when the field takes focus.",
       "Use font-mono only when the content is code or data, not for ordinary prose.",
       "Set a sensible maxLength and show a remaining character count when the limit matters.",
     ],
@@ -1538,24 +1905,38 @@ export const componentDocs: Record<string, ComponentDoc> = {
         prop: "delayDuration",
         type: "number",
         defaultValue: "200",
-        description: "Milliseconds before the tooltip appears.",
+        description:
+          "Milliseconds of hover before the tooltip appears. Inside a TooltipProvider the default is the provider's delay. Keyboard focus shows it at once.",
       },
       {
-        prop: "side / align / sideOffset",
-        type: "Radix placement props",
-        defaultValue: 'sideOffset="6"',
-        description: "Position relative to the trigger.",
+        prop: "TooltipProvider delayDuration / skipDelayDuration",
+        type: "number / number",
+        defaultValue: "200 / 300",
+        description:
+          "Optional. Put one near the root of the app to share a delay between every tooltip. After one closes, the next opens without a delay for skipDelayDuration milliseconds, for moving along a toolbar.",
+      },
+      {
+        prop: "TooltipTrigger asChild",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Puts the tooltip on your own button or link. The trigger is a button otherwise.",
       },
       {
         prop: "TooltipContent",
         type: "component",
-        description: "The short label. Render through a portal so it escapes overflow.",
+        description: "The short label. It renders in a portal, so a container that hides overflow does not clip it.",
+      },
+      {
+        prop: "TooltipContent side / align / sideOffset",
+        type: '"top" | "right" | "bottom" | "left" / "start" | "center" | "end" / number',
+        defaultValue: '"top" / "center" / 6',
+        description: "Position relative to the trigger.",
       },
     ],
     accessibility: [
-      "The tooltip is supplementary. The trigger still needs its own accessible name.",
+      "The tooltip is supplementary. The trigger still needs its own accessible name; the tooltip is its description while it shows.",
       "Focus or hover reveals it, and Escape dismisses it without moving focus.",
-      "Never put interactive content or essential instructions in a tooltip.",
+      "Touch does not open it. Never put interactive content or essential instructions in a tooltip.",
       "Keep the label short and match the visible action verb.",
     ],
     keyboard: [
@@ -1565,7 +1946,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
     related: ["button", "dialog", "dropdown-menu"],
   },
   toast: {
-    note: "Mount `<Toaster />` once in the root layout — not on each page — then import `toast` from the same module anywhere, including plain event handlers.",
+    note: "Mount `<Toaster />` once in the root layout, not on each page, then import `toast` from the same module anywhere, including plain event handlers.",
     api: [
       {
         prop: "theme",
@@ -1582,15 +1963,32 @@ export const componentDocs: Record<string, ComponentDoc> = {
           "Where the stack appears. Top right keeps it clear of the content being read.",
       },
       {
-        prop: "closeButton / richColors / offset",
-        type: "boolean / boolean / number | object",
-        defaultValue: "true / true / 16",
+        prop: "closeButton / richColors",
+        type: "boolean / boolean",
+        defaultValue: "true / true",
+        description: "The close control and status tinting.",
+      },
+      {
+        prop: "offset / mobileOffset",
+        type: "number | string | { top?, right?, bottom?, left? }",
+        defaultValue: "24 / 16",
         description:
-          "The close control, status tinting, and the gap from the viewport edge or a sticky header.",
+          "The gap from the viewport edge in pixels. mobileOffset applies up to 600px wide. Raise top to clear a sticky header.",
+      },
+      {
+        prop: "duration / visibleToasts",
+        type: "number / number",
+        defaultValue: "4000 / 3",
+        description: "Milliseconds each toast stays, and how many the stack shows at once.",
+      },
+      {
+        prop: "toastOptions / className",
+        type: "object / string",
+        description: "Defaults for every toast, such as classNames for its parts, and classes for the stack.",
       },
       {
         prop: "toast(message, options)",
-        type: "(message: ReactNode, options?: ToastOptions) => string",
+        type: "(message: ReactNode, options?: ToastOptions) => string | number",
         description:
           "Shows a neutral toast and returns its id. Options include description, action, cancel, duration, and id.",
       },
@@ -1602,32 +2000,31 @@ export const componentDocs: Record<string, ComponentDoc> = {
       },
       {
         prop: "toast.dismiss(id?)",
-        type: "(id?: string) => void",
+        type: "(id?: string | number) => void",
         description:
           "Dismisses one toast, or every toast when no id is given. Use it before a navigation that would otherwise leave a stale message.",
       },
       {
-        prop: "action.label / onClick",
-        type: "string / () => void",
-        defaultValue: "—",
+        prop: "toast(message, { action })",
+        type: "{ label: ReactNode; onClick: (event) => void }",
         description:
-          "A single reversible action, such as Undo. The toast dismisses after it runs unless you pass `duration: Infinity`.",
+          "A single reversible action, such as Undo. The toast closes after it runs, unless onClick calls `event.preventDefault()`.",
       },
     ],
     accessibility: [
       "Toasts are announced through a polite live region. Do not use one for a validation error: put the message next to the field so it is read in context and remains on screen.",
-      "The close button and the action are real, focusable buttons. They are the only interactive parts; the rest of the toast is not a link.",
+      "The toast, its close button, and its action are Tab stops, and the buttons are real buttons.",
       "Never make a toast the only way to reach essential information or the only confirmation that data was saved. Pair it with a persistent state on the page.",
-      "Use `duration: Infinity` when the message contains an action the person may need time to consider, and let them dismiss it explicitly.",
+      "Use `duration: Infinity` when the message contains an action the person may need time to consider, and let them dismiss it explicitly. Hovering the stack, or opening it with Alt + T, stops the timer.",
       "Emit one toast per outcome. Repeating the same message on every render creates a stream of announcements.",
-      "The status colour is never the only signal: every variant also has an icon and a title that names the outcome.",
+      "The status colour is never the only signal: every status variant also has an icon. Write a title that names the outcome.",
       "Motion is suppressed when the visitor requests reduced motion.",
     ],
     keyboard: [
-      { key: "Tab", action: "Move focus to the action and close buttons while the toast is visible." },
-      { key: "Enter / Space", action: "Run the focused action or dismiss the toast." },
-      { key: "Alt + T", action: "Move focus into the toast region (sonner's default hotkey)." },
-      { key: "Escape", action: "Dismiss the focused toast." },
+      { key: "Alt + T", action: "Expand the stack and move focus to it (sonner's default hotkey)." },
+      { key: "Tab", action: "Move through the toasts and their action and close buttons." },
+      { key: "Enter / Space", action: "Press the focused button." },
+      { key: "Escape", action: "Collapse the expanded stack. It does not dismiss a toast; the close button does." },
     ],
     related: ["alert", "button", "field"],
   },
@@ -1637,12 +2034,12 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { prop: "label / copiedLabel / errorLabel", type: "string", defaultValue: '"Copy" / "Copied" / "Copy failed"', description: "Accessible name in each state, and the visible text when showLabel is on. Localize all three." },
       { prop: "showLabel", type: "boolean", defaultValue: "false", description: "Shows the label next to the icon. Icon-only buttons keep the label as their accessible name and title." },
       { prop: "timeout", type: "number", defaultValue: "2000", description: "Milliseconds before the copied or error state returns to idle." },
-      { prop: "onCopy / onCopyError", type: "(value: string) => void / (error: unknown) => void", description: "Called after a successful write, or when both the Clipboard API and the fallback fail." },
+      { prop: "onCopy / onCopyError", type: "(value: string) => void / (error: unknown) => void", description: "Called after a successful write, or when the write fails." },
       { prop: "variant / size", type: "Button variant / size", defaultValue: '"ghost" / "icon-sm" or "sm"', description: "Any Button variant and size. The default size follows showLabel." },
-      { prop: "copyToClipboard(value)", type: "(value: string) => Promise<void>", description: "The exported helper the button uses, for copying from your own controls." },
+      { prop: "copyToClipboard(value)", type: "(value: string) => Promise<void>", description: "The exported helper the button uses, for copying from your own controls. It falls back to an older method where the Clipboard API is missing, and rejects when the write fails." },
     ],
     accessibility: [
-      "It is a real button with an accessible name in every state, and a polite live region announces \"Copied to clipboard\" or the failure.",
+      "It is a real button with an accessible name in every state, and a polite live region announces copiedLabel or errorLabel.",
       "A refused write shows and announces an error state instead of claiming success.",
       "The confirmation stays next to the control. There is no toast that disappears before it can be read.",
       "Icons are decorative. The check and cross also change the label, so colour never carries the result alone.",
@@ -1660,7 +2057,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { prop: "InputGroupAddon variant", type: '"text" | "inline"', defaultValue: '"text"', description: "text is a boxed segment for units and prefixes. inline sits inside the field for an icon or a compact button." },
     ],
     accessibility: [
-      "Label the InputGroupInput, not the group. Field's htmlFor points at the input id as usual.",
+      "Label the InputGroupInput, not the group. In a Field, pass a function as the child and spread its argument onto the input.",
       "When an addon carries meaning, such as a unit or currency, give it an id and add it to the input's aria-describedby so it is announced.",
       "Pressing a non-interactive addon focuses the input, the way a native label does. Buttons and links inside an addon keep their own behavior.",
       "An icon-only button in an addon needs an aria-label, such as Clear search.",
@@ -1675,29 +2072,33 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { prop: "multiple / maxFiles", type: "boolean / number", defaultValue: "false / 1 or unlimited", description: "Allow several files, and cap how many one selection may add." },
       { prop: "maxSize", type: "number", description: "Largest accepted file in bytes." },
       { prop: "label / description / hint", type: "ReactNode", defaultValue: '"Drop a file here" / "or click to browse"', description: "The label is the input's accessible name; the description and hint are its description." },
-      { prop: "icon / disabled / inputProps", type: "ReactNode / boolean / input props", description: "Replace the upload glyph, disable the area, or pass name, id, or extra aria attributes to the file input." },
+      { prop: "paste", type: "boolean", defaultValue: "false", description: "Also takes files pasted anywhere on the page, such as a screenshot. A paste into a text field is left alone. Use it on one dropzone per page." },
+      { prop: "icon / disabled", type: "ReactNode / boolean", defaultValue: "Upload icon / false", description: "Replace the upload glyph, or disable the area." },
+      { prop: "inputProps", type: "input props", description: "Props for the file input, such as name. With a name, the accepted files stay in the input, dropped ones included, and submit with a native form. Each selection replaces the last." },
+      { prop: "id / aria-labelledby / aria-describedby / aria-invalid / aria-required", type: "string / string / string / boolean / boolean", description: "These go to the file input, which is the control. Field sets them for you when Dropzone is its child." },
       { prop: "fileMatchesAccept / formatFileSize", type: "helpers", description: "The exported accept check and a 1024-based size formatter for file rows." },
     ],
     accessibility: [
       "A real file input sits under the area, visually hidden but focusable. Tab reaches it, Enter or Space opens the picker, and the frame shows the focus ring.",
-      "The visible label names the input and the hint describes it, so the accepted formats are announced before choosing.",
+      "The visible label names the input and the hint describes it, so the accepted formats are announced before choosing. In a Field, the name is the Field's label followed by this one.",
       "Dropping is a convenience, not the only path: the picker always works.",
       "Announce results yourself. The example writes accepted and rejected outcomes to a role=status line instead of relying on colour.",
     ],
     keyboard: [
       { key: "Tab", action: "Focus the file input." },
       { key: "Enter / Space", action: "Open the system file picker." },
+      { key: "⌘V / Ctrl+V", action: "With paste on, takes files from the clipboard unless focus is in a text field." },
     ],
     related: ["button", "progress", "alert"],
   },
   rating: {
     api: [
-      { prop: "value / defaultValue / onValueChange", type: "number / number / (value: number) => void", description: "Controlled or uncontrolled rating. 0 means no rating." },
+      { prop: "value / defaultValue / onValueChange", type: "number / number / (value: number) => void", description: "Controlled or uncontrolled rating. 0 means no rating. Resetting the form puts defaultValue back." },
       { prop: "max", type: "number", defaultValue: "5", description: "Number of stars." },
       { prop: "name", type: "string", description: "Form field name. The checked radio submits its value with a native form." },
       { prop: "readOnly", type: "boolean", defaultValue: "false", description: "Displays a value instead of collecting one. Fractions such as 4.5 render as partial stars inside one image with a text alternative." },
       { prop: "clearable", type: "boolean", defaultValue: "false", description: "A second press on the selected star clears the rating." },
-      { prop: "size / disabled", type: '"sm" | "default" | "lg" / boolean', description: "Star size and a disabled state." },
+      { prop: "size / disabled", type: '"sm" | "default" | "lg" / boolean', defaultValue: '"default" / false', description: "Star size and a disabled state." },
       { prop: "getItemLabel / getValueLabel", type: "(value, max) => string", defaultValue: '"3 stars" / "Rated 4.5 out of 5"', description: "Accessible names for each option and for the read-only image. Use them to localize." },
     ],
     accessibility: [
@@ -1708,8 +2109,8 @@ export const componentDocs: Record<string, ComponentDoc> = {
     ],
     keyboard: [
       { key: "Tab", action: "Enter or leave the rating." },
-      { key: "ArrowRight / ArrowUp", action: "Select one more star." },
-      { key: "ArrowLeft / ArrowDown", action: "Select one fewer star." },
+      { key: "ArrowRight / ArrowDown", action: "Select one more star, as in any native radio group." },
+      { key: "ArrowLeft / ArrowUp", action: "Select one fewer star." },
       { key: "Space", action: "Select the focused star, or clear it when clearable." },
     ],
     related: ["radio-group", "field", "toggle-group"],
@@ -1750,14 +2151,18 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "relative-time": {
     api: [
       { prop: "date", type: "Date | string | number", description: "The moment to describe: a Date, an ISO string, or a timestamp. Invalid dates render nothing. Required." },
-      { prop: "locale", type: "string", description: "BCP 47 locale for Intl. Defaults to the browser's language on the client." },
+      { prop: "locale", type: "string", description: "BCP 47 locale for Intl. The phrase defaults to the browser's language; the exact date is written in en-US unless you set this." },
       { prop: "refreshInterval", type: "number", defaultValue: "60000", description: "How often the phrase updates. Components with the same interval share one timer; 0 renders once." },
-      { prop: "absoluteFormat", type: "Intl.DateTimeFormatOptions", defaultValue: "medium date, short time, UTC", description: "The format of the server render and of the hover title." },
-      { prop: "formatRelativeTime(date, now, locale)", type: "function", description: "The exported formatter, for places where you need the phrase as a string." },
+      { prop: "absoluteFormat", type: "Intl.DateTimeFormatOptions", defaultValue: "Date, time, and zone", description: "The format of the server render and of the hover title. The server writes UTC; the title uses the visitor's own zone once the page is running." },
+      { prop: "formatRelativeTime(date, now, locale)", type: "function", description: "The exported formatter, for places where you need the phrase as a string. Under 45 seconds reads as now." },
+      { prop: "LocalTime date / locale", type: "Date | string | number / string", description: "A date and time in the visitor's own zone and language, instead of a phrase. locale defaults to the browser's language. Invalid dates render nothing." },
+      { prop: "LocalTime format", type: "Intl.DateTimeFormatOptions", defaultValue: "Date and time", description: "Any Intl options. The default reads Nov 12, 2026, 3:04 PM." },
+      { prop: "useHydrated()", type: "() => boolean", description: "The exported hook behind LocalTime: false during the server render and hydration, true from then on. Use it for anything only the browser knows." },
     ],
     accessibility: [
       "It renders a time element with a machine-readable dateTime, and the exact date is the title.",
       "The server and the first client render show the absolute date, so cached pages hydrate without a mismatch.",
+      "LocalTime starts as UTC and says so, then changes to the visitor's time, with the zone in its title.",
       "The phrase updates silently. It is not a live region, so a feed of timestamps does not chatter.",
       "Counts are truncated, never rounded up: 2 hours 50 minutes is \"2 hours ago\".",
     ],
@@ -1782,19 +2187,19 @@ export const componentDocs: Record<string, ComponentDoc> = {
   "code-block": {
     api: [
       { prop: "code", type: "string", description: "The exact source. It is rendered as text and is what the copy button writes. Required." },
-      { prop: "language / filename", type: "string", description: "Shown in the caption bar. The filename also names the scroll region." },
+      { prop: "language / filename", type: "string", description: "Shown in the caption bar. The filename also names the scroll region, which is Code sample without one." },
       { prop: "copyable / copyLabel", type: "boolean / string", defaultValue: 'true / "Copy code"', description: "Show the copy button and set its accessible name." },
       { prop: "showLineNumbers", type: "boolean", defaultValue: "false", description: "Numbers lines with a CSS counter. Numbers are never selected or copied." },
       { prop: "maxHeight", type: "number | string", description: "Caps the height and scrolls, for long files." },
     ],
     accessibility: [
-      "The pre element is focusable and named, so keyboard users can scroll long lines.",
+      "While the code is too long to fit, it is a named region and a Tab stop, so a keyboard can scroll it. When everything fits it is neither.",
       "The copy button is a Copy Button: it announces the result and reports a refused write.",
       "Code renders as text, never as injected HTML. Pass pre-highlighted markup through your own wrapper if you need colour.",
       "Line numbers are generated content and are not read as part of the code.",
     ],
     keyboard: [
-      { key: "Tab", action: "Focus the code region, then the copy button." },
+      { key: "Tab", action: "Focus the copy button, then the code while it scrolls." },
       { key: "Arrow keys", action: "Scroll the focused code region." },
     ],
     related: ["copy-button", "card", "tabs"],
@@ -1803,7 +2208,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
     api: [
       { prop: "Container size", type: '"sm" | "md" | "lg" | "xl" | "full"', defaultValue: '"lg"', description: "Max width of a centred column, with the 16px mobile and 24px md gutter." },
       { prop: "Stack gap", type: '"none" | "xs" | "sm" | "md" | "lg" | "xl"', defaultValue: '"md"', description: "Vertical flow: 0, 4, 8, 16, 24, or 32px between children." },
-      { prop: "Group gap / align / justify / wrap", type: "LayoutGap / align / justify / boolean", defaultValue: '"sm" / "center" / "start" / true', description: "A horizontal row for toolbars. It wraps by default so action rows never overflow a phone." },
+      { prop: "Group gap / align / justify / wrap", type: 'LayoutGap / "start" | "center" | "end" | "baseline" | "stretch" / "start" | "center" | "end" | "between" / boolean', defaultValue: '"sm" / "center" / "start" / true', description: "A horizontal row for toolbars. It wraps by default so action rows never overflow a phone." },
       { prop: "Grid columns / gap", type: "1 | 2 | 3 | 4 | 6 / LayoutGap", defaultValue: '3 / "md"', description: "A card grid that starts at one column (two for six) and steps up at sm and lg." },
       { prop: "Grid joined", type: "boolean", defaultValue: "false", description: "Drops the gap so neighbouring cells share one 1px border, and brings a hovered or focused cell to the front. Each direct child draws its own border; gap is ignored." },
       { prop: "asChild", type: "boolean", defaultValue: "false", description: "Render the child element, so a Container can be the page's main or a section." },
@@ -1839,7 +2244,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { prop: "ThemeToggle toDarkLabel / toLightLabel", type: "string", defaultValue: '"Switch to dark theme" / "Switch to light theme"', description: "The accessible name in each state. Localize both." },
       { prop: "ThemeToggle variant / size", type: "Button variant / size", defaultValue: '"ghost" / "icon"', description: "Any Button variant and size." },
       { prop: "ThemeToggle transition", type: '"none" | "reveal"', defaultValue: '"none"', description: "reveal grows the new theme from the button in a circle, through the View Transitions API. It switches at once under reduced motion and in browsers without the API." },
-      { prop: "useTheme(storageKey?)", type: "() => { theme, resolvedTheme, setTheme }", description: 'theme is "light", "dark", or "system"; resolvedTheme is what is on screen. Every hook and toggle stays in sync, across tabs too.' },
+      { prop: "useTheme(storageKey?)", type: "(storageKey?: string) => { theme, resolvedTheme, setTheme }", description: 'theme is "light", "dark", or "system"; resolvedTheme is what is on screen. Every hook and toggle stays in sync, across tabs too.' },
       { prop: "ThemeScript storageKey / nonce", type: "string / string", description: "Render in head to apply the stored theme before paint. Pass a CSP nonce if your policy requires one." },
       { prop: "ThemeScript defaultTheme", type: '"light" | "dark" | "system"', defaultValue: '"system"', description: "The theme for a visitor who has not chosen one. ThemeToggle and useTheme on the page read it, so set it here only." },
     ],
@@ -1908,11 +2313,12 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { prop: "networks", type: '("x" | "linkedin" | "facebook" | "whatsapp" | "reddit" | "email")[]', defaultValue: '["x", "linkedin"]', description: "Which share links to render, in order." },
       { prop: "copyLink / nativeShare", type: "boolean / boolean", defaultValue: "true / false", description: "Add a copy-link button, and a native share button where the browser offers the Web Share API." },
       { prop: "showLabels", type: "boolean", defaultValue: "false", description: "Show network names next to the icons." },
+      { prop: "labels", type: "{ share?, copyLink?, linkCopied?, email?, network? }", description: "Every word it writes, for translation. network is a function that returns the accessible name of a network's link, Share on LinkedIn by default." },
       { prop: "shareUrl(network, url, title)", type: "function", description: "The exported URL builder, for your own share layout." },
     ],
     accessibility: [
       "The controls are a named group, and every icon-only link has a name such as Share on LinkedIn.",
-      "Network links are plain anchors that open in a new tab with noopener. Nothing loads from a third party until someone chooses to share.",
+      "Network links are plain anchors that open in a new tab with noopener; email opens the mail app. Nothing loads from a third party until someone chooses to share.",
       "Copy link announces the result through Copy Button's live region.",
       "The native share button only renders where the browser supports it, so there is never a dead control.",
     ],
@@ -1943,6 +2349,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { prop: "total", type: "number", description: "The whole that shares are taken from. Defaults to the sum of the values, so pass it when the list is a top few of a larger set." },
       { prop: "showShare", type: "boolean", defaultValue: "true", description: "Writes each row's percentage of the total after its value." },
       { prop: "formatValue", type: "(value: number) => string", description: "Formats each value. Defaults to grouped digits, such as 1,204." },
+      { prop: "linkComponent", type: "ElementType<{ href: string }>", defaultValue: '"a"', description: "The component for rows with an href, such as your router's `Link`, so moving between pages does not reload the app." },
       { prop: "empty", type: "ReactNode", defaultValue: '"Nothing to show yet."', description: "Shown instead of the list when there are no items." },
     ],
     accessibility: [
@@ -1957,7 +2364,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
     api: [
       { prop: "title", type: "string", description: "Names the figure, the keyboard group, and the table caption. Required." },
       { prop: "points", type: "{ key?, label, longLabel?, value?, values? }[]", description: "One column each. label sits on the axis; longLabel is used in the tooltip and table. value for one series, values by series key for a stacked chart. Required." },
-      { prop: "series", type: "{ key, label, color? }[]", description: "Stacks each column from these series, bottom first, and adds a legend. Colours default to steps of the Aback Blue ramp; any CSS colour works." },
+      { prop: "series", type: "{ key, label, color? }[]", description: "Stacks each column from these series, bottom first, and adds a legend. Colours default to steps of the Aback Blue ramp; any CSS colour works, such as var(--chart-2)." },
       { prop: "height", type: "number", defaultValue: "180", description: "The plot height in pixels, without the axis labels." },
       { prop: "formatValue / formatTick", type: "(value: number) => string", description: "Format values in the tooltip and table (such as 1,204 visits), and the y-axis ticks (compact by default, such as 1.2K)." },
       { prop: "empty", type: "ReactNode", defaultValue: '"No data in this period."', description: "Shown in a dashed box when every value is zero." },
@@ -1977,7 +2384,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       "The fade on the other columns is turned off under reduced motion.",
     ],
     related: ["bar-list", "stat", "table"],
-    note: "One chart, deliberately simple: columns over a period, single or stacked. Lines, areas, and pies need chart colour tokens first, which are an open design decision. Column Chart is a client component, so formatValue and formatTick, being functions, have to be passed from a client component too.",
+    note: "One chart, deliberately simple: columns over a period, single or stacked. Column Chart is a client component, so formatValue and formatTick, being functions, have to be passed from a client component too.",
   },
   "confirm-dialog": {
     api: [
@@ -1990,6 +2397,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { prop: "variant", type: '"destructive" | "default"', defaultValue: '"destructive"', description: "Colours the confirm button. Use default for consequential actions that are not destructive, such as publishing." },
       { prop: "errorMessage", type: "string", defaultValue: '"That did not work. Try again."', description: "Shown when onConfirm throws something without a message." },
       { prop: "children", type: "ReactNode", description: "Extra content between the description and the actions, such as a list of what will be removed." },
+      { prop: "className", type: "string", description: "Layout adjustments on the panel." },
     ],
     keyboard: [
       { key: "Enter", action: "Confirms from the typing field once the text matches." },
@@ -1997,7 +2405,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { key: "Tab", action: "Moves between the field, Cancel, and the confirm button; focus stays in the dialog." },
     ],
     accessibility: [
-      "Built on Alert Dialog: role alertdialog, named by the title and described by the description, with focus trapped inside and returned to the trigger.",
+      "Built on Alert Dialog: role alertdialog, named by the title and described by the description, with focus trapped inside and returned to whatever opened it, with or without a trigger.",
       "Focus starts on Cancel, or in the typing field when there is one, so Enter never runs the action by accident.",
       "The typing field has a visible label that includes the text to type, in a monospace face.",
       "While the action runs, the confirm button is busy (aria-busy) and Escape and Cancel wait. A failure is shown as an alert inside the dialog and announced.",
@@ -2011,13 +2419,15 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { prop: "onSave / onDiscard", type: "() => void", description: "Save is required. Leave onDiscard out to hide the Discard button." },
       { prop: "pending", type: "boolean", defaultValue: "false", description: "The save is running: Save shows a spinner and savingLabel, and Discard is disabled." },
       { prop: "error", type: "ReactNode", description: "Why the last save failed. It replaces the message and is announced." },
-      { prop: "message / savedMessage", type: "ReactNode / string", defaultValue: '"You have unsaved changes" / "Changes saved"', description: "The bar's text, and the announcement after a clean save." },
+      { prop: "message / savedMessage", type: "ReactNode / string", defaultValue: '"You have unsaved changes" / "Changes saved"', description: "The bar's text, and the announcement after a clean save. A message that is not a plain string is shown but not announced." },
       { prop: "saveLabel / savingLabel / discardLabel", type: "ReactNode", defaultValue: '"Save changes" / "Saving" / "Discard"', description: "Button labels." },
+      { prop: "regionLabel", type: "string", defaultValue: '"Unsaved changes"', description: "The accessible name of the bar, for translation." },
       { prop: "saveDisabled", type: "boolean", defaultValue: "false", description: "Keeps Save disabled, for example while the form is invalid." },
-      { prop: "warnBeforeUnload", type: "boolean", defaultValue: "true", description: "Asks the browser to confirm a reload or a closed tab while dirty. Uses useBeforeUnload, which is also exported." },
+      { prop: "warnBeforeUnload", type: "boolean", defaultValue: "true", description: "Asks the browser to confirm a reload or a closed tab while dirty." },
+      { prop: "useBeforeUnload(when)", type: "(when: boolean) => void", description: "The exported hook behind warnBeforeUnload, for a form without a Save Bar." },
     ],
     accessibility: [
-      "The bar is a region named Unsaved changes, so it can be found from the landmarks list while it is showing.",
+      "The bar is a region named by regionLabel, so it can be found from the landmarks list while it is showing.",
       "A polite status region stays mounted while the bar is hidden, and announces unsaved changes and a clean save. A failed save is announced as an alert.",
       "Save is a real button with a busy state while it runs, so focus is not lost.",
       "The bar sticks to the bottom of its scroll container. Leave room under the form so the last field is not hidden behind it.",
@@ -2086,7 +2496,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
     api: [
       { prop: "Listbox value / defaultValue / onValueChange", type: "string / string / (value: string) => void", description: "Controlled or uncontrolled selection." },
       { prop: "Listbox name / required / disabled", type: "string / boolean / boolean", description: "name adds the value to a native form submit. required and disabled behave as on a native select." },
-      { prop: "Listbox id / aria-label / aria-describedby / aria-invalid", type: "string / string / string / boolean", description: "Labelling for the trigger, which is the control. Field sets these for you when Listbox is its child." },
+      { prop: "Listbox id / aria-label / aria-labelledby / aria-describedby / aria-invalid / aria-required", type: "string / string / string / string / boolean / boolean", description: "Labelling for the trigger, which is the control. Field sets these for you when Listbox is its child." },
       { prop: "ListboxTrigger size", type: '"sm" | "default"', defaultValue: '"default"', description: "Trigger height: 32 or 36 pixels. It fills its container; set a width with className." },
       { prop: "ListboxValue placeholder", type: "ReactNode", description: "Shown in muted text until a value is chosen." },
       { prop: "ListboxContent position / align / side", type: '"popper" | "item-aligned" / "start" | "center" | "end" / "top" | "bottom"', defaultValue: '"popper"', description: "popper opens the list under the trigger at the trigger's width. item-aligned overlays the trigger with the chosen option in place." },
@@ -2094,7 +2504,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { prop: "ListboxGroup / ListboxLabel / ListboxSeparator", type: "components", description: "A named group of options and a divider between groups." },
     ],
     accessibility: [
-      "The trigger is a combobox button with aria-expanded, and the list is a listbox of options. The chosen option has aria-selected and a check mark, so selection is not shown by colour alone.",
+      "The trigger is a combobox button with aria-expanded, and the list is a listbox of options. The chosen option has a check mark, so selection is not shown by colour alone, and aria-selected while it is the focused one.",
       "The trigger needs a name: a Field or label pointing at its id, or aria-label.",
       "Focus moves into the list on open and returns to the trigger on close. The rest of the page is hidden from assistive technology while the list is open.",
       "With name set, a hidden native select carries the value, so the choice is included in a native form submit.",
@@ -2160,7 +2570,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
     ],
     keyboard: [
       { key: "Enter / Space", action: "Opens search." },
-      { key: "⌘K / Ctrl+K", action: "Opens search from anywhere on the page, unless another handler already took the key." },
+      { key: "⌘K / Ctrl+K", action: "Opens search from anywhere on the page, unless another handler already took the key or a modal covers the trigger." },
     ],
     related: ["command", "input-group", "kbd"],
   },
@@ -2184,6 +2594,7 @@ export const componentDocs: Record<string, ComponentDoc> = {
       { prop: "name", type: "string", description: "Submits the chosen value with a native form under this name." },
       { prop: "aria-label / aria-labelledby", type: "string", description: "Names the group. Required: a `<label>` cannot name a group." },
       { prop: "size", type: '"sm" | "default"', defaultValue: '"default"', description: "Track height: 32 or 36 pixels, matching the control grid." },
+      { prop: "orientation", type: '"horizontal" | "vertical"', defaultValue: '"horizontal"', description: "vertical stacks the options. It also sets which arrow keys work." },
       { prop: "fullWidth", type: "boolean", defaultValue: "false", description: "Stretches to the container and shares the width equally between the options." },
       { prop: "disabled / required", type: "boolean", description: "Disables or requires the whole group. An item can be disabled on its own." },
       { prop: "SegmentedControlItem value", type: "string", description: "The option's value. Its children are the label; an icon-only option needs an aria-label." },
@@ -2196,8 +2607,8 @@ export const componentDocs: Record<string, ComponentDoc> = {
     ],
     keyboard: [
       { key: "Tab", action: "Moves focus into the group, to the chosen option, and out again." },
-      { key: "ArrowRight / ArrowDown", action: "Chooses the next option, skipping disabled ones, and wraps at the end." },
-      { key: "ArrowLeft / ArrowUp", action: "Chooses the previous option." },
+      { key: "ArrowRight / ArrowLeft", action: "Chooses the next or previous option, skipping disabled ones, and wraps at the ends." },
+      { key: "ArrowDown / ArrowUp", action: "The same in a vertical control. They do nothing in a horizontal one." },
       { key: "Space", action: "Chooses the focused option when it is not chosen yet." },
     ],
     related: ["radio-group", "toggle-group", "tabs"],
@@ -2241,5 +2652,796 @@ export const componentDocs: Record<string, ComponentDoc> = {
     ],
     related: ["relative-time", "progress", "meter"],
     note: "The countdown measures against the browser's clock. For an exam or a payment hold, keep the deadline on the server and treat the countdown as a display: check the time again when the answer is submitted.",
+  },
+  "file-list": {
+    api: [
+      {
+        prop: "label",
+        type: "string",
+        defaultValue: "\"Files\"",
+        description: "Names the list for assistive technology, such as \"Files to merge\"."
+      },
+      {
+        prop: "children",
+        type: "FileListItem elements",
+        description: "One row for each file. Give every row a stable key, not its index: focus follows a row by its key."
+      },
+      {
+        prop: "count / totalSize",
+        type: "number",
+        description: "The header's figures. count defaults to the number of rows passed directly as children; totalSize is in bytes. The header shows when you pass either of these, onClear, or actions."
+      },
+      {
+        prop: "onClear / clearLabel",
+        type: "() => void / ReactNode",
+        defaultValue: "undefined / \"Clear all\"",
+        description: "Shows a button in the header that clears the list, while there are rows."
+      },
+      {
+        prop: "actions",
+        type: "ReactNode",
+        description: "More header controls, such as a sort button."
+      },
+      {
+        prop: "formatCount / formatSize",
+        type: "(count: number) => string / (bytes: number) => string",
+        defaultValue: "\"3 files\" / formatFileSize",
+        description: "Write the count and every size in the list, for translation."
+      },
+      {
+        prop: "movedMessage",
+        type: "(name: string, position: number, count: number) => string",
+        defaultValue: "\"a.pdf moved to position 2 of 3\"",
+        description: "Announced after a row moves. Positions start at 1."
+      },
+      {
+        prop: "empty",
+        type: "ReactNode",
+        defaultValue: "\"No files yet.\"",
+        description: "Shown in the frame when there are no rows. Pass null to show nothing."
+      },
+      {
+        prop: "disabled",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Disables every built-in control in the list, for example while the files are being processed."
+      },
+      {
+        prop: "FileListItem name",
+        type: "string",
+        description: "The file name. A long one is cut in the middle, so the extension and the letters before it stay in view. Required."
+      },
+      {
+        prop: "FileListItem size / meta",
+        type: "number / ReactNode",
+        description: "Bytes, and anything else worth knowing after the size, such as \"12 pages\"."
+      },
+      {
+        prop: "FileListItem status",
+        type: "\"ready\" | \"uploading\" | \"done\" | \"error\"",
+        defaultValue: "\"ready\"",
+        description: "Sets the word, the icon, and the bar."
+      },
+      {
+        prop: "FileListItem statusLabel",
+        type: "string",
+        defaultValue: "\"Uploading\", \"Done\", or \"Failed\"",
+        description: "The word for the status, such as \"Waiting\" or \"Compressing\". Nothing is written for ready unless you set it."
+      },
+      {
+        prop: "FileListItem progress",
+        type: "number",
+        description: "Percent uploaded, from 0 to 100. Leave it out while it is not known, and the bar moves without a number."
+      },
+      {
+        prop: "FileListItem error",
+        type: "ReactNode",
+        description: "What went wrong and what to do about it. Shown while status is error."
+      },
+      {
+        prop: "FileListItem media",
+        type: "ReactNode",
+        defaultValue: "a file icon",
+        description: "A thumbnail or an icon. An img is drawn as a 40px square. Pass null to leave it out."
+      },
+      {
+        prop: "FileListItem actions",
+        type: "ReactNode",
+        description: "Your own controls before the built-in ones, such as Download or Unlock."
+      },
+      {
+        prop: "FileListItem onRemove",
+        type: "() => void",
+        description: "Shows Remove."
+      },
+      {
+        prop: "FileListItem onRetry / retryLabel",
+        type: "() => void / string",
+        defaultValue: "undefined / \"Retry\"",
+        description: "Shows a retry button while status is error. Its accessible name adds the file name to the label."
+      },
+      {
+        prop: "FileListItem onMoveUp / onMoveDown",
+        type: "() => void",
+        description: "Show the two move buttons. Leave onMoveUp out on the first row and onMoveDown out on the last: the missing one is drawn disabled."
+      },
+      {
+        prop: "FileListItem removeLabel / moveUpLabel / moveDownLabel",
+        type: "string",
+        defaultValue: "\"Remove a.pdf\" / \"Move a.pdf up\" / \"Move a.pdf down\"",
+        description: "Accessible names and titles of the icon buttons, for translation."
+      },
+      {
+        prop: "FileListItem disabled",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Disables this row's built-in controls."
+      }
+    ],
+    accessibility: [
+      "The rows are a real list with a name, so a screen reader says how many files there are.",
+      "The full file name is always read and is also the title, even when the middle is cut on screen.",
+      "Every status is a word, with an icon and a colour as well. The bar is named after its file.",
+      "Removing a row moves focus to the next row's Remove button, or the previous one, or the list itself when the last file goes. A keyboard user never starts again from the top of the page.",
+      "A row that moves keeps focus on the button that moved it, or on its partner at either end, and its new position is announced.",
+      "A file that fails is announced with its error. Finished files are not, because a batch would talk without a break: announce the end of the whole batch yourself, or show it with Task Progress."
+    ],
+    keyboard: [
+      {
+        key: "Tab",
+        action: "Moves through each row's controls: your own, move up, move down, remove, retry."
+      },
+      {
+        key: "Enter / Space",
+        action: "Presses the focused button. Press again to move a row further."
+      }
+    ],
+    related: [
+      "dropzone",
+      "progress",
+      "item"
+    ],
+    note: "Pair it with Dropzone, which picks the files. File List holds no state and uploads nothing: you pass the rows and change them in the handlers. Dragging rows is not built in; the move buttons work with every pointer and keyboard."
+  },
+  "filter-chips": {
+    api: [
+      {
+        prop: "FilterChips type",
+        type: "\"single\" | \"multiple\"",
+        description: "One choice at a time, or any number. In both, pressing a chip that is on clears it. Required."
+      },
+      {
+        prop: "FilterChips value / defaultValue / onValueChange",
+        type: "string | string[]",
+        description: "Controlled or uncontrolled choice, shaped by type. Clearing gives an empty string in single mode and removes the value from the array in multiple mode."
+      },
+      {
+        prop: "FilterChips label",
+        type: "string",
+        description: "The accessible name of the group, such as Status. With a visible heading, use `aria-labelledby` instead."
+      },
+      {
+        prop: "FilterChips scroll",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Below 640 pixels, keeps the chips on one row that scrolls sideways and starts at the first choice. Without it they wrap."
+      },
+      {
+        prop: "FilterChips disabled / loop / orientation / dir",
+        type: "boolean / boolean / \"horizontal\" | \"vertical\" / \"ltr\" | \"rtl\"",
+        defaultValue: "false / true / - / -",
+        description: "Radix Toggle Group options: disable every chip, wrap arrow keys around at the ends, limit them to one axis, and set the reading direction."
+      },
+      {
+        prop: "FilterChip value",
+        type: "string",
+        description: "Identifies the filter. Required, and unique in the group."
+      },
+      {
+        prop: "FilterChip count",
+        type: "number | string",
+        description: "How many results the filter has. Pass a string to format large numbers for your locale. 0 is shown."
+      },
+      {
+        prop: "FilterChip icon",
+        type: "ReactNode",
+        description: "A decorative 16px icon before the label."
+      },
+      {
+        prop: "FilterChip disabled",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Turns one chip off. The arrow keys skip it."
+      }
+    ],
+    accessibility: [
+      "In single mode the group is a radiogroup of radios; in multiple mode it is a toolbar of buttons with `aria-pressed`. Both come from Radix Toggle Group.",
+      "A chip that is on has a tick in its corner and a stronger border, so the choice is not shown by colour alone. The tick takes no room, so the other chips do not move.",
+      "The count is part of the name and is read after a pause, as in Forms, 18.",
+      "Name the group with `label` or `aria-labelledby`. A screen reader user hears what is being filtered.",
+      "Announce the result yourself: put the number of matches in an element with `role=\"status\"`, as the example does."
+    ],
+    keyboard: [
+      {
+        key: "Tab",
+        action: "Enters the group at the first chip that is on, or leaves it."
+      },
+      {
+        key: "Arrow keys",
+        action: "Move between chips without choosing."
+      },
+      {
+        key: "Home / End",
+        action: "Move to the first or last chip."
+      },
+      {
+        key: "Space / Enter",
+        action: "Turns the focused chip on or off."
+      }
+    ],
+    related: [
+      "toggle-group",
+      "segmented-control",
+      "checkbox",
+      "badge"
+    ],
+    note: "For a list that always has one choice, add an All chip and fall back to it: `onValueChange={(value) => setStatus(value || \"all\")}`."
+  },
+  "form-dialog": {
+    api: [
+      {
+        prop: "trigger",
+        type: "ReactNode",
+        description: "The element that opens the dialog, usually a Button. Leave it out and control open yourself."
+      },
+      {
+        prop: "open / defaultOpen / onOpenChange",
+        type: "boolean / boolean / (open: boolean) => void",
+        defaultValue: "- / false / -",
+        description: "Controlled or uncontrolled visibility."
+      },
+      {
+        prop: "title / description",
+        type: "ReactNode",
+        description: "Title names the task and is required. Description adds one line of context."
+      },
+      {
+        prop: "children",
+        type: "ReactNode",
+        description: "The fields. Give each one a `name` to find it in the form data. They scroll between the header and the buttons when they do not fit."
+      },
+      {
+        prop: "onSubmit",
+        type: "(data: FormData, event: FormEvent<HTMLFormElement>) => void | boolean | Promise<void | boolean>",
+        description: "Runs after native validation passes. The dialog closes when it resolves, stays open when it returns false, and shows the message of anything it throws. Required."
+      },
+      {
+        prop: "submitLabel / pendingLabel / cancelLabel",
+        type: "ReactNode",
+        defaultValue: "\"Save\" / - / \"Cancel\"",
+        description: "Name the action on the submit button, such as Create project. pendingLabel replaces it while the submit runs."
+      },
+      {
+        prop: "submitDisabled",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Keeps the form from being submitted, by the button or by Enter."
+      },
+      {
+        prop: "errorMessage",
+        type: "string",
+        defaultValue: "\"That did not work. Try again.\"",
+        description: "Shown when onSubmit throws something without a message."
+      },
+      {
+        prop: "guardUnsaved",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Asks before Escape, a press outside, Cancel, or the close button loses what was entered. It notices typing, changed native controls, and changed values of controls that have a `name`."
+      },
+      {
+        prop: "unsavedMessage / keepEditingLabel / discardLabel",
+        type: "ReactNode",
+        defaultValue: "\"Discard what you entered?\" / \"Keep editing\" / \"Discard\"",
+        description: "The question guardUnsaved asks, and its two answers."
+      },
+      {
+        prop: "size",
+        type: "\"sm\" | \"default\" | \"lg\" | \"xl\"",
+        defaultValue: "\"default\"",
+        description: "The widest the dialog gets: 384, 512, 672, or 896 pixels."
+      },
+      {
+        prop: "closeLabel",
+        type: "string",
+        defaultValue: "\"Close\"",
+        description: "Accessible name of the close button in the corner."
+      },
+      {
+        prop: "className",
+        type: "string",
+        description: "Styles the panel."
+      }
+    ],
+    accessibility: [
+      "Built on Dialog: named by the title, described by the description, with focus trapped inside and returned to whatever opened it.",
+      "Focus starts in the first field. Enter submits from any single-line field, because it is a real form with a submit button.",
+      "While the submit runs, the submit button is busy and stays focusable, Cancel is disabled, and Escape and a press outside do nothing, so focus is never lost.",
+      "An error is announced as an alert and shown above the buttons, outside the part that scrolls. What was entered is kept.",
+      "The unsaved question replaces the buttons instead of opening a second dialog. Focus moves to Keep editing, and going back returns to the last field.",
+      "Label every field with Field. The dialog does not label them for you."
+    ],
+    keyboard: [
+      {
+        key: "Enter",
+        action: "Submits from a single-line field."
+      },
+      {
+        key: "Escape",
+        action: "Closes the dialog, unless the submit is running. With guardUnsaved it asks first, and a second Escape goes back to editing."
+      },
+      {
+        key: "Tab",
+        action: "Moves between the fields and the buttons; focus stays in the dialog."
+      }
+    ],
+    related: [
+      "dialog",
+      "confirm-dialog",
+      "field",
+      "save-bar"
+    ],
+    note: "The browser's own validation runs first, so `required` and `type=\"email\"` work without code. Check everything again on the server, and throw an Error with a message a person can act on."
+  },
+  "line-chart": {
+    api: [
+      {
+        prop: "title",
+        type: "string",
+        description: "Names the figure, the keyboard group, and the table caption. Required."
+      },
+      {
+        prop: "points",
+        type: "{ key?, label, longLabel?, value?, values? }[]",
+        description: "One position along the axis each. label sits on the axis; longLabel is used in the tooltip and table. value for one line, values by series key for several. null or a missing value leaves a gap. Required."
+      },
+      {
+        prop: "series",
+        type: "{ key, label, color?, dashed? }[]",
+        description: "Draws one line for each, with a legend for two or more. Colours default to the chart tokens in order; any CSS colour works. dashed is for a comparison, such as the previous period. Keep it to five."
+      },
+      {
+        prop: "area",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Tints the area between each solid line and zero."
+      },
+      {
+        prop: "height",
+        type: "number",
+        defaultValue: "180",
+        description: "The plot height in pixels, without the axis labels."
+      },
+      {
+        prop: "startAtZero",
+        type: "boolean",
+        defaultValue: "true",
+        description: "Starts the axis at zero. Turn it off when small changes in large numbers matter, such as a rating around 1,500. area always includes zero."
+      },
+      {
+        prop: "formatValue / formatTick",
+        type: "(value: number) => string",
+        description: "Format values in the summary, tooltip, and table (such as 1,204 visits), and the y-axis ticks (compact by default, such as 1.2K)."
+      },
+      {
+        prop: "empty",
+        type: "ReactNode",
+        defaultValue: "\"No data in this period.\"",
+        description: "Shown in a dashed box when no point has a value. A row of zeros is data, and is drawn."
+      },
+      {
+        prop: "showTable / tableLabel",
+        type: "boolean / ReactNode",
+        defaultValue: "true / \"View as table\"",
+        description: "The disclosure with every value in a table, and its text."
+      },
+      {
+        prop: "periodLabel / valueLabel",
+        type: "string",
+        defaultValue: "\"Period\" / \"Value\"",
+        description: "Headers of the table's first column, and of the value column when there are no series."
+      },
+      {
+        prop: "missingLabel",
+        type: "string",
+        defaultValue: "\"No data\"",
+        description: "Written in the tooltip and table where a point has no value."
+      },
+      {
+        prop: "summary",
+        type: "string",
+        defaultValue: "\"From 12 to 18.\"",
+        description: "What the chart shows, read after its title."
+      },
+      {
+        prop: "instructions",
+        type: "string",
+        defaultValue: "\"Use the left and right arrow keys to read each value.\"",
+        description: "How to read the plot, announced when it takes focus."
+      },
+      {
+        prop: "Sparkline values",
+        type: "(number | null)[]",
+        description: "Oldest first. null leaves a gap. The line fills its own range from lowest to highest, so write the value beside it. Required."
+      },
+      {
+        prop: "Sparkline label",
+        type: "string",
+        description: "What the values are, such as \"Visitors, last 30 days\". Read before the trend. Required."
+      },
+      {
+        prop: "Sparkline tone",
+        type: "\"brand\" | \"neutral\" | \"success\" | \"warning\" | \"danger\"",
+        defaultValue: "\"brand\"",
+        description: "Colours the line. Say what the colour means in the text beside it."
+      },
+      {
+        prop: "Sparkline area",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Tints the space under the line."
+      },
+      {
+        prop: "Sparkline formatValue / summary",
+        type: "(value: number) => string / string",
+        defaultValue: "undefined / \"Trend: 12 to 48, up 300%\"",
+        description: "Format the values in the summary, or replace it, for example to translate it."
+      }
+    ],
+    keyboard: [
+      {
+        key: "Tab",
+        action: "Focuses the plot."
+      },
+      {
+        key: "ArrowRight / ArrowLeft",
+        action: "Reads the next or previous point. From nothing, starts at the first or the last."
+      },
+      {
+        key: "Home / End",
+        action: "Reads the first or last point."
+      },
+      {
+        key: "Escape",
+        action: "Hides the crosshair and tooltip. With nothing to hide, it is left to a dialog around the chart."
+      }
+    ],
+    accessibility: [
+      "The chart is a figure named by its title and where each line starts and ends, so a screen reader hears the point of it before any detail.",
+      "The plot is one focusable group. The arrow keys move a crosshair, and a status region announces each point with every series; hover and tap show the same values in the tooltip.",
+      "Every value is also in a real table, with a caption and row headers, under View as table. Do not remove it unless the same numbers are on the page another way.",
+      "Each series has its own marker shape as well as a colour, along the line, in the legend, and in the tooltip. A comparison is dashed too.",
+      "A missing value is a gap and is read as \"No data\", never drawn as zero.",
+      "Sparkline is an image named by its label and its trend. The percentage is left out when the first value is zero or negative, where it means nothing."
+    ],
+    related: [
+      "column-chart",
+      "bar-list",
+      "stat"
+    ],
+    note: "Use Column Chart for amounts that add up over each period, and Line Chart for a level that moves. There is one y-axis by design: show two different units as two charts. Line Chart is a client component, so formatValue and formatTick, being functions, have to be passed from a client component too."
+  },
+  "nav-progress": {
+    api: [
+      {
+        prop: "active",
+        type: "boolean",
+        description: "A page is loading. Pass your router's own pending state. Required."
+      },
+      {
+        prop: "delay",
+        type: "number",
+        defaultValue: "150",
+        description: "Milliseconds to wait before the bar shows, so a quick page change shows nothing. At least 32."
+      },
+      {
+        prop: "label",
+        type: "string",
+        defaultValue: "\"Loading page\"",
+        description: "Names the bar, and is announced once when a page is slow to load."
+      }
+    ],
+    accessibility: [
+      "The bar is a progressbar without a value while it shows, because how much is left is not known. It is hidden from assistive technology the rest of the time.",
+      "The label is announced once, and only after the bar has been showing for a second. The new page announces itself, so a normal page change is not talked over.",
+      "The bar never takes focus or clicks.",
+      "Under reduced motion it stands still, faded across the full width, instead of moving.",
+      "It sits below the notch on a phone, through the safe-area inset."
+    ],
+    related: [
+      "progress",
+      "reading-progress",
+      "spinner"
+    ],
+    note: "Render one, near the root of the app, and keep it mounted. In React Router pass active={useNavigation().state !== \"idle\"}. The Next.js App Router has no pending state for the whole app: set your own when a link is clicked, and clear it when usePathname or useSearchParams changes."
+  },
+  sidebar: {
+    api: [
+      {
+        prop: "Sidebar aria-label",
+        type: "string",
+        defaultValue: "\"Main\"",
+        description: "Names the navigation landmark. Give each one its own name when a page has two. `aria-labelledby` works too."
+      },
+      {
+        prop: "Sidebar variant",
+        type: "\"panel\" | \"plain\"",
+        defaultValue: "\"panel\"",
+        description: "`panel` has a surface and a right border. `plain` has neither, for a docs column or inside a Sheet."
+      },
+      {
+        prop: "Sidebar collapsed",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Shows only the icons, 64 pixels wide instead of 256. Labels become accessible names and tooltips, a count becomes a dot, and a group opens its pages beside its icon. The root carries `data-collapsed`, so your own header can react with `group-data-[collapsed]/sidebar:hidden`."
+      },
+      {
+        prop: "Sidebar linkComponent",
+        type: "ElementType<{ href: string }>",
+        defaultValue: "\"a\"",
+        description: "The component for every link in the sidebar, such as your router's `Link`. It receives `href` and must pass its other props on."
+      },
+      {
+        prop: "Sidebar onNavigate",
+        type: "() => void",
+        description: "Runs when a link is followed in this tab, such as to close the phone menu. A link opened in a new tab does not count."
+      },
+      {
+        prop: "SidebarHeader / SidebarContent / SidebarFooter",
+        type: "div",
+        description: "The pinned top, the list that scrolls, and the pinned bottom. SidebarContent scrolls itself, not the page, to bring the current page into view."
+      },
+      {
+        prop: "SidebarSection title",
+        type: "ReactNode",
+        description: "A heading above the list, which also names the list."
+      },
+      {
+        prop: "SidebarSection action",
+        type: "ReactNode",
+        description: "Sits at the end of the title row, such as a button that adds to the list. Hidden while collapsed."
+      },
+      {
+        prop: "SidebarItem href",
+        type: "string",
+        description: "The page this item loads. Every other anchor prop passes through."
+      },
+      {
+        prop: "SidebarItem active",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Marks the page on screen: `aria-current=\"page\"`, a tint, and a 2px bar. The groups around it open by themselves."
+      },
+      {
+        prop: "SidebarItem icon",
+        type: "ReactNode",
+        description: "A decorative 18px icon. Give every top-level item one if the sidebar collapses; without it the first letter stands in."
+      },
+      {
+        prop: "SidebarItem badge",
+        type: "ReactNode",
+        description: "A number or short text drawn as a filled count, or your own Badge. A count of 0 is not shown."
+      },
+      {
+        prop: "SidebarItem badgeLabel",
+        type: "string",
+        description: "What a screen reader hears instead of the badge, such as 3 unread."
+      },
+      {
+        prop: "SidebarItem asChild",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Renders the child as the row: a router link that takes `to`, or a button. The child's content is the label."
+      },
+      {
+        prop: "SidebarGroup label",
+        type: "ReactNode",
+        description: "The heading of the group. Required."
+      },
+      {
+        prop: "SidebarGroup href",
+        type: "string",
+        description: "The group's own page. The label becomes a link, and a separate + or - button opens the group."
+      },
+      {
+        prop: "SidebarGroup active",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Marks the group's own page as the page on screen. Needs `href`."
+      },
+      {
+        prop: "SidebarGroup icon / count",
+        type: "ReactNode / number | string",
+        description: "A decorative 18px icon, and how many pages the group holds."
+      },
+      {
+        prop: "SidebarGroup defaultOpen / open / onOpenChange",
+        type: "boolean / boolean / (open: boolean) => void",
+        defaultValue: "false / - / -",
+        description: "Uncontrolled or controlled. A controlled group that receives the current page calls `onOpenChange(true)` and leaves the rest to you."
+      }
+    ],
+    accessibility: [
+      "A named `nav` of real links in lists, and each list is named by its section title or its group.",
+      "The current page has `aria-current=\"page\"`, plus a bar beside the tint, so it is not shown by colour alone.",
+      "Every link is a Tab stop. There is no arrow-key navigation, because these are links and not a menu or a tree widget.",
+      "A group opens from a button with `aria-expanded` and `aria-controls`. With an `href` the link and the button are two controls, so opening the group never leaves the page.",
+      "The pages of a closed group stay in the HTML. Crawlers can follow them, and browsers that support `hidden=\"until-found\"` open the group when find in page matches one.",
+      "Counts are read after the label with a pause, as in Inbox, 3 unread. Say what the number means with `badgeLabel`.",
+      "Collapsed, each label is still the accessible name of its link, and a tooltip shows it on hover and on focus.",
+      "Rows are at least 32 pixels tall, and long labels wrap instead of being cut."
+    ],
+    keyboard: [
+      {
+        key: "Tab",
+        action: "Moves to the next link or group button."
+      },
+      {
+        key: "Enter",
+        action: "Follows the link, or opens and closes the group."
+      },
+      {
+        key: "Space",
+        action: "Opens and closes the group."
+      },
+      {
+        key: "Escape",
+        action: "Closes the pages of a group that was opened from its icon, and returns to the icon."
+      }
+    ],
+    related: [
+      "sheet",
+      "tab-nav",
+      "breadcrumbs",
+      "collapsible",
+      "table-of-contents"
+    ],
+    note: "For a phone, put the same tree in a Sheet: `<SheetContent side=\"left\" padding=\"none\">` with a visually hidden SheetTitle, and `<Sidebar variant=\"plain\" className=\"w-full\">` inside it. The sidebar fills the height of its container and does not position itself, so place it with your layout, for example `sticky top-0 h-dvh`."
+  },
+  "task-progress": {
+    api: [
+      {
+        prop: "title",
+        type: "string",
+        description: "The task, such as \"Compressing holiday.mp4\". Names the panel and the bar. Required."
+      },
+      {
+        prop: "stage",
+        type: "string",
+        description: "What is happening now, such as \"Reading the file\"."
+      },
+      {
+        prop: "value",
+        type: "number | null",
+        description: "Percent complete, from 0 to 100. Leave it out while it is not known, and the bar moves without a number. It is rounded down, so 100% only means finished."
+      },
+      {
+        prop: "status",
+        type: "\"running\" | \"done\" | \"error\" | \"cancelled\"",
+        defaultValue: "\"running\"",
+        description: "Sets the bar, the word in place of the stage, and which button shows."
+      },
+      {
+        prop: "detail",
+        type: "ReactNode",
+        description: "Figures under the bar, such as \"12 of 40 files, about 2 minutes left\"."
+      },
+      {
+        prop: "elapsed / formatElapsed",
+        type: "number / (ms: number) => string",
+        defaultValue: "undefined / \"1:05 elapsed\"",
+        description: "Milliseconds since the task started, and how to write them. The panel does not keep time itself."
+      },
+      {
+        prop: "error",
+        type: "ReactNode",
+        description: "Why the task failed. Shown and announced while status is error."
+      },
+      {
+        prop: "onCancel / cancelLabel",
+        type: "() => void / ReactNode",
+        defaultValue: "undefined / \"Cancel\"",
+        description: "Shows Cancel while the task is running."
+      },
+      {
+        prop: "onRetry / retryLabel",
+        type: "() => void / ReactNode",
+        defaultValue: "undefined / \"Try again\"",
+        description: "Shows Try again after the task failed or was cancelled."
+      },
+      {
+        prop: "doneLabel / errorLabel / cancelledLabel",
+        type: "string",
+        defaultValue: "\"Done\" / \"Failed\" / \"Cancelled\"",
+        description: "The word for each way a task ends, shown in place of the stage and announced."
+      }
+    ],
+    accessibility: [
+      "The panel is a group named by the title, and the bar has the same name, so two tasks on one page can be told apart.",
+      "While the task runs, the stage and the percentage are announced in tens of percent, and at most once every three seconds.",
+      "How the task ended is always announced, at once. The error is an alert. A task that had already ended when the page opened says nothing.",
+      "The button that was pressed goes away when the status changes. Focus then moves to the panel, not to the button that took its place, so a second press of Enter never restarts a task you just cancelled.",
+      "The ending is a word with an icon, never only a colour. A failed or cancelled bar stops where it was."
+    ],
+    keyboard: [
+      {
+        key: "Tab",
+        action: "Focuses Cancel, or Try again after a stop."
+      },
+      {
+        key: "Enter / Space",
+        action: "Presses the focused button."
+      }
+    ],
+    related: [
+      "progress",
+      "dropzone",
+      "button"
+    ],
+    note: "It shows a job, it does not run one. Keep it mounted when the status changes, so the ending can be announced. Use Progress for a bar inside your own layout, and Spinner for a wait of a second or two."
+  },
+  "password-input": {
+    api: [
+      {
+        prop: "showLabel / hideLabel",
+        type: "string",
+        defaultValue: "\"Show password\" / \"Hide password\"",
+        description: "Accessible name of the button in each state. With several password fields in one form, name the field too, such as Show new password."
+      },
+      {
+        prop: "size",
+        type: "\"sm\" | \"default\" | \"lg\" | number",
+        defaultValue: "\"default\"",
+        description: "The height: 32, 36, or 40 pixels, as on Input. A number is the native size attribute."
+      },
+      {
+        prop: "disabled",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Disables the field and its button."
+      },
+      {
+        prop: "className",
+        type: "string",
+        description: "Styles the wrapper, so widths and margins keep the button in place."
+      },
+      {
+        prop: "inputClassName",
+        type: "string",
+        description: "Styles the field itself, such as a monospace face."
+      }
+    ],
+    accessibility: [
+      "The button's name changes between Show password and Hide password. It has no `aria-pressed`, because a name and a pressed state that both change contradict each other.",
+      "Label it like any input. Inside a Field, the label, hint, and error reach the input by themselves.",
+      "Pressing the button with a mouse or a finger leaves focus and the caret in the field. With the keyboard, focus stays on the button.",
+      "Paste and password managers work as usual. Set `autoComplete` to `current-password` or `new-password`, so the right one is offered.",
+      "Submitting the form hides the password again. Spell check and automatic capitals are off, so a shown password is not sent to a spell-checking service or changed while typing."
+    ],
+    keyboard: [
+      {
+        key: "Tab",
+        action: "Moves from the field to the button."
+      },
+      {
+        key: "Space / Enter",
+        action: "On the button, shows or hides the password."
+      }
+    ],
+    related: [
+      "input",
+      "field",
+      "input-group"
+    ]
   },
 };

@@ -10,6 +10,7 @@ const dirs: InstallDirs = {
   ui: path.join(root, "src/components/ui"),
   blocks: path.join(root, "src/components/blocks"),
   lib: path.join(root, "src/lib"),
+  utils: path.join(root, "src/lib/utils.ts"),
   hooks: path.join(root, "src/hooks"),
   styles: path.join(root, "styles"),
 };

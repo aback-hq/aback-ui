@@ -73,6 +73,14 @@ import { ThemeToggleExample } from "./theme-toggle";
 import { ToastExample } from "./toast";
 import { ToggleGroupExample } from "./toggle-group";
 import { TooltipExample } from "./tooltip";
+import { FilterChipsExample } from "./filter-chips";
+import { FormDialogExample } from "./form-dialog";
+import { PasswordInputExample } from "./password-input";
+import { SidebarExample } from "./sidebar";
+import { FileListExample } from "./file-list";
+import { LineChartExample } from "./line-chart";
+import { NavProgressExample } from "./nav-progress";
+import { TaskProgressExample } from "./task-progress";
 
 export const exampleMap: Record<string, ComponentType> = {
   accordion: AccordionExample,
@@ -148,4 +156,12 @@ export const exampleMap: Record<string, ComponentType> = {
   toast: ToastExample,
   "toggle-group": ToggleGroupExample,
   tooltip: TooltipExample,
+  "filter-chips": FilterChipsExample,
+  "form-dialog": FormDialogExample,
+  "password-input": PasswordInputExample,
+  sidebar: SidebarExample,
+  "file-list": FileListExample,
+  "line-chart": LineChartExample,
+  "nav-progress": NavProgressExample,
+  "task-progress": TaskProgressExample,
 };

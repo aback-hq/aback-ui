@@ -7,7 +7,7 @@ import { Badge } from "@aback-ui/ui";
 import { ComponentCatalog } from "@/components/component-catalog";
 import { DocsPage, DocsPageHeader } from "@/components/docs-page";
 import { componentGroups, components } from "@/data/component-catalog";
-import { productName, shownUsedIn } from "@/data/products";
+import { thumbnailHtml } from "@/data/thumbnails.generated";
 import { itemListSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -38,7 +38,8 @@ export default function ComponentsPage() {
             title: item.title,
             description: item.description,
             category: item.categories?.[0] ?? "Foundation",
-            usedIn: shownUsedIn(item.meta?.usedIn).map((product) => productName(product)),
+            keywords: item.keywords ?? [],
+            thumbnail: thumbnailHtml[item.name] ?? "",
           }))}
         />
       </div>

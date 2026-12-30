@@ -10,9 +10,14 @@ export interface BreadcrumbItem {
 
 export interface BreadcrumbsProps extends React.ComponentProps<"nav"> {
   items: BreadcrumbItem[];
+  /**
+   * The component for links, such as your router's `Link`, so moving between
+   * pages does not reload the app. It receives `href`. Defaults to `<a>`.
+   */
+  linkComponent?: React.ElementType<{ href: string }>;
 }
 
-function Breadcrumbs({ items, className, ...props }: BreadcrumbsProps) {
+function Breadcrumbs({ items, linkComponent: Link = "a", className, ...props }: BreadcrumbsProps) {
   return (
     <nav
       data-slot="breadcrumbs"
@@ -24,7 +29,7 @@ function Breadcrumbs({ items, className, ...props }: BreadcrumbsProps) {
         {items.map((item, index) => {
           const isCurrent = index === items.length - 1;
           return (
-            <li key={item.href ?? index} className="flex items-center gap-1">
+            <li key={index} className="flex min-w-0 items-center gap-1">
               {index > 0 ? (
                 <IconChevronRight
                   aria-hidden="true"
@@ -32,19 +37,19 @@ function Breadcrumbs({ items, className, ...props }: BreadcrumbsProps) {
                 />
               ) : null}
               {item.href && !isCurrent ? (
-                <a
+                <Link
                   href={item.href}
                   className={cn(
-                    "text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline",
+                    "min-w-0 break-words text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline",
                     "outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   )}
                 >
                   {item.label}
-                </a>
+                </Link>
               ) : (
                 <span
                   aria-current={isCurrent ? "page" : undefined}
-                  className={cn(isCurrent ? "font-medium text-foreground" : "text-muted-foreground")}
+                  className={cn("min-w-0 break-words", isCurrent ? "font-medium text-foreground" : "text-muted-foreground")}
                 >
                   {item.label}
                 </span>

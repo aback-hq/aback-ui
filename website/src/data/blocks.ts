@@ -8,6 +8,38 @@ export function getBlock(name: string) {
   return blocks.find((block) => block.name === name);
 }
 
+/** The components a block installs, without the shared helpers. */
+export function blockComponents(block: RegistryItemSummary) {
+  return (block.registryDependencies ?? [])
+    .map((dependency) => dependency.replace(/^.*\/|\.json$/g, ""))
+    .filter((name) => registryItems.some((item) => item.name === name && item.type === "registry:ui"));
+}
+
+/**
+ * Each block's height at 1280 pixels wide, for its picture in the catalogue.
+ * Measured from /view/blocks/<name>; a block that changes a little still
+ * shows well, so these only need another look after a redesign.
+ */
+export const blockHeights: Record<string, number> = {
+  "article-layout": 900,
+  "contact-form": 620,
+  "cookie-consent": 360,
+  "cta-banner": 536,
+  "dashboard-shell": 644,
+  faq: 596,
+  "feature-grid": 654,
+  hero: 562,
+  newsletter: 320,
+  "not-found": 661,
+  pricing: 796,
+  "search-hero": 709,
+  "settings-section": 692,
+  "sign-in": 520,
+  "site-footer": 420,
+  "site-header": 260,
+  "users-table": 520,
+};
+
 export interface BlockDoc {
   notes: string[];
   accessibility: string[];

@@ -4,6 +4,11 @@
   "type": "registry:ui",
   "title": "Arrow Link",
   "description": "A text link with an arrow that says where it goes: right for this site, up and out for another.",
+  "keywords": [
+    "read more",
+    "learn more",
+    "call to action"
+  ],
   "dependencies": [
     "@tabler/icons-react",
     "class-variance-authority",
@@ -16,12 +21,6 @@
     "Navigation"
   ],
   "docs": "https://abackui.com/docs/components/arrow-link",
-  "meta": {
-    "usedIn": [
-      "aback-group",
-      "aback-sign"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/arrow-link.tsx",

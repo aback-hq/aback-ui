@@ -4,6 +4,12 @@
   "type": "registry:ui",
   "title": "Stat",
   "description": "A labelled number with unit, trend, hint, and tone, plus a responsive grid.",
+  "keywords": [
+    "metric",
+    "kpi",
+    "number",
+    "statistic"
+  ],
   "dependencies": [
     "@tabler/icons-react"
   ],
@@ -14,13 +20,6 @@
     "Data Display"
   ],
   "docs": "https://abackui.com/docs/components/stat",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch",
-      "aback-sign"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/stat.tsx",

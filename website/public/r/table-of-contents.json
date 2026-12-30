@@ -4,6 +4,11 @@
   "type": "registry:ui",
   "title": "Table of Contents",
   "description": "An \"On this page\" list of anchors that tracks the section in view.",
+  "keywords": [
+    "toc",
+    "on this page",
+    "scrollspy"
+  ],
   "dependencies": [
     "@tabler/icons-react"
   ],
@@ -14,12 +19,6 @@
     "Navigation"
   ],
   "docs": "https://abackui.com/docs/components/table-of-contents",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/table-of-contents.tsx",

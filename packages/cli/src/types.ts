@@ -20,6 +20,8 @@ export interface RegistryItem {
   devDependencies?: string[];
   registryDependencies?: string[];
   categories?: string[];
+  /** Other names people use for the item, such as "modal" for dialog. */
+  keywords?: string[];
   docs?: string;
   meta?: RegistryItemMeta;
   files: RegistryFile[];
@@ -31,6 +33,7 @@ export interface RegistryIndexItem {
   title: string;
   description: string;
   categories?: string[];
+  keywords?: string[];
   docs?: string;
   dependencies?: string[];
   registryDependencies?: string[];
@@ -74,8 +77,19 @@ export interface InstallDirs {
   ui: string;
   blocks: string;
   lib: string;
+  /** The file, not a directory, that `aliases.utils` names. */
+  utils: string;
   hooks: string;
   styles: string;
+}
+
+/** What an installed file writes in its imports, without a trailing slash. */
+export interface ImportAliases {
+  components: string;
+  ui: string;
+  lib: string;
+  utils: string;
+  hooks: string;
 }
 
 export type OverwriteMode = "prompt" | "always" | "never";
@@ -84,7 +98,10 @@ export interface FileWriteResult {
   item: string;
   target: string;
   absolutePath: string;
-  status: "written" | "unchanged" | "skipped";
+  /** "undecided" only happens on a dry run: a real one would ask. */
+  status: "written" | "unchanged" | "skipped" | "undecided";
+  /** True when the file was on disk before, with other content. */
+  existed: boolean;
 }
 
 export interface RegistryFetch {

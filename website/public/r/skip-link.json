@@ -4,6 +4,10 @@
   "type": "registry:ui",
   "title": "Skip Link",
   "description": "The first focusable element, which jumps keyboard users past the header to the content.",
+  "keywords": [
+    "skip to content",
+    "accessibility"
+  ],
   "registryDependencies": [
     "https://abackui.com/r/utils.json"
   ],
@@ -11,16 +15,6 @@
     "Navigation"
   ],
   "docs": "https://abackui.com/docs/components/skip-link",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch",
-      "aback-group",
-      "aback-pdf",
-      "aback-images",
-      "aback-sign"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/skip-link.tsx",

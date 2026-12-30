@@ -67,7 +67,7 @@ const defaultClassNames: Partial<ClassNames> = {
     "disabled:pointer-events-none disabled:opacity-40",
   selected:
     "[&>button]:bg-primary [&>button]:text-primary-foreground [&>button]:hover:bg-primary [&>button]:font-medium",
-  today: "[&:not([data-selected=true])>button]:font-semibold [&:not([data-selected=true])>button]:text-brand",
+  today: "[&:not([data-selected=true])>button]:font-semibold [&:not([data-selected=true])>button]:text-link",
   outside: "[&>button]:text-muted-foreground [&>button]:hover:text-foreground",
   disabled: "[&>button]:text-muted-foreground/40 [&>button]:line-through",
   hidden: "invisible",

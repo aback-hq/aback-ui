@@ -4,6 +4,10 @@
   "type": "registry:ui",
   "title": "Reading Progress",
   "description": "A decorative bar that fills as the reader moves through an article.",
+  "keywords": [
+    "scroll progress",
+    "scroll indicator"
+  ],
   "registryDependencies": [
     "https://abackui.com/r/utils.json"
   ],
@@ -11,12 +15,6 @@
     "Feedback"
   ],
   "docs": "https://abackui.com/docs/components/reading-progress",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/reading-progress.tsx",

@@ -45,7 +45,7 @@ Done for 0.2.0 and 0.2.1 in October 2026, by hand from the owner's npm account. 
 3. Run `bun run check` and `bun run build`.
 4. Publish `packages/tokens`, then `packages/ui`, then `packages/cli` with `npm publish --access public` from each directory. Use npm, not `bun publish`, so `prepublishOnly` runs the checks and the publish guard.
 5. Add a trusted publisher to each of the three packages, as described above, before the next tagged release. An unused trusted publisher configuration expires after two days.
-6. Set `npmPublished: true` in `website/src/data/site.ts` and redeploy the website, so the install pages stop showing the "Not on npm yet" notice.
+6. Set `npmVersion` in `website/src/data/site.ts` to the published version and redeploy the website, so its pages stop saying the version is not on npm yet.
 7. Make the GitHub repository public, so the package `repository` links and the docs' source links resolve and npm can attach provenance.
 
 ## Current distribution status
@@ -54,7 +54,7 @@ Done for 0.2.0 and 0.2.1 in October 2026, by hand from the owner's npm account. 
 - CLI: installs from the registry bundled in its package; `npx aback-ui@latest init` and `add` were verified in a fresh `create-next-app` project against the published 0.2.1 and 0.2.2.
 - Registry: also hosted at https://abackui.com/r for mirrors and tools.
 - Site: live at https://abackui.com (also https://aback-ui.aback-projects.workers.dev).
-- Trusted publishing: configured for all three packages (owner `aback-hq`, repository `aback-ui`, workflow `release.yml`, direct publish allowed). 0.2.2 was the first release published by the workflow from a `v0.2.2` tag, and 0.3.0 through 0.7.0 followed from their `v*` tags in November 2026. A release is now: bump the three versions and `CLI_VERSION`, update the changelog, commit, then push a matching `v*` tag.
+- Trusted publishing: configured for all three packages (owner `aback-hq`, repository `aback-ui`, workflow `release.yml`, direct publish allowed). 0.2.2 was the first release published by the workflow from a `v0.2.2` tag, and 0.3.0 through 0.7.0 followed from their `v*` tags in November 2026. A release is now: bump the three versions, `CLI_VERSION`, and `site.version` in `website/src/data/site.ts`, update the changelog, commit, then push a matching `v*` tag. Once npm has it, set `site.npmVersion` to the same version and deploy the website again; until then the site says that npm is behind.
 
 ## Deploying the website
 

@@ -20,6 +20,7 @@ export default defineConfig({
       { find: /^@\/components\/ui\/(.*)$/, replacement: `${ui}/components/$1` },
       { find: /^@\/lib\/utils$/, replacement: `${ui}/lib/utils.ts` },
       { find: /^@aback-ui\/ui$/, replacement: `${ui}/index.ts` },
+      { find: /^@aback-ui\/ui\/(.*)$/, replacement: `${ui}/$1` },
       { find: /^@registry\/(.*)$/, replacement: `${registry}/$1` },
       { find: /^@\/(.*)$/, replacement: `${root}/src/$1` },
     ],

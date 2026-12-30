@@ -4,6 +4,10 @@
   "type": "registry:block",
   "title": "Feature grid",
   "description": "A titled grid of features with brand icon chips and optional links, joined by hairlines.",
+  "keywords": [
+    "features",
+    "benefits"
+  ],
   "dependencies": [
     "@tabler/icons-react"
   ],
@@ -15,12 +19,6 @@
     "Marketing"
   ],
   "docs": "https://abackui.com/docs/blocks/feature-grid",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch"
-    ]
-  },
   "files": [
     {
       "path": "components/blocks/feature-grid.tsx",

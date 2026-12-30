@@ -1,10 +1,10 @@
-import { findProjectRoot, loadConfig, resolveInstallDirs } from "../config.js";
+import { existsPath, findProjectRoot, loadConfig, resolveInstallLayout } from "../config.js";
 import { commandError } from "../errors.js";
 import { diffItems, trimDiff, type FileDiff } from "../diff.js";
 import type { Logger } from "../logger.js";
-import { RegistryClient } from "../registry.js";
-import { registryBaseFromConfig } from "./add.js";
-import type { RegistryFetch } from "../types.js";
+import { resolveTargetPath } from "../paths.js";
+import { createRegistryClient } from "../registry.js";
+import type { InstallDirs, RegistryFetch, RegistryItem } from "../types.js";
 
 export interface DiffCommandOptions {
   cwd: string;
@@ -14,6 +14,20 @@ export interface DiffCommandOptions {
   registry?: string;
   logger: Logger;
   fetchImpl?: RegistryFetch;
+}
+
+/** What `--all` covers. The theme is left out: it is meant to be edited. */
+const COMPARED_TYPES = new Set(["registry:ui", "registry:block", "registry:lib"]);
+
+async function isInstalled(
+  item: RegistryItem,
+  dirs: InstallDirs,
+  projectRoot: string,
+): Promise<boolean> {
+  for (const file of item.files) {
+    if (await existsPath(resolveTargetPath(file.target ?? file.path, dirs, projectRoot))) return true;
+  }
+  return false;
 }
 
 export async function runDiff(options: DiffCommandOptions): Promise<number> {
@@ -32,31 +46,33 @@ export async function runDiff(options: DiffCommandOptions): Promise<number> {
     throw commandError("No aback-ui.json found. Run `aback-ui init` first.");
   }
 
-  const client = new RegistryClient({
-    registry: options.registry ?? process.env.ABACK_UI_REGISTRY ?? registryBaseFromConfig(config),
-    cwd: projectRoot,
-    registries: config.registries,
-    fetchImpl: options.fetchImpl,
-  });
+  const client = createRegistryClient({ ...options, cwd: projectRoot, projectRoot, config });
+  const { dirs, aliases } = await resolveInstallLayout(projectRoot, config);
 
-  let specifiers = options.items;
+  let items: RegistryItem[] = [];
   if (options.all) {
     const index = await client.index();
-    specifiers = index.items
-      .filter((item) => item.type === "registry:ui" || item.type === "registry:block")
-      .map((item) => item.name);
+    for (const { name, type } of index.items) {
+      if (!COMPARED_TYPES.has(type)) continue;
+      const item = await client.item(name);
+      if (await isInstalled(item, dirs, projectRoot)) items.push(item);
+    }
+  } else {
+    items = await Promise.all(options.items.map((specifier) => client.item(specifier)));
   }
 
   if (!options.json) {
-    options.logger.step(`Comparing ${specifiers.length} item(s) with the registry`);
-  }
-  const items = [];
-  for (const specifier of specifiers) {
-    items.push(await client.item(specifier));
+    if (items.length === 0) {
+      options.logger.info("Nothing from the registry is installed yet.");
+      options.logger.dim("Install a component with: aback-ui add button");
+      return 0;
+    }
+    options.logger.step(
+      `Comparing ${items.length}${options.all ? " installed" : ""} item(s) with the registry`,
+    );
   }
 
-  const dirs = await resolveInstallDirs(projectRoot, config);
-  const results = await diffItems({ projectRoot, dirs, items });
+  const results = await diffItems({ projectRoot, dirs, aliases, items });
 
   if (options.json) {
     options.logger.raw(
@@ -97,7 +113,7 @@ export async function runDiff(options: DiffCommandOptions): Promise<number> {
 
   options.logger.raw("");
   options.logger.info(
-    `${changed.length} of ${results.length} file(s) differ. "−" is your file, "+" is the registry version.`,
+    `${changed.length} of ${results.length} file(s) differ. "-" is your file, "+" is the registry version.`,
   );
   return 0;
 }

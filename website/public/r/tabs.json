@@ -4,6 +4,10 @@
   "type": "registry:ui",
   "title": "Tabs",
   "description": "Switch between related panels with arrow-key navigation.",
+  "keywords": [
+    "tab panel",
+    "tabbed"
+  ],
   "dependencies": [
     "radix-ui"
   ],
@@ -14,13 +18,6 @@
     "Navigation"
   ],
   "docs": "https://abackui.com/docs/components/tabs",
-  "meta": {
-    "usedIn": [
-      "aback-pdf",
-      "aback-images",
-      "aback-sign"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/tabs.tsx",

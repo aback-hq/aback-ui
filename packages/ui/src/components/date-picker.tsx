@@ -16,6 +16,30 @@ function toIsoDate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+const noSubscribe = () => () => {};
+
+/**
+ * The visitor's language is only known in the browser. Until the page is
+ * running the date is written in en-US, so it matches the server's.
+ */
+function useDateLocale(locale?: string) {
+  const hydrated = React.useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+  return locale ?? (hydrated ? undefined : "en-US");
+}
+
+/**
+ * A label replaces a button's own text as its name, which would hide the
+ * chosen date from a screen reader. Listing the value as the description as
+ * well means "Start date, Oct 24, 2026" is heard whole.
+ */
+function describe(valueId: string, hasValue: boolean, describedBy?: string) {
+  return [hasValue ? valueId : null, describedBy].filter(Boolean).join(" ") || undefined;
+}
+
 function selectionBounds(min?: Date, max?: Date) {
   const matchers = [];
   if (min) matchers.push({ before: min });
@@ -32,8 +56,13 @@ export interface DatePickerProps {
   /** Reject dates after this day. */
   max?: Date;
   disabled?: boolean;
-  /** Show the "Clear" action inside the calendar. Defaults to `true`. */
+  /**
+   * Lets the visitor empty the field, from a "Clear" action or by choosing the
+   * selected day again. Defaults to `true`.
+   */
   clearable?: boolean;
+  /** Text of the clear action, for translation. */
+  clearLabel?: string;
   /** Locale used for the trigger label, for example `en-GB`. */
   locale?: string;
   /** Replace the default `Oct 24, 2026` label. */
@@ -46,7 +75,9 @@ export interface DatePickerProps {
   className?: string;
   align?: "start" | "center" | "end";
   "aria-describedby"?: string;
-  "aria-invalid"?: boolean;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  "aria-required"?: React.AriaAttributes["aria-required"];
+  "aria-label"?: string;
   "aria-labelledby"?: string;
 }
 
@@ -66,6 +97,7 @@ function DatePicker({
   max,
   disabled,
   clearable = true,
+  clearLabel = "Clear date",
   locale,
   format,
   defaultMonth,
@@ -75,10 +107,13 @@ function DatePicker({
   align = "start",
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
+  "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
-  const label = value ? (format ? format(value) : formatCalendarDate(value, locale)) : placeholder;
+  const valueId = React.useId();
+  const dateLocale = useDateLocale(locale);
+  const label = value ? (format ? format(value) : formatCalendarDate(value, dateLocale)) : placeholder;
 
   function select(date: Date | undefined) {
     onChange?.(date);
@@ -96,21 +131,26 @@ function DatePicker({
             disabled={disabled}
             aria-haspopup="dialog"
             aria-expanded={open}
-            aria-describedby={ariaDescribedBy}
+            aria-describedby={describe(valueId, Boolean(value), ariaDescribedBy)}
             aria-invalid={ariaInvalid}
+            aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
             className={cn(
-              "w-full justify-start gap-2 font-normal",
+              "w-full justify-start gap-2 font-normal aria-invalid:border-destructive",
               !value && "text-muted-foreground",
             )}
           >
             <IconCalendar aria-hidden="true" className="size-4 shrink-0" />
-            <span className="truncate">{label}</span>
+            <span id={valueId} className="truncate">
+              {label}
+            </span>
           </Button>
         </PopoverTrigger>
         <PopoverContent align={align} aria-label="Choose a date" className="w-auto p-0">
           <Calendar
             mode="single"
+            // Without this, choosing the selected day again empties the field.
+            {...(clearable ? {} : { required: true })}
             selected={value}
             onSelect={select}
             defaultMonth={value ?? defaultMonth}
@@ -121,14 +161,14 @@ function DatePicker({
             <div className="border-t border-border p-1">
               <button
                 type="button"
-                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
                 onClick={() => {
                   onChange?.(undefined);
                   setOpen(false);
                 }}
               >
                 <IconX aria-hidden="true" className="size-3.5" />
-                Clear date
+                {clearLabel}
               </button>
             </div>
           ) : null}
@@ -147,6 +187,8 @@ export interface DateRangePickerProps {
   max?: Date;
   disabled?: boolean;
   clearable?: boolean;
+  /** Text of the clear action, for translation. */
+  clearLabel?: string;
   locale?: string;
   format?: (date: Date) => string;
   /** Number of months shown side by side on wide screens. Defaults to `1`. */
@@ -156,6 +198,9 @@ export interface DateRangePickerProps {
   className?: string;
   align?: "start" | "center" | "end";
   "aria-describedby"?: string;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  "aria-required"?: React.AriaAttributes["aria-required"];
+  "aria-label"?: string;
   "aria-labelledby"?: string;
 }
 
@@ -174,6 +219,7 @@ function DateRangePicker({
   max,
   disabled,
   clearable = true,
+  clearLabel = "Clear range",
   locale,
   format,
   numberOfMonths = 1,
@@ -182,28 +228,27 @@ function DateRangePicker({
   className,
   align = "start",
   "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
+  "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
 }: DateRangePickerProps) {
   const [open, setOpen] = React.useState(false);
-  const formatOne = (date: Date) =>
-    format ? format(date) : formatCalendarDate(date, locale);
+  const valueId = React.useId();
+  const dateLocale = useDateLocale(locale);
+  const formatOne = (date: Date) => (format ? format(date) : formatCalendarDate(date, dateLocale));
 
   const sameDay =
     value?.from && value.to ? value.from.toDateString() === value.to.toDateString() : false;
   const label = value?.from
     ? value.to && !sameDay
-      ? `${formatOne(value.from)} – ${formatOne(value.to)}`
+      ? `${formatOne(value.from)} - ${formatOne(value.to)}`
       : formatOne(value.from)
     : placeholder;
 
   function select(range: DateRange | undefined) {
     onChange?.(range);
-    // A first click in react-day-picker produces a one-day range. Keeping the
-    // calendar open lets the visitor finish the second end; a range that spans
-    // two different days is complete and closes the popover.
-    if (range?.from && range.to && range.from.toDateString() !== range.to.toDateString()) {
-      setOpen(false);
-    }
+    // The first click sets only the start, so the calendar stays open for the end.
+    if (range?.from && range.to) setOpen(false);
   }
 
   return (
@@ -217,20 +262,28 @@ function DateRangePicker({
             disabled={disabled}
             aria-haspopup="dialog"
             aria-expanded={open}
-            aria-describedby={ariaDescribedBy}
+            aria-describedby={describe(valueId, Boolean(value?.from), ariaDescribedBy)}
+            aria-invalid={ariaInvalid}
+            aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
             className={cn(
-              "w-full justify-start gap-2 font-normal",
+              "w-full justify-start gap-2 font-normal aria-invalid:border-destructive",
               !value?.from && "text-muted-foreground",
             )}
           >
             <IconCalendar aria-hidden="true" className="size-4 shrink-0" />
-            <span className="truncate">{label}</span>
+            <span id={valueId} className="truncate">
+              {label}
+            </span>
           </Button>
         </PopoverTrigger>
         <PopoverContent align={align} aria-label="Choose a date range" className="w-auto p-0">
           <Calendar
             mode="range"
+            // A click after a finished range starts a new one, instead of
+            // stretching the old one to the new day.
+            resetOnSelect
+            {...(clearable ? {} : { required: true })}
             selected={value}
             onSelect={select}
             defaultMonth={value?.from ?? defaultMonth}
@@ -242,14 +295,14 @@ function DateRangePicker({
             <div className="border-t border-border p-1">
               <button
                 type="button"
-                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
+                className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring"
                 onClick={() => {
                   onChange?.(undefined);
                   setOpen(false);
                 }}
               >
                 <IconX aria-hidden="true" className="size-3.5" />
-                Clear range
+                {clearLabel}
               </button>
             </div>
           ) : null}

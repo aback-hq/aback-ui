@@ -1,9 +1,11 @@
+import { findProjectConfig } from "../config.js";
 import type { Logger } from "../logger.js";
-import { RegistryClient, defaultRegistry } from "../registry.js";
+import { createRegistryClient } from "../registry.js";
 import type { RegistryFetch } from "../types.js";
 
 export interface ViewCommandOptions {
   item: string;
+  cwd: string;
   registry?: string;
   json?: boolean;
   logger: Logger;
@@ -11,10 +13,7 @@ export interface ViewCommandOptions {
 }
 
 export async function runView(options: ViewCommandOptions): Promise<number> {
-  const client = new RegistryClient({
-    registry: options.registry ?? process.env.ABACK_UI_REGISTRY ?? defaultRegistry(),
-    fetchImpl: options.fetchImpl,
-  });
+  const client = createRegistryClient({ ...options, ...(await findProjectConfig(options.cwd)) });
 
   const item = await client.item(options.item);
   if (options.json) {
@@ -31,12 +30,16 @@ export async function runView(options: ViewCommandOptions): Promise<number> {
 
   const sections: Array<[string, string]> = [];
   if (item.categories?.length) sections.push(["Categories", item.categories.join(", ")]);
+  if (item.keywords?.length) sections.push(["Also known as", item.keywords.join(", ")]);
   if (item.dependencies?.length) sections.push(["Dependencies", item.dependencies.join(", ")]);
   if (item.devDependencies?.length) {
     sections.push(["Dev dependencies", item.devDependencies.join(", ")]);
   }
   if (item.registryDependencies?.length) {
-    sections.push(["Registry dependencies", item.registryDependencies.join(", ")]);
+    const names = item.registryDependencies.map((dependency) =>
+      dependency.replace(/^https:\/\/abackui\.com\/r\/([a-z0-9-]+)\.json$/, "$1"),
+    );
+    sections.push(["Builds on", names.join(", ")]);
   }
   if (item.docs) sections.push(["Docs", item.docs]);
 

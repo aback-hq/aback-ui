@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useId, useRef, useState } from "react";
+import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { IconCircleCheck } from "@tabler/icons-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 
 export interface ContactValues {
@@ -68,19 +67,42 @@ export function ContactFormBlock({
   maxLength = 2000,
 }: ContactFormBlockProps) {
   const headingId = useId();
-  const [values, setValues] = useState<ContactValues>({ name: "", email: "", topic: "", message: "" });
+  const [messageLength, setMessageLength] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<ContactResult | null>(null);
   const form = useRef<HTMLFormElement>(null);
+  const sent = useRef<HTMLHeadingElement>(null);
 
-  function update<K extends keyof ContactValues>(key: K, value: ContactValues[K]) {
-    setValues((current) => ({ ...current, [key]: value }));
+  // The form replaces itself with the confirmation, so focus moves there
+  // instead of falling back to the top of the page.
+  useEffect(() => {
+    if (result?.ok) sent.current?.focus();
+  }, [result]);
+
+  // Counts text that was typed before the page became interactive.
+  useEffect(() => {
+    const field = form.current?.elements.namedItem("message");
+    if (field instanceof HTMLTextAreaElement) setMessageLength(field.value.length);
+  }, []);
+
+  function clearError(key: keyof ContactValues) {
     if (errors[key]) setErrors((current) => ({ ...current, [key]: undefined }));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
+    // Read from the form, not from state: text typed or filled in before the
+    // page is interactive would never reach state.
+    const data = new FormData(event.currentTarget);
+    const read = (key: keyof ContactValues) => String(data.get(key) ?? "");
+    const values: ContactValues = {
+      name: read("name").trim(),
+      email: read("email").trim(),
+      topic: read("topic"),
+      message: read("message"),
+    };
     const found = validate(values, maxLength);
     setErrors(found);
     const first = FIELD_ORDER.find((key) => found[key]);
@@ -91,7 +113,7 @@ export function ContactFormBlock({
     setSubmitting(true);
     setResult(null);
     try {
-      setResult(await onSubmit({ ...values, name: values.name.trim(), email: values.email.trim() }));
+      setResult(await onSubmit(values));
     } catch {
       setResult({ ok: false, message: "Your message could not be sent. Try again in a moment." });
     } finally {
@@ -109,14 +131,23 @@ export function ContactFormBlock({
           <span aria-hidden="true" className="flex size-12 items-center justify-center bg-success-soft text-success">
             <IconCircleCheck className="size-6" />
           </span>
-          <h2 id={headingId} className="text-xl font-semibold text-foreground">
+          <h2
+            ref={sent}
+            id={headingId}
+            tabIndex={-1}
+            className="text-xl font-semibold text-foreground outline-none"
+          >
             Message sent
           </h2>
           <p className="text-sm text-muted-foreground">{result.message}</p>
-          <Button variant="outline" size="sm" onClick={() => {
-            setValues({ name: "", email: "", topic: "", message: "" });
-            setResult(null);
-          }}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setMessageLength(0);
+              setResult(null);
+            }}
+          >
             Send another message
           </Button>
         </div>
@@ -134,14 +165,13 @@ export function ContactFormBlock({
       </div>
 
       <form ref={form} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field htmlFor="contact-name" label="Name" required error={errors.name}>
             <Input
               id="contact-name"
               name="name"
               autoComplete="name"
-              value={values.name}
-              onChange={(event) => update("name", event.target.value)}
+              onChange={() => clearError("name")}
               aria-invalid={errors.name ? true : undefined}
               aria-describedby={describedBy("name")}
               required
@@ -154,8 +184,7 @@ export function ContactFormBlock({
               type="email"
               autoComplete="email"
               inputMode="email"
-              value={values.email}
-              onChange={(event) => update("email", event.target.value)}
+              onChange={() => clearError("email")}
               aria-invalid={errors.email ? true : undefined}
               aria-describedby={describedBy("email")}
               required
@@ -167,8 +196,8 @@ export function ContactFormBlock({
           <Select
             id="contact-topic"
             name="topic"
-            value={values.topic}
-            onChange={(event) => update("topic", event.target.value)}
+            defaultValue=""
+            onChange={() => clearError("topic")}
             aria-invalid={errors.topic ? true : undefined}
             aria-describedby={describedBy("topic")}
             required
@@ -189,14 +218,16 @@ export function ContactFormBlock({
           label="Message"
           required
           error={errors.message}
-          description={`${values.message.length} of ${maxLength} characters`}
+          description={`${messageLength} of ${maxLength} characters`}
         >
           <Textarea
             id="contact-message"
             name="message"
             rows={6}
-            value={values.message}
-            onChange={(event) => update("message", event.target.value)}
+            onChange={(event) => {
+              setMessageLength(event.target.value.length);
+              clearError("message");
+            }}
             aria-invalid={errors.message ? true : undefined}
             aria-describedby={describedBy("message", "contact-message-description")}
             required
@@ -209,9 +240,8 @@ export function ContactFormBlock({
           </Alert>
         ) : null}
 
-        <Button type="submit" disabled={submitting} className="self-start">
-          {submitting ? <Spinner aria-hidden="true" size="sm" className="text-current" /> : null}
-          {submitting ? "Sending" : "Send message"}
+        <Button type="submit" loading={submitting} loadingText="Sending" className="self-start">
+          Send message
         </Button>
       </form>
     </section>

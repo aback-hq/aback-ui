@@ -14,6 +14,8 @@ export interface ProjectOptions {
   srcDir?: boolean;
   withConfig?: boolean;
   css?: string;
+  /** Files to add, or to write in place of the defaults. */
+  files?: Record<string, string>;
 }
 
 const CONFIG = {
@@ -64,6 +66,7 @@ export async function createProject(options: ProjectOptions = {}): Promise<Creat
     files["aback-ui.json"] = JSON.stringify(CONFIG, null, 2);
   }
   files[css] = '@import "tailwindcss";\n\n:root { color-scheme: light; }\n';
+  Object.assign(files, options.files);
 
   for (const [file, content] of Object.entries(files)) {
     const absolute = path.join(root, file);
@@ -133,6 +136,38 @@ export async function createRegistry(): Promise<CreatedRegistry> {
     registryDependencies: [path.join(dir, "utils.json")],
     docs: "https://abackui.com/docs/components/button",
   });
+  const returnFocus = {
+    name: "return-focus",
+    type: "registry:lib",
+    title: "Return focus",
+    files: [
+      {
+        path: "lib/return-focus.ts",
+        target: "lib/return-focus.ts",
+        content: 'import { cn } from "@/lib/utils";\n\nexport const focus = cn;\n',
+      },
+    ],
+    registryDependencies: [path.join(dir, "utils.json")],
+  };
+  const dialog = {
+    ...item("dialog"),
+    keywords: ["modal", "popup"],
+    files: [
+      {
+        path: "components/ui/dialog.tsx",
+        target: "components/ui/dialog.tsx",
+        content: [
+          'import { button } from "@/components/ui/button";',
+          'import { focus } from "@/lib/return-focus";',
+          'import { cn } from "@/lib/utils";',
+          "",
+          "export const dialog = [button, focus, cn];",
+          "",
+        ].join("\n"),
+      },
+    ],
+    registryDependencies: ["button", "return-focus", "utils"],
+  };
   const escape = {
     ...item("escape"),
     files: [
@@ -167,6 +202,8 @@ export async function createRegistry(): Promise<CreatedRegistry> {
     ["utils.json", utils],
     ["theme.json", theme],
     ["button.json", button],
+    ["return-focus.json", returnFocus],
+    ["dialog.json", dialog],
     ["sign-in.json", signIn],
     ["escape.json", escape],
     ["cyclic-a.json", cyclicA],
@@ -181,11 +218,12 @@ export async function createRegistry(): Promise<CreatedRegistry> {
     path.join(dir, "index.json"),
     JSON.stringify({
       name: "aback-ui",
-      items: [utils, theme, button, signIn].map((entry) => ({
+      items: [utils, theme, button, returnFocus, dialog, signIn].map((entry) => ({
         name: entry.name,
         type: entry.type,
         title: entry.title,
         description: "description" in entry ? entry.description : entry.title,
+        ...("keywords" in entry ? { keywords: entry.keywords } : {}),
       })),
     }),
     "utf8",

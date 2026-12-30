@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 @import "../../../packages/tokens/src/tokens.css";
 
 @source "../../../packages/ui/src";
@@ -137,8 +136,14 @@ html {
   }
 
   /* Shiki writes both themes' colours as variables on every token. */
+  /* The wrapper scrolls and draws the frame, also inside Prose, which styles
+     a bare pre as a code block of its own. */
   .docs-code .shiki {
+    margin: 0;
+    overflow: visible;
+    border: 0;
     background: transparent;
+    padding: 0;
     color: var(--foreground);
   }
 

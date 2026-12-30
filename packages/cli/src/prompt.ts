@@ -1,6 +1,8 @@
 import { createInterface } from "node:readline/promises";
 
 export interface Prompter {
+  /** False when nobody can answer, so `confirm` returns the default. */
+  interactive?: boolean;
   confirm(message: string, defaultValue?: boolean): Promise<boolean>;
 }
 
@@ -18,6 +20,7 @@ export function createPrompter(
   output: WritableOutput = process.stdout as WritableOutput,
 ): Prompter {
   return {
+    interactive: Boolean(input.isTTY),
     async confirm(message, defaultValue = false) {
       if (!input.isTTY) return defaultValue;
 

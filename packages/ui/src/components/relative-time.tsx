@@ -46,6 +46,9 @@ interface Clock {
 // component subscribes, and the timer stops with the last subscriber.
 const clocks = new Map<number, Clock>();
 
+/** How far behind the shared clock may run before a new reader moves it on. */
+const STALE_AFTER = 1_000;
+
 function clockFor(interval: number) {
   let clock = clocks.get(interval);
   if (!clock) {
@@ -53,6 +56,17 @@ function clockFor(interval: number) {
     clocks.set(interval, clock);
   }
   return clock;
+}
+
+/**
+ * The clock only moves on its interval, so something created since the last
+ * tick would be ahead of it and read as "in 1 minute". Bring it up to date
+ * when a timestamp appears or changes.
+ */
+function readClock(interval: number) {
+  const clock = clockFor(interval);
+  if (Date.now() - clock.now > STALE_AFTER) clock.now = Date.now();
+  return clock.now;
 }
 
 function subscribeClock(interval: number, listener: () => void) {
@@ -81,15 +95,38 @@ export interface RelativeTimeProps
   locale?: string;
   /** How often the text updates, in milliseconds. 0 renders once. */
   refreshInterval?: number;
-  /** Format of the server render and the hover title. */
+  /**
+   * Format of the server render and the hover title. Both name their time
+   * zone: UTC on the server, the visitor's own once the page is running.
+   */
   absoluteFormat?: Intl.DateTimeFormatOptions;
 }
 
 const DEFAULT_ABSOLUTE: Intl.DateTimeFormatOptions = {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "UTC",
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZoneName: "short",
 };
+
+// Node and the browser can disagree on which space goes before "PM", which is
+// enough to fail hydration, so every one becomes a plain space.
+function formatAbsolute(date: Date, locale: string | undefined, options: Intl.DateTimeFormatOptions) {
+  return new Intl.DateTimeFormat(locale, options).format(date).replace(/[\u202f\u00a0]/g, " ");
+}
+
+const noSubscribe = () => () => {};
+
+/** False during the server render and hydration, true from then on. */
+function useHydrated() {
+  return React.useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+}
 
 /**
  * A relative timestamp that is safe on cached and server-rendered pages. The
@@ -111,14 +148,19 @@ function RelativeTime({
   );
   const now = React.useSyncExternalStore<number | null>(
     subscribe,
-    () => clockFor(refreshInterval).now,
+    () => readClock(refreshInterval),
     () => null,
   );
 
   const value = toDate(date);
   if (Number.isNaN(value.getTime())) return null;
 
-  const absolute = new Intl.DateTimeFormat(locale ?? "en-US", absoluteFormat).format(value);
+  const absolute = formatAbsolute(
+    value,
+    // The server cannot know the visitor's language, so it uses a fixed one.
+    locale ?? (now === null ? "en-US" : undefined),
+    now === null ? { timeZone: "UTC", ...absoluteFormat } : absoluteFormat,
+  );
 
   return (
     <time
@@ -132,4 +174,53 @@ function RelativeTime({
   );
 }
 
-export { RelativeTime, formatRelativeTime };
+export interface LocalTimeProps extends Omit<React.ComponentProps<"time">, "dateTime" | "children"> {
+  /** The moment to show. Accepts a Date, an ISO string, or a timestamp. */
+  date: Date | string | number;
+  /** BCP 47 locale. Defaults to the browser's language once the page is running. */
+  locale?: string;
+  /** Any Intl options. Defaults to a date with the time, such as "Nov 12, 2026, 3:04 PM". */
+  format?: Intl.DateTimeFormatOptions;
+}
+
+const DEFAULT_LOCAL: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+};
+
+/**
+ * A date and time in the visitor's own zone and language, safe on cached and
+ * server-rendered pages. The server shows UTC and says so; the visitor's time
+ * replaces it after hydration, with the zone in the title.
+ */
+function LocalTime({ date, locale, format = DEFAULT_LOCAL, title, ...props }: LocalTimeProps) {
+  const hydrated = useHydrated();
+  const value = toDate(date);
+  if (Number.isNaN(value.getTime())) return null;
+
+  const showsTime = Boolean(format.hour ?? format.minute ?? format.timeStyle);
+  const text = hydrated
+    ? formatAbsolute(value, locale ?? navigator.language, format)
+    : `${formatAbsolute(value, locale ?? "en-US", { timeZone: "UTC", ...format })}${
+        showsTime && !format.timeZone && !format.timeZoneName ? " UTC" : ""
+      }`;
+
+  return (
+    <time
+      data-slot="local-time"
+      dateTime={value.toISOString()}
+      title={
+        title ??
+        (hydrated ? formatAbsolute(value, locale ?? navigator.language, { ...DEFAULT_ABSOLUTE, timeZone: format.timeZone }) : undefined)
+      }
+      {...props}
+    >
+      {text}
+    </time>
+  );
+}
+
+export { LocalTime, RelativeTime, formatRelativeTime, useHydrated };

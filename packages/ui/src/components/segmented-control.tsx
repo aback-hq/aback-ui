@@ -44,7 +44,7 @@ function SegmentedControl({
         data-full-width={fullWidth ? "" : undefined}
         orientation={orientation}
         className={cn(
-          "group/segmented gap-0.5 border border-input bg-muted/50 p-0.5",
+          "group/segmented gap-0.5 border border-input bg-muted/50 p-0.5 data-[orientation=vertical]:flex-col",
           fullWidth ? "flex w-full" : "inline-flex w-fit max-w-full",
           className,
         )}

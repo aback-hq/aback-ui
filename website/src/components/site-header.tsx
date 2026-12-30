@@ -20,7 +20,6 @@ import { Logo } from "@/components/logo";
 import { MobileNav } from "@/components/mobile-nav";
 import { SearchDialog } from "@/components/search-dialog";
 import { mainNav, site } from "@/data/site";
-import { searchItems } from "@/data/search";
 
 const NAV_ICONS: Record<string, Icon> = {
   "/docs": IconBook,
@@ -52,7 +51,7 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
-                aria-current={active ? "page" : undefined}
+                aria-current={active ? (pathname === link.href ? "page" : "true") : undefined}
                 className={cn(
                   // Icon and label in a 36px box, after the Aback PDF navbar: the
                   // current section is tinted as a whole instead of underlined.
@@ -74,7 +73,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1">
-          <SearchDialog items={searchItems} />
+          <SearchDialog />
           <span aria-hidden="true" className="mx-1.5 hidden h-5 w-px bg-border sm:block" />
           <Button variant="ghost" size="icon" className="hidden sm:inline-flex" asChild>
             <a

@@ -26,8 +26,10 @@ function RadioGroupItem({
     <RadioGroupPrimitive.Item
       data-slot="radio-group-item"
       className={cn(
-        "peer size-4 shrink-0 border border-input bg-background outline-none transition-colors",
-        "hover:border-foreground/40",
+        // The edge is all there is of an empty radio, so it keeps 3:1 against
+        // the page (WCAG 1.4.11). On touch screens the target grows around it.
+        "peer relative size-4 shrink-0 cursor-pointer border border-foreground/50 bg-background outline-none transition-colors",
+        "hover:border-foreground/70 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']",
         "focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "data-[state=checked]:border-primary data-[state=checked]:bg-primary",
@@ -38,9 +40,9 @@ function RadioGroupItem({
     >
       <RadioGroupPrimitive.Indicator
         data-slot="radio-group-indicator"
-        className="flex items-center justify-center"
+        className="flex size-full items-center justify-center"
       >
-        <span aria-hidden="true" className="size-1.5 bg-primary-foreground" />
+        <span aria-hidden="true" data-slot="radio-group-dot" className="size-1.5 bg-primary-foreground" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   );

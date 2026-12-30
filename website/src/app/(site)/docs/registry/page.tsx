@@ -8,6 +8,7 @@ import { DocsPage, DocsPageHeader, DocsSection, type TocItem } from "@/component
 import { Callout, GuidePager } from "@/components/docs-ui";
 import { blocks } from "@/data/blocks";
 import { components } from "@/data/component-catalog";
+import { ScrollRegion } from "@/components/scroll-region";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata("/docs/registry");
@@ -78,7 +79,7 @@ export default function RegistryPage() {
   ]
 }`}
           />
-          <div className="overflow-x-auto border border-border">
+          <ScrollRegion label="Registry item fields" className="border border-border">
             <table className="w-full text-sm">
               <tbody className="divide-y divide-border">
                 {[
@@ -95,7 +96,7 @@ export default function RegistryPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
           <p className="text-sm text-muted-foreground">
             Schemas:{" "}
             <a href="/schema/registry-item.json" className="font-medium text-link underline underline-offset-4">registry-item.json</a>,{" "}
@@ -158,7 +159,7 @@ export default function RegistryPage() {
           title="All items"
           description={`${items.length} components and blocks. Each name opens its JSON.`}
         >
-          <div className="overflow-x-auto border border-border">
+          <ScrollRegion label="Registry files" className="border border-border">
             <table className="w-full text-sm">
               <thead className="bg-muted/50">
                 <tr>
@@ -187,7 +188,7 @@ export default function RegistryPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
           <p className="text-sm text-muted-foreground">
             Prefer browsing with previews? See <Link href="/docs/components" className="font-medium text-link underline underline-offset-4">Components</Link>{" "}
             and <Link href="/docs/blocks" className="font-medium text-link underline underline-offset-4">Blocks</Link>.

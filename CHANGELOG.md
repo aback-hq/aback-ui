@@ -2,6 +2,84 @@
 
 All notable changes are recorded here. The project is pre-1.0; minor versions may include API changes with migration notes.
 
+## 0.8.0
+
+A full audit of the library, the command line, and the website against the Aback products that use them. It fixes the bugs the audit found, adds eight components that several products had each written for themselves, and gives the documentation focused examples, pictures, and a better search. Nothing is removed. Read "Upgrading" first if you copied components with the CLI.
+
+### Upgrading
+
+- **Copied components need the new theme file.** Overlay animations, chart colours, and the clearer dark highlight live in `styles/aback.css`. Run `npx aback-ui@latest diff theme` to see the change, then `npx aback-ui@latest add theme --overwrite`. With the old file everything still works, without the animations. The npm package needs nothing: update `@aback-ui/ui` and `@aback-ui/tokens` together.
+- **`tw-animate-css` is no longer needed.** Before, Dialog, Sheet, menus, and the other overlays only animated in projects that happened to install it. Remove it unless you use its classes yourself.
+- **`Combobox`'s trigger has the role `combobox`**, not `button`, so its value is read out with its label. Tests that find it by role need the new one.
+- **`Table`, `CodeBlock`, and `ScrollArea` are Tab stops only while they scroll.** Before, every table on a page added one. Pass `containerProps={{ tabIndex: 0 }}` to a Table to keep the old behaviour.
+- **`Pagination`'s Previous and Next stay buttons at the ends**, marked `aria-disabled`, so focus is not lost on the last page.
+- **`DropdownMenuLabel` is no longer in capitals.** Labels are often names or email addresses.
+- **`aback-ui init` needs React 19**, and `aback-ui doctor` fails without it. The components never worked on React 18; now the CLI says so.
+
+### Added
+
+- `Sidebar`: navigation for apps and documentation, with sections, collapsible groups that open for the current page, badges, a pinned footer, and an icon-only mode. The same tree works inside a Sheet on a phone.
+- `FilterChips`: one or several filters with counts, wrapping or on one scrolling row.
+- `FormDialog`: a dialog around a real form. It waits for an async `onSubmit`, shows what it throws, stays open on `false`, and can ask before unsaved text is lost.
+- `PasswordInput`: an input with a show and hide button that keeps the cursor where it was.
+- `FileList`: files with size, progress, errors, retry, remove, and reordering. Focus follows the row you move or the one after the row you remove.
+- `TaskProgress`: the state of a long job, with its stage, percentage, and cancel. Screen readers hear it every few seconds, not on every tick.
+- `LineChart` and `Sparkline`: lines over time, read with the arrow keys, with gaps for missing values and every number in a table.
+- `NavProgress`: a thin bar for slow route changes. Fast ones show nothing.
+- `Combobox`: several choices with `multiple`, `defaultValue`, groups, icons, a clear button, `loading`, and server results through `onSearchChange` and `shouldFilter`.
+- Single-component imports from the npm package: `import { Button } from "@aback-ui/ui/button"`.
+- `DialogBody` and `SheetBody`, the part that scrolls while the header and footer stay. `DialogContent` takes a `size`; `SheetContent` takes `padding="none"`; both take a `closeLabel`.
+- `TooltipProvider`, so a toolbar's tooltips share one delay. `LocalTime` shows a date in the visitor's own time zone without a hydration mismatch, and `useHydrated` is exported beside it.
+- `size` on `Input`, `Select`, and `Combobox`; `Button size="xl"`; `icon` on `Alert`; `size` and `actionsPlacement` on `PageHeader`; `name` on `AvatarFallback`, which writes the initials; `decorative` on `Spinner`; `numeric` on table cells; `controlPosition` on `Field`; `thumbLabels` on `Slider`; `paste` on `Dropzone`; `clearLabel`, `required`, and `resetOnSelect` on the date pickers; `labels` on `ShareButtons`; `linkComponent` on `Breadcrumbs`, `Pagination`, and `BarList`, for your router's link.
+- Theme tokens: `--sidebar`, `--chart-1` to `--chart-5`, `--shadow-card`, `--shadow-lift`, scrollbar colours, and the overlay animations.
+- Windows contrast themes keep their focus rings and selected states. They were invisible, because both are drawn with shadows and backgrounds that those themes remove.
+
+### Fixed in overlays
+
+- Dialog, Sheet, and Alert Dialog give focus back to whatever opened them when they are opened from state rather than a trigger, or from a menu item. It used to fall to the top of the page.
+- Submitting a form inside a dialog no longer submits the form the dialog was rendered in.
+- A highlighted menu row is visible in dark mode, where it was almost the same colour as the menu.
+- Long text in a dialog, popover, or select wraps or truncates instead of pushing the panel wider than a phone.
+
+### Fixed in forms
+
+- `Field` names radio groups, sliders, dropzones, and comboboxes, which an HTML label cannot.
+- `Slider` draws one thumb per value, so a range has two, and an `aria-label` reaches the thumb.
+- A range picker starts a new range after a finished one. The date pickers say the chosen date, and a date that cannot be cleared stays when it is pressed again.
+- Inputs use 16px text on touch screens, so iOS does not zoom the page. Checkbox and switch outlines pass 3:1.
+- A disabled or loading `Button asChild` cannot be clicked. A Dropzone with a `name` submits its files.
+- `Rating` clears at once and follows a form reset. An indeterminate checkbox shows a dash. `ToggleGroup` passes its size and variant to its items.
+- `SaveBar` announces a save when the form becomes clean a moment after the request ends.
+
+### Fixed elsewhere
+
+- `Countdown` starts on its full length and finishes on time. It was a second off at both ends.
+- `Progress` without a value shows a moving bar instead of an empty track.
+- `RelativeTime` no longer puts something new in the future, and the date pickers and times do not cause hydration mismatches.
+- `ThemeToggle` follows other tabs that clear their storage. `CopyButton`'s fallback works inside a dialog.
+- `SearchTrigger` accepts a ref without losing its shortcut, and ignores the shortcut while a dialog is open.
+- Blocks: `pricing` shows $9.50 rather than $10; `sign-in`, `newsletter`, and `contact-form` keep text that was typed before the page became interactive; `cookie-consent` closes where storage is blocked; `users-table` only says "Copied" when it did.
+- The npm package no longer ships source maps that point at files it does not contain.
+
+### Fixed in the command line
+
+- Imports in copied files follow the aliases in `aback-ui.json`. Projects with their own aliases got files that could not find each other.
+- `--dry-run=true` is a dry run. It used to write the files. A mistyped option stops the command instead of being ignored.
+- In a workspace, the package manager is read from the parent folder's lockfile or `packageManager` field. Installing on Windows starts the package manager through its shell.
+- `init` reads `tsconfig.app.json`, so Vite projects get their real alias, and finds a theme that is imported through another file.
+- `diff --all` compares what is installed, and Windows line endings no longer count as changes.
+- An unknown name gets a suggestion, and `list` finds items by their other names: `modal` is Dialog, `drawer` is Sheet.
+- npm dependencies in a registry item must be plain package names with an optional version. A mirror's item cannot add an option or a command.
+
+### Website
+
+- Component pages have focused examples, each with its own code, below the full one.
+- The catalogue shows a picture of every component, rendered from the component itself, and filters with counts. Block pictures have no empty space.
+- Search finds components by their other names and props, forgives a typo, shows recent pages, and loads its index only when it opens.
+- Every page has a Markdown copy: add `.md` to its address.
+- The sidebar groups fold, with the current one open.
+- While the site documents a version that npm does not have yet, it says so.
+
 ## 0.7.0 - November 2026
 
 Four new components for dashboards, settings, and destructive actions (`ColumnChart`, `BarList`, `ConfirmDialog`, `SaveBar`), joined card grids, and the stage and inverse surfaces from the Aback Sign hero as theme tokens. Nothing is removed or renamed. The one visible change on upgrade is `StatGrid joined`, whose cells now share single borders; see "Changed".

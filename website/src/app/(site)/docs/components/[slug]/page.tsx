@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { IconArrowRight, IconArrowUpRight, IconBraces, IconCheck } from "@tabler/icons-react";
 
 import {
-  Badge,
   Button,
   CopyButton,
   Kbd,
@@ -24,14 +23,16 @@ import { ApiTable } from "@/components/api-table";
 import { Code } from "@/components/code";
 import { ComponentPreview } from "@/components/component-preview";
 import { DocsPage, DocsPageHeader, DocsPager, DocsSection } from "@/components/docs-page";
+import { Callout } from "@/components/docs-ui";
 import { InlineText } from "@/components/inline-text";
 import { PackageCommand } from "@/components/package-command";
 import { componentDocs } from "@/data/component-docs";
 import { components, getComponent } from "@/data/component-catalog";
 import { products, productName, shownUsedIn } from "@/data/products";
-import { site } from "@/data/site";
+import { isReleased, site } from "@/data/site";
 import { exampleMap } from "@/examples";
-import { formatImport, readComponentExports, readExampleSource } from "@/lib/example-source";
+import { exampleVariants } from "@/examples/variants";
+import { formatImport, readComponentExports, readExampleSource, readVariantSource } from "@/lib/example-source";
 import { componentMarkdown } from "@/lib/llms";
 import { pageMetadata } from "@/lib/seo";
 
@@ -58,9 +59,10 @@ export default async function ComponentPage({ params }: PageProps) {
 
   if (!item || !doc || !Example) notFound();
 
-  const [source, exported] = await Promise.all([
+  const [source, exported, variantSources] = await Promise.all([
     readExampleSource(slug),
     readComponentExports(item.files),
+    Promise.all((exampleVariants[slug] ?? []).map((variant) => readVariantSource(slug, variant.id))),
   ]);
   const cliImport = exported ? formatImport(exported.names, exported.module) : null;
   const packageImport = exported ? formatImport(exported.names, "@aback-ui/ui") : null;
@@ -68,16 +70,26 @@ export default async function ComponentPage({ params }: PageProps) {
   const previous = index > 0 ? components[index - 1] : undefined;
   const next = index < components.length - 1 ? components[index + 1] : undefined;
   const usedIn = shownUsedIn(item.meta?.usedIn);
-  const installArgs = `${site.cli} add ${item.name}`;
+  // Until the release, the CLI on npm does not carry a new component, but it
+  // can install one from the registry this site hosts.
+  const upcoming = !isReleased && item.meta?.since === site.version;
+  const installArgs = `${site.cli} add ${item.name}${upcoming ? ` --registry ${site.registry}` : ""}`;
+  const variants = exampleVariants[slug] ?? [];
   const dependencies = item.dependencies ?? [];
 
   const toc = [
     { id: "installation", title: "Installation" },
     { id: "usage", title: "Usage" },
+    ...(variants.length
+      ? [
+          { id: "examples", title: "Examples" },
+          ...variants.map((variant) => ({ id: `example-${variant.id}`, title: variant.title, depth: 2 as const })),
+        ]
+      : []),
     { id: "api", title: "API reference" },
     { id: "accessibility", title: "Accessibility" },
     ...(doc.keyboard?.length ? [{ id: "keyboard", title: "Keyboard", depth: 2 as const }] : []),
-    { id: "used-in", title: "Used in production" },
+    ...(usedIn.length ? [{ id: "used-in", title: "Used in production" }] : []),
     ...(doc.related.length ? [{ id: "related", title: "Related" }] : []),
   ];
 
@@ -100,13 +112,11 @@ export default async function ComponentPage({ params }: PageProps) {
           <a
             href="#used-in"
             title={usedIn.map((product) => productName(product)).join(", ")}
-            className="inline-flex items-center gap-1.5 border border-border px-2.5 py-0.5 text-xs font-semibold leading-4 text-foreground outline-none transition-colors hover:border-primary-300 hover:text-link focus-visible:ring-2 focus-visible:ring-focus-ring dark:hover:border-primary-700"
+            className="inline-flex min-h-6 items-center gap-1.5 border border-border px-2.5 text-xs font-semibold leading-4 text-foreground outline-none transition-colors hover:border-primary-300 hover:text-link focus-visible:ring-2 focus-visible:ring-focus-ring dark:hover:border-primary-700"
           >
             Used in {usedIn.length} Aback {usedIn.length === 1 ? "product" : "products"}
           </a>
-        ) : (
-          <Badge variant="outline">New shared pattern</Badge>
-        )}
+        ) : null}
         <span className="flex flex-wrap items-center gap-2 lg:ml-auto">
           <CopyButton
             value={componentMarkdown(item.name)}
@@ -126,6 +136,16 @@ export default async function ComponentPage({ params }: PageProps) {
       </DocsPageHeader>
 
       <div className="mt-10 flex flex-col gap-16">
+        {upcoming ? (
+          <Callout type="note" title={`New in ${site.version}`} className="-mb-6">
+            {item.title} is not in the npm release yet. The command below installs it from this site&apos;s registry;
+            the npm package gets it with {site.version}.
+          </Callout>
+        ) : null}
+        <section aria-labelledby="example">
+          <h2 id="example" className="sr-only">
+            Example
+          </h2>
         <ComponentPreview
           label={`${item.title} example`}
           preview={<Example />}
@@ -137,6 +157,7 @@ export default async function ComponentPage({ params }: PageProps) {
             )
           }
         />
+        </section>
 
         <DocsSection
           id="installation"
@@ -228,6 +249,27 @@ export default async function ComponentPage({ params }: PageProps) {
           )}
         </DocsSection>
 
+        {variants.length ? (
+          <DocsSection id="examples" title="Examples" description="One task each. Every example is live, and its code works as it is.">
+            <div className="flex flex-col gap-12">
+              {variants.map((variant, variantIndex) => (
+                <section key={variant.id} aria-labelledby={`example-${variant.id}`} className="flex min-w-0 flex-col gap-1">
+                  <h3 id={`example-${variant.id}`} className="scroll-mt-20 text-base font-semibold text-foreground">
+                    {variant.title}
+                  </h3>
+                  <p className="max-w-[68ch] text-sm leading-relaxed text-muted-foreground">{variant.description}</p>
+                  <ComponentPreview
+                    compact
+                    label={`${variant.title} example`}
+                    preview={<variant.Component />}
+                    code={<Code code={variantSources[variantIndex] ?? ""} language="tsx" collapseAfter={28} />}
+                  />
+                </section>
+              ))}
+            </div>
+          </DocsSection>
+        ) : null}
+
         <DocsSection
           id="api"
           title="API reference"
@@ -306,40 +348,35 @@ export default async function ComponentPage({ params }: PageProps) {
           ) : null}
         </DocsSection>
 
+        {usedIn.length ? (
         <DocsSection
           id="used-in"
           title="Used in production"
           description="The Aback products whose interfaces shaped this component."
         >
-          {usedIn.length ? (
-            <ul className="grid-joined grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {products
-                .filter((product) => usedIn.includes(product.slug))
-                .map((product) => (
-                  <li key={product.slug}>
-                    <a
-                      href={product.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex h-full flex-col gap-1.5 border border-border bg-card p-4 outline-none transition-colors duration-200 hover:border-primary-300 focus-visible:ring-2 focus-visible:ring-focus-ring dark:hover:border-primary-700"
-                    >
-                      <span className="flex items-center justify-between gap-2 text-sm font-semibold text-foreground group-hover:text-link">
-                        {product.name}
-                        <IconArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground group-hover:text-link" />
-                      </span>
-                      <span className="text-xs leading-relaxed text-muted-foreground">{product.tagline}</span>
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-            </ul>
-          ) : (
-            <p className="border border-dashed border-border p-4 text-sm leading-relaxed text-muted-foreground">
-              This component is new in Aback UI. It has not shipped in an Aback product yet, so no
-              production use is claimed.
-            </p>
-          )}
+          <ul className="grid-joined grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            {products
+              .filter((product) => usedIn.includes(product.slug))
+              .map((product) => (
+                <li key={product.slug}>
+                  <a
+                    href={product.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex h-full flex-col gap-1.5 border border-border bg-card p-4 outline-none transition-colors duration-200 hover:border-primary-300 focus-visible:ring-2 focus-visible:ring-focus-ring dark:hover:border-primary-700"
+                  >
+                    <span className="flex items-center justify-between gap-2 text-sm font-semibold text-foreground group-hover:text-link">
+                      {product.name}
+                      <IconArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground group-hover:text-link" />
+                    </span>
+                    <span className="text-xs leading-relaxed text-muted-foreground">{product.tagline}</span>
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+          </ul>
         </DocsSection>
+        ) : null}
 
         {doc.related.length ? (
           <DocsSection id="related" title="Related">

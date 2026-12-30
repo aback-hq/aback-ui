@@ -65,9 +65,18 @@ function SearchTrigger({
   size = "default",
   className,
   type = "button",
+  ref: forwardedRef,
   ...props
 }: SearchTriggerProps) {
   const ref = React.useRef<HTMLButtonElement>(null);
+  const setRef = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      ref.current = node;
+      if (typeof forwardedRef === "function") return forwardedRef(node);
+      if (forwardedRef) forwardedRef.current = node;
+    },
+    [forwardedRef],
+  );
   const platform = usePlatform();
   const key = shortcut ? shortcut.toLowerCase() : null;
 
@@ -77,7 +86,8 @@ function SearchTrigger({
       if (event.defaultPrevented || event.altKey || event.shiftKey) return;
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== key) return;
       const button = ref.current;
-      if (!button || button.disabled) return;
+      // A modal hides the rest of the page; search should not open over it.
+      if (!button || button.disabled || button.closest('[aria-hidden="true"], [inert]')) return;
       // The first trigger on the page takes the shortcut; the rest see it handled.
       event.preventDefault();
       button.click();
@@ -90,7 +100,7 @@ function SearchTrigger({
 
   return (
     <button
-      ref={ref}
+      ref={setRef}
       type={type}
       data-slot="search-trigger"
       data-size={size}

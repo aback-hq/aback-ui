@@ -6,6 +6,8 @@ import { cn } from "../lib/utils";
 /** The attributes Field hands to the control so the label, hint, and error all reach it. */
 export interface FieldControlProps {
   id: string;
+  /** The label's id. A `<label>` alone cannot name a radio group, a slider, or a file drop area. */
+  "aria-labelledby"?: string;
   "aria-describedby"?: string;
   "aria-invalid"?: true;
   "aria-required"?: true;
@@ -25,6 +27,8 @@ export interface FieldProps extends Omit<React.ComponentProps<"div">, "children"
   action?: React.ReactNode;
   /** `horizontal` puts the control beside its label, for a checkbox or a switch. */
   orientation?: "vertical" | "horizontal";
+  /** In a horizontal field, `end` puts the control on the right, for a row of settings switches. */
+  controlPosition?: "start" | "end";
   /**
    * The control. Pass a function when the control is wrapped, such as an input
    * inside an InputGroup, and spread the argument onto the control itself.
@@ -34,6 +38,8 @@ export interface FieldProps extends Omit<React.ComponentProps<"div">, "children"
 
 type ControlElementProps = {
   id?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
   "aria-describedby"?: string;
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   "aria-required"?: React.AriaAttributes["aria-required"];
@@ -62,6 +68,7 @@ function Field({
   required,
   action,
   orientation = "vertical",
+  controlPosition = "start",
   className,
   children,
   ...props
@@ -71,9 +78,11 @@ function Field({
   const id = htmlFor ?? element?.props.id ?? generatedId;
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
+  const labelId = `${id}-label`;
 
   const control: FieldControlProps = {
     id,
+    "aria-labelledby": labelId,
     "aria-describedby": joinIds(description ? descriptionId : null, error ? errorId : null),
     "aria-invalid": error ? true : undefined,
     "aria-required": required ? true : undefined,
@@ -87,6 +96,8 @@ function Field({
     // fills in what is missing, and adds its ids to an existing description.
     content = React.cloneElement(element, {
       id,
+      "aria-labelledby":
+        element.props["aria-labelledby"] ?? (element.props["aria-label"] ? undefined : labelId),
       "aria-describedby": joinIds(element.props["aria-describedby"], control["aria-describedby"]),
       "aria-invalid": element.props["aria-invalid"] ?? control["aria-invalid"],
       "aria-required": element.props["aria-required"] ?? control["aria-required"],
@@ -99,9 +110,10 @@ function Field({
 
   const labelElement = (
     <label
+      id={labelId}
       htmlFor={id}
       className={cn(
-        "flex items-center gap-1 text-sm font-medium text-foreground",
+        "flex min-w-0 items-center gap-1 text-sm font-medium break-words text-foreground",
         horizontal ? "leading-5" : "leading-none",
       )}
     >
@@ -127,7 +139,7 @@ function Field({
       className="flex items-start gap-1.5 text-xs font-medium leading-relaxed text-danger"
     >
       <IconAlertCircle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-      {error}
+      <span className="min-w-0 break-words">{error}</span>
     </p>
   ) : null;
 
@@ -136,11 +148,12 @@ function Field({
       <div
         data-slot="field"
         data-orientation="horizontal"
-        className={cn("flex items-start gap-2.5", className)}
+        data-control-position={controlPosition}
+        className={cn("flex items-start", controlPosition === "end" ? "gap-4" : "gap-2.5", className)}
         {...props}
       >
         {/* One text line tall, so a checkbox or switch centres on the label. */}
-        <div data-slot="field-control" className="flex h-5 shrink-0 items-center">
+        <div data-slot="field-control" className={cn("flex h-5 shrink-0 items-center", controlPosition === "end" && "order-last")}>
           {content}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">

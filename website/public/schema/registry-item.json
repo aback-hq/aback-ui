@@ -17,6 +17,11 @@
     },
     "title": { "type": "string" },
     "description": { "type": "string" },
+    "keywords": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Other names for the same thing, used by search and by the CLI's suggestions."
+    },
     "author": { "type": "string" },
     "dependencies": {
       "type": "array",
@@ -35,7 +40,8 @@
       "type": "object",
       "properties": {
         "status": { "enum": ["experimental", "beta", "stable", "deprecated"] },
-        "usedIn": { "type": "array", "items": { "type": "string" } }
+        "usedIn": { "type": "array", "items": { "type": "string" } },
+        "since": { "type": "string", "description": "The version the item first shipped in." }
       }
     },
     "files": {

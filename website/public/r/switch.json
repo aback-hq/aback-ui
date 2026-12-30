@@ -4,6 +4,10 @@
   "type": "registry:ui",
   "title": "Switch",
   "description": "A binary toggle with switch semantics.",
+  "keywords": [
+    "toggle",
+    "on off"
+  ],
   "dependencies": [
     "radix-ui"
   ],
@@ -14,20 +18,10 @@
     "Forms"
   ],
   "docs": "https://abackui.com/docs/components/switch",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch",
-      "aback-chess",
-      "aback-pdf",
-      "aback-images",
-      "aback-sign"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/switch.tsx",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Switch as SwitchPrimitive } from \"radix-ui\";\n\nimport { cn } from \"@/lib/utils\";\n\nfunction Switch({\n  className,\n  ...props\n}: React.ComponentProps<typeof SwitchPrimitive.Root>) {\n  return (\n    <SwitchPrimitive.Root\n      data-slot=\"switch\"\n      className={cn(\n        \"peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center border border-transparent bg-input p-0.5 outline-none transition-colors duration-200\",\n        \"focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background\",\n        \"disabled:cursor-not-allowed disabled:opacity-50\",\n        \"data-[state=checked]:bg-primary\",\n        className,\n      )}\n      {...props}\n    >\n      <SwitchPrimitive.Thumb\n        data-slot=\"switch-thumb\"\n        className={cn(\n          \"pointer-events-none block size-4 bg-background shadow-xs transition-transform duration-200\",\n          \"data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0\",\n        )}\n      />\n    </SwitchPrimitive.Root>\n  );\n}\n\nexport { Switch };\n",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Switch as SwitchPrimitive } from \"radix-ui\";\n\nimport { cn } from \"@/lib/utils\";\n\nfunction Switch({\n  className,\n  ...props\n}: React.ComponentProps<typeof SwitchPrimitive.Root>) {\n  return (\n    <SwitchPrimitive.Root\n      data-slot=\"switch\"\n      className={cn(\n        // The off track keeps 3:1 against the page (WCAG 1.4.11). On touch\n        // screens the target grows around it.\n        \"peer relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center border border-transparent bg-muted-foreground/70 p-0.5 outline-none transition-colors duration-200\",\n        \"pointer-coarse:after:absolute pointer-coarse:after:-inset-2 pointer-coarse:after:content-['']\",\n        \"focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background\",\n        \"disabled:cursor-not-allowed disabled:opacity-50\",\n        \"data-[state=checked]:bg-primary\",\n        className,\n      )}\n      {...props}\n    >\n      <SwitchPrimitive.Thumb\n        data-slot=\"switch-thumb\"\n        className={cn(\n          \"pointer-events-none block size-4 bg-background shadow-xs transition-transform duration-200\",\n          \"data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0 rtl:data-[state=checked]:-translate-x-4\",\n        )}\n      />\n    </SwitchPrimitive.Root>\n  );\n}\n\nexport { Switch };\n",
       "type": "registry:ui",
       "target": "components/ui/switch.tsx"
     }

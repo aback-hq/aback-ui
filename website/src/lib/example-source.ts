@@ -10,6 +10,16 @@ export async function readExampleSource(slug: string) {
   }
 }
 
+/** One of a component's further examples, from src/examples/variants. */
+export async function readVariantSource(slug: string, id: string) {
+  const file = path.join(process.cwd(), "src", "examples", "variants", slug, `${id}.tsx`);
+  try {
+    return await readFile(file, "utf8");
+  } catch {
+    return null;
+  }
+}
+
 export async function readBlockSource(slug: string) {
   // Block source lives with the registry, outside the website.
   const file = path.join(process.cwd(), "..", "registry", "blocks", `${slug}.tsx`);

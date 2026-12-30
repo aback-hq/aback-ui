@@ -36,7 +36,7 @@ function CardTitle({
   return (
     <Comp
       data-slot="card-title"
-      className={cn("font-semibold leading-none tracking-tight", className)}
+      className={cn("min-w-0 font-semibold leading-snug tracking-tight break-words", className)}
       {...props}
     />
   );

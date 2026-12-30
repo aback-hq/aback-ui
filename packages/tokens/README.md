@@ -7,7 +7,7 @@ The Aback theme: semantic color roles, the Aback Blue ramp, square geometry, bas
 @import "@aback-ui/tokens/tokens.css";
 ```
 
-The file contains an `@theme inline` map, a `:root` block for light, and a `.dark` block for dark. Components read semantic utilities such as `bg-card`, `text-muted-foreground`, `text-link`, `bg-brand-fill`, and `ring-focus-ring`.
+The file contains an `@theme inline` map, a `:root` block for light, and a `.dark` block for dark. It also carries the overlay animations and the forced-colours rules, so there is no animation package to add. Components read semantic utilities such as `bg-card`, `text-muted-foreground`, `text-link`, `bg-brand-fill`, and `ring-focus-ring`.
 
 ## Rules
 

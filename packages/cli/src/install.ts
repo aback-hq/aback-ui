@@ -3,11 +3,15 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { ensureDirectory, existsPath } from "./config.js";
+import { normalizeNewlines, projectContent } from "./imports.js";
 import type { Logger } from "./logger.js";
+import { commandLine, isPackageSpec } from "./packages.js";
 import { relativeImport, resolveTargetPath, toPosix } from "./paths.js";
 import type { Prompter } from "./prompt.js";
+import { findTheme } from "./stylesheet.js";
 import type {
   FileWriteResult,
+  ImportAliases,
   InstallDirs,
   OverwriteMode,
   PackageManager,
@@ -18,6 +22,7 @@ export interface WriteOptions {
   items: RegistryItem[];
   projectRoot: string;
   dirs: InstallDirs;
+  aliases: ImportAliases;
   overwrite?: OverwriteMode;
   dryRun?: boolean;
   log: Logger;
@@ -27,72 +32,75 @@ export interface WriteOptions {
 /**
  * Write every registry file into the project. Existing files are kept unless
  * the caller explicitly allows overwriting, so a local edit is never lost
- * silently.
+ * silently. A dry run takes the same decisions and reports them instead.
  */
 export async function writeItemFiles({
   items,
   projectRoot,
   dirs,
+  aliases,
   overwrite = "prompt",
   dryRun = false,
   log,
   prompt,
 }: WriteOptions): Promise<FileWriteResult[]> {
+  // Resolve every target first: one that escapes the project must stop the
+  // install before any other file is written.
+  const files = items.flatMap((item) =>
+    item.files.map((file) => ({
+      item: item.name,
+      absolutePath: resolveTargetPath(file.target ?? file.path, dirs, projectRoot),
+      content: projectContent(file, aliases),
+    })),
+  );
+
   const results: FileWriteResult[] = [];
+  for (const { item, absolutePath, content } of files) {
+    const target = toPosix(path.relative(projectRoot, absolutePath));
+    const existing = (await existsPath(absolutePath)) ? await readFile(absolutePath, "utf8") : null;
+    const existed = existing !== null;
+    const record = (status: FileWriteResult["status"]) => {
+      results.push({ item, target, absolutePath, status, existed });
+    };
 
-  for (const item of items) {
-    for (const file of item.files) {
-      const target = file.target ?? file.path;
-      const absolutePath = resolveTargetPath(target, dirs, projectRoot);
-      const display = toPosix(path.relative(projectRoot, absolutePath));
-
-      let existing: string | null = null;
-      if (await existsPath(absolutePath)) {
-        existing = await readFile(absolutePath, "utf8");
-      }
-
-      if (existing === file.content) {
-        results.push({ item: item.name, target: display, absolutePath, status: "unchanged" });
-        continue;
-      }
-
-      if (existing !== null) {
-        if (dryRun) {
-          log.warn(`${display} already exists; a real run would ask before replacing it.`);
-          results.push({ item: item.name, target: display, absolutePath, status: "skipped" });
-          continue;
-        }
-
-        if (overwrite === "never") {
-          log.warn(`Kept existing ${display}.`);
-          results.push({ item: item.name, target: display, absolutePath, status: "skipped" });
-          continue;
-        }
-
-        if (overwrite === "prompt") {
-          const confirmed = await prompt.confirm(
-            `${display} already exists. Replace it with the registry version?`,
-            false,
-          );
-          if (!confirmed) {
-            log.warn(`Kept existing ${display}.`);
-            results.push({ item: item.name, target: display, absolutePath, status: "skipped" });
-            continue;
-          }
-        }
-      }
-
-      if (dryRun) {
-        log.info(`Would write ${display}`);
-        results.push({ item: item.name, target: display, absolutePath, status: "written" });
-        continue;
-      }
-
-      await ensureDirectory(path.dirname(absolutePath));
-      await writeFile(absolutePath, file.content, "utf8");
-      log.success(`Wrote ${display}`);
-      results.push({ item: item.name, target: display, absolutePath, status: "written" });
+    if (existed && normalizeNewlines(existing) === normalizeNewlines(content)) {
+      record("unchanged");
+      continue;
     }
+
+    if (existed && overwrite !== "always") {
+      // With nobody to answer, the prompt takes its default and keeps the file.
+      const asks = overwrite === "prompt" && prompt.interactive !== false;
+      if (dryRun) {
+        log.warn(
+          asks
+            ? `${target} already exists. A real run would ask before replacing it.`
+            : `Would keep existing ${target}.`,
+        );
+        record(asks ? "undecided" : "skipped");
+        continue;
+      }
+      const replace =
+        overwrite === "prompt" &&
+        (await prompt.confirm(
+          `${target} already exists. Replace it with the registry version?`,
+          false,
+        ));
+      if (!replace) {
+        log.warn(`Kept existing ${target}.`);
+        record("skipped");
+        continue;
+      }
+    }
+
+    if (dryRun) {
+      log.info(`Would ${existed ? "replace" : "write"} ${target}`);
+    } else {
+      await ensureDirectory(path.dirname(absolutePath));
+      await writeFile(absolutePath, content, "utf8");
+      log.success(`${existed ? "Replaced" : "Wrote"} ${target}`);
+    }
+    record("written");
   }
 
   return results;
@@ -121,11 +129,26 @@ export function dependencyCommand(
   }
 }
 
+/**
+ * How to start a package manager on a platform. On Windows npm, pnpm, and Yarn
+ * are `.cmd` files, which Node only runs through a shell. The shell gets one
+ * finished command line, and every package in it has to match the allow list
+ * in packages.ts, so a registry item cannot add a command of its own.
+ */
+export function spawnCommand(
+  { command, args }: DependencyCommand,
+  platform: NodeJS.Platform = process.platform,
+): DependencyCommand & { shell: boolean } {
+  return platform === "win32"
+    ? { command: commandLine(command, args), args: [], shell: true }
+    : { command, args, shell: false };
+}
+
 type CommandRunner = (
   command: string,
   args: string[],
-  options: { cwd: string; stdio: "inherit" },
-) => { status: number | null };
+  options: { cwd: string; stdio: "inherit"; shell: boolean },
+) => { status: number | null; error?: Error };
 
 export interface InstallDependenciesOptions {
   cwd: string;
@@ -136,6 +159,7 @@ export interface InstallDependenciesOptions {
   dryRun?: boolean;
   log: Logger;
   runner?: CommandRunner;
+  platform?: NodeJS.Platform;
 }
 
 export async function installDependencies({
@@ -147,7 +171,13 @@ export async function installDependencies({
   dryRun = false,
   log,
   runner = spawnSync,
+  platform = process.platform,
 }: InstallDependenciesOptions): Promise<void> {
+  const invalid = [...dependencies, ...devDependencies].find((name) => !isPackageSpec(name));
+  if (invalid !== undefined) {
+    throw new Error(`Refusing to install ${JSON.stringify(invalid)}: not an npm package name.`);
+  }
+
   const groups: Array<{ packages: string[]; dev: boolean }> = [
     { packages: [...new Set(dependencies)].sort(), dev: false },
     { packages: [...new Set(devDependencies)].sort(), dev: true },
@@ -155,16 +185,22 @@ export async function installDependencies({
 
   for (const group of groups) {
     if (group.packages.length === 0) continue;
-    const { command, args } = dependencyCommand(packageManager, group.packages, group.dev);
-    const printable = `${command} ${args.join(" ")}`;
+    const install = dependencyCommand(packageManager, group.packages, group.dev);
+    const printable = commandLine(install.command, install.args);
 
     if (noInstall || dryRun) {
-      log.info(`Install dependencies with: ${printable}`);
+      log.info(`${noInstall ? "Install dependencies with" : "Would run"}: ${printable}`);
       continue;
     }
 
     log.step(`Installing ${group.packages.length} package(s) with ${packageManager}`);
-    const result = runner(command, args, { cwd, stdio: "inherit" });
+    const { command, args, shell } = spawnCommand(install, platform);
+    const result = runner(command, args, { cwd, stdio: "inherit", shell });
+    if (result.error) {
+      throw new Error(
+        `Could not start ${packageManager} (${result.error.message}). Install the packages yourself with: ${printable}`,
+      );
+    }
     if (result.status !== 0) {
       throw new Error(
         `Dependency installation failed (${printable}). Run it manually to see the full output.`,
@@ -194,7 +230,7 @@ export async function ensureThemeImport({
 
   const content = await readFile(cssFile, "utf8");
   const specifier = relativeImport(cssFile, themeFile);
-  if (content.includes(specifier) || content.includes("aback.css")) return "present";
+  if (await findTheme(cssFile)) return "present";
 
   const importLine = `@import "${specifier}";`;
   const tailwind = /^[ \t]*@import\s+["']tailwindcss(?:\/[^"']*)?["'];?[^\n]*\n?/m.exec(content);
@@ -202,7 +238,8 @@ export async function ensureThemeImport({
   let next: string;
   if (tailwind) {
     const index = tailwind.index + tailwind[0].length;
-    next = `${content.slice(0, index)}${importLine}\n${content.slice(index)}`;
+    const before = content.slice(0, index);
+    next = `${before}${before.endsWith("\n") ? "" : "\n"}${importLine}\n${content.slice(index)}`;
   } else {
     next = `${importLine}\n${content}`;
   }

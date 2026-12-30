@@ -6,6 +6,8 @@ export interface PaginationLabels {
   previous?: string;
   next?: string;
   navigation?: string;
+  /** The accessible name of a page number. Defaults to "Go to page 3". */
+  page?: (page: number) => string;
 }
 
 export interface PaginationProps extends Omit<React.ComponentProps<"nav">, "onChange"> {
@@ -14,6 +16,11 @@ export interface PaginationProps extends Omit<React.ComponentProps<"nav">, "onCh
   onPageChange?: (page: number) => void;
   /** Render links instead of buttons. Use this for server-rendered pages. */
   hrefFor?: (page: number) => string;
+  /**
+   * The component for links, such as your router's `Link`, so moving between
+   * pages does not reload the app. It receives `href`. Defaults to `<a>`.
+   */
+  linkComponent?: React.ElementType<{ href: string }>;
   siblingCount?: number;
   labels?: PaginationLabels;
 }
@@ -61,6 +68,7 @@ function Pagination({
   pageCount,
   onPageChange,
   hrefFor,
+  linkComponent: Link = "a",
   siblingCount = 1,
   labels,
   className,
@@ -70,48 +78,44 @@ function Pagination({
   const current = Math.min(Math.max(1, page), total);
   const items = getPageItems(current, total, siblingCount);
 
+  const pageLabel = labels?.page ?? ((target: number) => `Go to page ${target}`);
+
+  // The current page and a spent Previous or Next stay focusable buttons that
+  // do nothing. Swapping the pressed button for plain text would drop focus to
+  // the top of the page after every change.
   function renderItem(target: number, label: React.ReactNode, key: string, disabled = false) {
     const isCurrent = target === current;
-
-    if (isCurrent) {
-      return (
-        <span
-          key={key}
-          aria-current="page"
-          className={cn(base, "border-primary bg-primary text-primary-foreground")}
-        >
-          {label}
-        </span>
-      );
-    }
-
-    if (disabled) {
-      return (
-        <span
-          key={key}
-          aria-disabled="true"
-          className={cn(base, "border-border text-muted-foreground opacity-50")}
-        >
-          {label}
-        </span>
-      );
-    }
-
-    const common = {
-      "aria-label": typeof label === "string" ? label : `Go to page ${label}`,
-      className: cn(base, "border-border bg-background text-foreground hover:bg-muted"),
+    const inert = isCurrent || disabled;
+    const attributes = {
+      "aria-current": isCurrent ? ("page" as const) : undefined,
+      "aria-disabled": disabled || undefined,
+      "aria-label": typeof label === "string" || isCurrent ? undefined : pageLabel(target),
+      className: cn(
+        base,
+        isCurrent
+          ? "cursor-default border-primary bg-primary text-primary-foreground"
+          : disabled
+            ? "cursor-not-allowed border-border text-muted-foreground opacity-50"
+            : "border-border bg-background text-foreground hover:bg-muted",
+      ),
     };
 
-    if (hrefFor) {
+    if (hrefFor && !disabled) {
       return (
-        <a key={key} href={hrefFor(target)} {...common}>
+        <Link key={key} href={hrefFor(target)} {...attributes}>
           {label}
-        </a>
+        </Link>
       );
     }
-
+    if (hrefFor) {
+      return (
+        <span key={key} {...attributes}>
+          {label}
+        </span>
+      );
+    }
     return (
-      <button key={key} type="button" onClick={() => onPageChange?.(target)} {...common}>
+      <button key={key} type="button" onClick={inert ? undefined : () => onPageChange?.(target)} {...attributes}>
         {label}
       </button>
     );

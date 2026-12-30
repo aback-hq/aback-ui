@@ -4,6 +4,11 @@
   "type": "registry:ui",
   "title": "Collapsible",
   "description": "A single disclosure region for optional or advanced content.",
+  "keywords": [
+    "disclosure",
+    "show more",
+    "expand"
+  ],
   "dependencies": [
     "radix-ui"
   ],

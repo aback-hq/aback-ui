@@ -62,7 +62,7 @@ function DescriptionListTerm({ mono = false, className, ...props }: DescriptionL
     <dt
       data-slot="description-list-term"
       className={cn(
-        "min-w-[4.5rem] text-muted-foreground",
+        "min-w-[4.5rem] max-w-full break-words text-muted-foreground",
         mono && "font-mono text-xs",
         className,
       )}
@@ -80,7 +80,7 @@ function DescriptionListDetails({ tone = "neutral", className, ...props }: Descr
   return (
     <dd
       data-slot="description-list-details"
-      className={cn("text-right tabular-nums break-words", toneText[tone], className)}
+      className={cn("min-w-0 max-w-full text-right tabular-nums break-words", toneText[tone], className)}
       {...props}
     />
   );

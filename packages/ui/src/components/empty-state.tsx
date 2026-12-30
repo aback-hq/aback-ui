@@ -22,7 +22,7 @@ function EmptyState({
     <div
       data-slot="empty-state"
       className={cn(
-        "flex flex-col items-center justify-center gap-3 border border-border bg-muted/10 p-12 text-center",
+        "flex flex-col items-center justify-center gap-3 border border-border bg-muted/10 px-6 py-12 text-center break-words sm:px-12",
         className,
       )}
       {...props}
@@ -30,7 +30,7 @@ function EmptyState({
       <div className="flex size-12 items-center justify-center text-muted-foreground/40 [&_svg]:size-8">
         {icon ?? <IconInbox aria-hidden="true" />}
       </div>
-      <p className="text-base font-semibold text-foreground">{title}</p>
+      <p className="max-w-full text-base font-semibold text-foreground">{title}</p>
       {description ? (
         <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
           {description}

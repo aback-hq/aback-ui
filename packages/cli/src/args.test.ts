@@ -21,7 +21,37 @@ describe("parseArgs", () => {
   it("supports short aliases and reports unknown options", () => {
     const args = parseArgs(["init", "-y", "--nonsense"]);
     expect(flagBoolean(args, "yes")).toBe(true);
-    expect(args.unknown).toEqual(["--nonsense"]);
+    expect(args.problems).toEqual(["Unknown option --nonsense."]);
+  });
+
+  it("reads =true and =false on an on or off option", () => {
+    expect(flagBoolean(parseArgs(["add", "button", "--dry-run=true"]), "dry-run")).toBe(true);
+    expect(flagBoolean(parseArgs(["add", "button", "--dry-run=false"]), "dry-run")).toBe(false);
+    expect(parseArgs(["add", "button", "--dry-run=maybe"]).problems).toEqual([
+      "--dry-run is on or off. Use --dry-run, --dry-run=true, or --dry-run=false.",
+    ]);
+  });
+
+  it("never lets an unknown option take the argument after it", () => {
+    const args = parseArgs(["add", "skeleton", "--dryrun", "badge"]);
+    expect(args.positionals).toEqual(["skeleton", "badge"]);
+    expect(args.problems).toEqual(["Unknown option --dryrun. Did you mean --dry-run?"]);
+  });
+
+  it("suggests the option for one typo, a missing dash, or a cut-off name", () => {
+    const problem = (option: string) => parseArgs(["add", option]).problems[0];
+    expect(problem("--overwrit")).toContain("Did you mean --overwrite?");
+    expect(problem("--registy=http://x/r")).toContain("Did you mean --registry?");
+    expect(problem("-cwd")).toContain("Did you mean --cwd?");
+    expect(problem("-x")).toBe("Unknown option -x.");
+  });
+
+  it("asks for the value an option needs", () => {
+    const message = "--cwd needs a value: --cwd <dir>.";
+    expect(parseArgs(["add", "button", "--cwd"]).problems).toEqual([message]);
+    expect(parseArgs(["add", "button", "--cwd", "--yes"]).problems).toEqual([message]);
+    // An unset shell variable must not fall back to the current directory.
+    expect(parseArgs(["add", "button", "--cwd="]).problems).toEqual([message]);
   });
 
   it("treats everything after -- as positionals", () => {

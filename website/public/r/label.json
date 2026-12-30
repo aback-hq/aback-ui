@@ -4,6 +4,9 @@
   "type": "registry:ui",
   "title": "Label",
   "description": "An accessible form label with peer-disabled styling.",
+  "keywords": [
+    "form label"
+  ],
   "registryDependencies": [
     "https://abackui.com/r/utils.json"
   ],
@@ -11,14 +14,6 @@
     "Forms"
   ],
   "docs": "https://abackui.com/docs/components/label",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch",
-      "aback-pdf",
-      "aback-images"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/label.tsx",

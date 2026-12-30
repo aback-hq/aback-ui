@@ -3,7 +3,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { RegistryFetch, RegistryIndex, RegistryItem } from "./types.js";
+import { isPackageSpec } from "./packages.js";
+import { didYouMean, suggestItems } from "./suggest.js";
+import type { AbackConfig, RegistryFetch, RegistryIndex, RegistryItem } from "./types.js";
 
 /**
  * The canonical address of the Aback UI registry. Item files reference each
@@ -25,12 +27,43 @@ export function bundledRegistry(): string | null {
 export function defaultRegistry(): string {
   return bundledRegistry() ?? DEFAULT_REGISTRY;
 }
+
+const REGISTRY_TEMPLATE = /\/?\{name\}\.json$/;
+
+/**
+ * The registry a project installs from. The standard "@aback" entry means
+ * the registry bundled with this CLI; any other template is a mirror or a
+ * self-hosted copy and is used as written.
+ */
+export function registryBaseFromConfig(config: Pick<AbackConfig, "registries">): string {
+  const template = config.registries?.["@aback"];
+  if (!template) return defaultRegistry();
+  const base = template.replace(REGISTRY_TEMPLATE, "");
+  return base === DEFAULT_REGISTRY ? defaultRegistry() : base;
+}
+
 const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export class RegistryError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "RegistryError";
+  }
+}
+
+/** The name cannot be a registry item, whatever the registry holds. */
+class InvalidNameError extends RegistryError {
+  constructor(readonly itemName: string) {
+    super(
+      `Invalid item name "${itemName}". Use a lowercase kebab-case name, a URL, or @scope/name.`,
+    );
+  }
+}
+
+/** The registry answered, and it has no such file. */
+class NotFoundError extends RegistryError {
+  constructor(target: string) {
+    super(`Registry item not found: ${target}`);
   }
 }
 
@@ -50,6 +83,33 @@ function isUrl(value: string): boolean {
 
 function isLocalBase(base: string): boolean {
   return !isUrl(base);
+}
+
+export interface ProjectRegistryOptions {
+  /** The `--registry` option. */
+  registry?: string;
+  /** Where a local file named on the command line is looked up. */
+  cwd?: string;
+  projectRoot?: string;
+  config?: AbackConfig | null;
+  fetchImpl?: RegistryFetch;
+}
+
+/**
+ * The registry client every command uses: `--registry` first, then
+ * ABACK_UI_REGISTRY, then the project's aback-ui.json, then the bundled copy.
+ */
+export function createRegistryClient(options: ProjectRegistryOptions): RegistryClient {
+  const { config, projectRoot } = options;
+  let configured = config ? registryBaseFromConfig(config) : defaultRegistry();
+  if (projectRoot && isLocalBase(configured)) configured = path.resolve(projectRoot, configured);
+
+  return new RegistryClient({
+    registry: options.registry || process.env.ABACK_UI_REGISTRY || configured,
+    cwd: options.cwd,
+    registries: config?.registries,
+    fetchImpl: options.fetchImpl,
+  });
 }
 
 export class RegistryClient {
@@ -82,11 +142,27 @@ export class RegistryClient {
   }
 
   async item(specifier: string): Promise<RegistryItem> {
-    const { target, label } = this.resolveSpecifier(specifier);
+    let resolved: { target: string; label: string };
+    try {
+      resolved = this.resolveSpecifier(specifier);
+    } catch (error) {
+      throw error instanceof InvalidNameError
+        ? await this.unknownItem(error.itemName, error)
+        : error;
+    }
+    const { target, label } = resolved;
     const cached = this.items.get(label);
     if (cached) return cached;
 
-    const raw = await this.readJson(target);
+    let raw: unknown;
+    try {
+      raw = await this.readJson(target);
+    } catch (error) {
+      if (error instanceof NotFoundError && NAME_PATTERN.test(label)) {
+        throw await this.unknownItem(label);
+      }
+      throw error;
+    }
     const item = validateItem(raw, label);
     this.items.set(item.name, item);
     this.items.set(label, item);
@@ -120,6 +196,24 @@ export class RegistryClient {
     return ordered;
   }
 
+  /**
+   * The error for a name this registry does not have, with the items it was
+   * probably meant to be. With none to offer, `fallback` says it better.
+   */
+  private async unknownItem(name: string, fallback?: RegistryError): Promise<RegistryError> {
+    let suggestions: string[] = [];
+    try {
+      const { items } = await this.index();
+      suggestions = suggestItems(name, items.filter((item) => item.name !== name));
+    } catch {
+      // A registry without an index can still say that the name is unknown.
+    }
+    if (fallback && suggestions.length === 0) return fallback;
+    return new RegistryError(
+      `No item named "${name}".${didYouMean(suggestions)} Run aback-ui list to see everything.`,
+    );
+  }
+
   private resolveSpecifier(specifier: string): { target: string; label: string } {
     const trimmed = specifier.trim();
     if (!trimmed) throw new RegistryError("Empty registry item name.");
@@ -140,6 +234,11 @@ export class RegistryClient {
       const scope = trimmed.slice(0, separator);
       const name = trimmed.slice(separator + 1);
       const template = this.registries[scope];
+      // Whatever registry is active is "@aback": the bundled copy, the mirror
+      // in aback-ui.json, or the one --registry names.
+      if (scope === "@aback" && (!template || REGISTRY_TEMPLATE.test(template))) {
+        return this.resolveName(name);
+      }
       if (!template) {
         throw new RegistryError(
           `Unknown registry alias "${scope}". Add it to aback-ui.json under "registries".`,
@@ -154,12 +253,11 @@ export class RegistryClient {
       if (existsSync(file)) return { target: file, label: trimmed };
     }
 
-    const name = trimmed.replace(/\.json$/, "");
-    if (!NAME_PATTERN.test(name)) {
-      throw new RegistryError(
-        `Invalid item name "${specifier}". Use a lowercase kebab-case name, a URL, or @scope/name.`,
-      );
-    }
+    return this.resolveName(trimmed.replace(/\.json$/, ""));
+  }
+
+  private resolveName(name: string): { target: string; label: string } {
+    if (!NAME_PATTERN.test(name)) throw new InvalidNameError(name);
 
     if (isLocalBase(this.base)) {
       return { target: path.join(this.base, `${name}.json`), label: name };
@@ -205,11 +303,8 @@ export class RegistryClient {
         throw new RegistryError(`Could not reach ${target}: ${(error as Error).message}`);
       }
       if (!response.ok) {
-        throw new RegistryError(
-          response.status === 404
-            ? `Registry item not found: ${target}`
-            : `Registry request failed (${response.status}): ${target}`,
-        );
+        if (response.status === 404) throw new NotFoundError(target);
+        throw new RegistryError(`Registry request failed (${response.status}): ${target}`);
       }
       try {
         return await response.json();
@@ -219,7 +314,7 @@ export class RegistryClient {
     }
 
     if (!existsSync(target)) {
-      throw new RegistryError(`Registry item not found: ${target}`);
+      throw new NotFoundError(target);
     }
     try {
       return JSON.parse(await readFile(target, "utf8"));
@@ -245,6 +340,13 @@ export function validateItem(raw: unknown, source: string): RegistryItem {
     if (!file || typeof file.content !== "string" || typeof file.target !== "string") {
       throw new RegistryError(
         `Registry item "${item.name}" has a file without string content and target.`,
+      );
+    }
+  }
+  for (const dependencies of [item.dependencies ?? [], item.devDependencies ?? []]) {
+    if (!Array.isArray(dependencies) || !dependencies.every(isPackageSpec)) {
+      throw new RegistryError(
+        `Registry item "${item.name}" has an invalid npm dependency in ${JSON.stringify(dependencies)}.`,
       );
     }
   }

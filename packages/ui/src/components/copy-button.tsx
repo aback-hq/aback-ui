@@ -22,10 +22,15 @@ async function copyToClipboard(value: string): Promise<void> {
   textarea.setAttribute("readonly", "");
   textarea.style.position = "fixed";
   textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
+  // Inside a modal the textarea has to join it, or its focus trap takes the
+  // selection back before the copy happens.
+  const active = document.activeElement;
+  const host = active?.closest('[role="dialog"], [role="alertdialog"]') ?? document.body;
+  host.appendChild(textarea);
   textarea.select();
   const copied = document.execCommand("copy");
-  document.body.removeChild(textarea);
+  textarea.remove();
+  if (active instanceof HTMLElement) active.focus();
   if (!copied) throw new Error("Copy failed");
 }
 
@@ -123,7 +128,7 @@ function CopyButton({
         {showLabel ? <span>{currentLabel}</span> : null}
       </Button>
       <span role="status" aria-live="polite" className="sr-only">
-        {state === "copied" ? `${copiedLabel} to clipboard` : state === "error" ? errorLabel : ""}
+        {state === "copied" ? copiedLabel : state === "error" ? errorLabel : ""}
       </span>
     </>
   );

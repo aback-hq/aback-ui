@@ -4,6 +4,12 @@
   "type": "registry:ui",
   "title": "Status Indicator",
   "description": "A square status mark and a word, where the mark's shape carries the state as well as its colour.",
+  "keywords": [
+    "dot",
+    "online",
+    "presence",
+    "health"
+  ],
   "dependencies": [],
   "registryDependencies": [
     "https://abackui.com/r/utils.json"
@@ -12,11 +18,6 @@
     "Data Display"
   ],
   "docs": "https://abackui.com/docs/components/status-indicator",
-  "meta": {
-    "usedIn": [
-      "aback-group"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/status-indicator.tsx",

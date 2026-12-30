@@ -43,7 +43,8 @@ const TARGET_PREFIXES = [
  * Map a registry `target` to a file inside the consumer project.
  *
  * `components/ui/button.tsx` -> the configured ui alias,
- * `lib/utils.ts` -> the configured lib alias,
+ * `lib/utils.ts` -> the configured utils alias,
+ * `lib/return-focus.ts` -> the configured lib alias,
  * `~/styles/aback.css` -> the project styles directory.
  */
 export function resolveTargetPath(
@@ -59,6 +60,9 @@ export function resolveTargetPath(
   if (normalized.split("/").includes("..")) {
     throw new PathSafetyError(`Refusing install target "${target}": path traversal segment.`);
   }
+
+  // `aliases.utils` can name another module than `aliases.lib` holds.
+  if (normalized === "lib/utils.ts") return dirs.utils;
 
   for (const prefix of TARGET_PREFIXES) {
     if (normalized === prefix) {

@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -23,7 +24,11 @@ export interface SignInValues {
 }
 
 export interface SignInBlockProps {
-  onSubmit?: (values: SignInValues) => void;
+  /**
+   * Call your auth client. Return a message to show it as an error, such as
+   * "That email and password do not match."
+   */
+  onSubmit?: (values: SignInValues) => void | string | Promise<void | string>;
   signUpHref?: string;
   forgotHref?: string;
   title?: string;
@@ -41,13 +46,29 @@ export function SignInBlock({
   title = "Sign in",
   description = "Use the email you signed up with to continue to your workspace.",
 }: SignInBlockProps) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSubmit?.({ email, password, remember });
+    if (pending) return;
+    // Read from the form, not from state: a password manager can fill it in
+    // before the page is interactive, and state would never hear about it.
+    const data = new FormData(event.currentTarget);
+    setError(null);
+    setPending(true);
+    try {
+      const message = await onSubmit?.({
+        email: String(data.get("email") ?? "").trim(),
+        password: String(data.get("password") ?? ""),
+        remember: data.has("remember"),
+      });
+      if (message) setError(message);
+    } catch {
+      setError("Sign-in did not work. Try again in a moment.");
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -77,8 +98,6 @@ export function SignInBlock({
                 autoComplete="email"
                 inputMode="email"
                 placeholder="you@company.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
                 required
               />
             </Field>
@@ -89,8 +108,6 @@ export function SignInBlock({
                 name="password"
                 type="password"
                 autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
                 required
               />
             </Field>
@@ -100,8 +117,7 @@ export function SignInBlock({
                 <Checkbox
                   id="sign-in-remember"
                   name="remember"
-                  checked={remember}
-                  onCheckedChange={(checked) => setRemember(checked === true)}
+                  defaultChecked
                 />
                 <Label htmlFor="sign-in-remember" className="font-normal">
                   Remember me
@@ -115,7 +131,13 @@ export function SignInBlock({
               </a>
             </div>
 
-            <Button type="submit" className="w-full">
+            {error ? (
+              <Alert variant="destructive" role="alert" icon>
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            ) : null}
+
+            <Button type="submit" className="w-full" loading={pending} loadingText="Signing in">
               Sign in
             </Button>
           </form>

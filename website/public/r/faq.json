@@ -4,6 +4,11 @@
   "type": "registry:block",
   "title": "FAQ",
   "description": "Questions in an accordion with indexable closed answers and optional FAQPage structured data.",
+  "keywords": [
+    "questions",
+    "answers",
+    "help"
+  ],
   "registryDependencies": [
     "https://abackui.com/r/accordion.json",
     "https://abackui.com/r/section-heading.json"
@@ -12,15 +17,6 @@
     "Marketing"
   ],
   "docs": "https://abackui.com/docs/blocks/faq",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch",
-      "aback-group",
-      "aback-pdf",
-      "aback-images"
-    ]
-  },
   "files": [
     {
       "path": "components/blocks/faq.tsx",

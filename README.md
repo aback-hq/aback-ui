@@ -2,7 +2,7 @@
 
 **The building blocks for serious applications.**
 
-Aback UI is the shared interface foundation for Aback Group products and an open-source React component library for everyone else: 73 accessible components, 17 page blocks, one set of design tokens, and its own CLI. Most components started as a pattern in a shipping Aback product: [Aback Tools](https://abacktools.com), [Aback Launch](https://abacklaunch.com), [Aback Group](https://aback.group), [Aback Chess](https://abackchess.com), [Aback PDF](https://abackpdf.com), [Aback Images](https://abackimages.com), or [Aback Jobs](https://abackjobs.com).
+Aback UI is the shared interface foundation for Aback Group products and an open-source React component library for everyone else: 81 accessible components, 17 page blocks, one set of design tokens, and its own CLI. Most components started as a pattern in a shipping Aback product: [Aback Tools](https://abacktools.com), [Aback Launch](https://abacklaunch.com), [Aback Group](https://aback.group), [Aback Chess](https://abackchess.com), [Aback PDF](https://abackpdf.com), [Aback Images](https://abackimages.com), or [Aback Jobs](https://abackjobs.com).
 
 - **Documentation:** [abackui.com](https://abackui.com)
 - **Versioning:** semver. Before 1.0 a minor release can change an API; the changelog says what to do.

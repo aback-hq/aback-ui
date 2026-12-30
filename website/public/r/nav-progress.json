@@ -1,0 +1,33 @@
+{
+  "$schema": "https://abackui.com/schema/registry-item.json",
+  "name": "nav-progress",
+  "type": "registry:ui",
+  "title": "Nav Progress",
+  "description": "A thin bar along the top of the window while the next page loads, shown only when it is slow.",
+  "keywords": [
+    "route progress",
+    "page loading bar",
+    "top loader",
+    "navigation progress",
+    "nprogress"
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "https://abackui.com/r/utils.json"
+  ],
+  "categories": [
+    "Navigation"
+  ],
+  "docs": "https://abackui.com/docs/components/nav-progress",
+  "meta": {
+    "since": "0.8.0"
+  },
+  "files": [
+    {
+      "path": "components/ui/nav-progress.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\n/** The bar fills, then fades. Matches the transition on the bar below. */\nconst FINISH_MS = 500;\n/** How long the bar has been showing before a screen reader hears about it. */\nconst ANNOUNCE_AFTER_MS = 1000;\n/** Two frames, so there is always a drawn start for the bar to ease from. */\nconst MIN_DELAY_MS = 32;\n\ntype Phase = \"idle\" | \"running\" | \"slow\" | \"done\";\n\n// Slower and slower toward 90%, because nobody knows how long is left.\nconst runningClass =\n  \"scale-x-90 transition-[scale] duration-[10s] ease-[cubic-bezier(0.08,0.8,0.2,1)] motion-reduce:scale-x-100 motion-reduce:opacity-60 motion-reduce:transition-none\";\n\nconst barClass: Record<Phase, string> = {\n  idle: \"scale-x-0 opacity-0\",\n  running: runningClass,\n  slow: runningClass,\n  done: \"scale-x-100 opacity-0 [transition:scale_200ms_ease-out,opacity_300ms_ease-in_200ms] motion-reduce:transition-none\",\n};\n\nexport interface NavProgressProps extends Omit<React.ComponentProps<\"div\">, \"children\"> {\n  /** A page is loading. Pass your router's own pending state. */\n  active: boolean;\n  /** Milliseconds to wait before the bar shows, so a quick page change shows nothing. */\n  delay?: number;\n  /** Names the bar, and is announced once when a page is slow to load. */\n  label?: string;\n}\n\n/**\n * A thin bar along the top of the window while the next page loads. It does\n * not know about your router: pass `active` from it. The bar waits a moment\n * before it shows, eases toward 90%, then fills and fades when the page is in.\n * Under reduced motion it stands still.\n */\nfunction NavProgress({\n  active,\n  delay = 150,\n  label = \"Loading page\",\n  className,\n  ...props\n}: NavProgressProps) {\n  const [phase, setPhase] = React.useState<Phase>(\"idle\");\n  const [wasActive, setWasActive] = React.useState(active);\n  const loading = phase === \"running\" || phase === \"slow\";\n\n  // Derived during render, not in an effect. A new page always starts the bar\n  // from the left, even while the last one is still fading.\n  if (active !== wasActive) {\n    setWasActive(active);\n    setPhase(!active && loading ? \"done\" : \"idle\");\n  }\n\n  // One timer at a time: each phase knows what comes next and when.\n  React.useEffect(() => {\n    let next: Phase;\n    let wait: number;\n    if (phase === \"idle\" && active) [next, wait] = [\"running\", Math.max(delay, MIN_DELAY_MS)];\n    else if (phase === \"running\") [next, wait] = [\"slow\", ANNOUNCE_AFTER_MS];\n    else if (phase === \"done\") [next, wait] = [\"idle\", FINISH_MS];\n    else return;\n    const timer = setTimeout(() => setPhase(next), wait);\n    return () => clearTimeout(timer);\n  }, [active, delay, phase]);\n\n  return (\n    <div\n      data-slot=\"nav-progress\"\n      data-state={phase === \"slow\" ? \"running\" : phase}\n      className={cn(\n        \"pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top,0px)] z-[100] h-0.5 print:hidden\",\n        className,\n      )}\n      {...props}\n    >\n      {/* No value: how much is left is not known, and the bar does not claim to. */}\n      <div\n        {...(loading ? { role: \"progressbar\", \"aria-label\": label } : { \"aria-hidden\": true })}\n        className=\"h-full overflow-hidden\"\n      >\n        <div\n          data-slot=\"nav-progress-bar\"\n          className={cn(\n            \"h-full origin-left bg-primary forced-color-adjust-none forced-colors:bg-[Highlight] rtl:origin-right\",\n            barClass[phase],\n          )}\n        />\n      </div>\n      {/* Only a slow page is worth interrupting for. The new page announces itself. */}\n      <span role=\"status\" className=\"sr-only\">\n        {phase === \"slow\" ? label : \"\"}\n      </span>\n    </div>\n  );\n}\n\nexport { NavProgress };\n",
+      "type": "registry:ui",
+      "target": "components/ui/nav-progress.tsx"
+    }
+  ]
+}

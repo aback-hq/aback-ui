@@ -3,167 +3,111 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { cn } from "@aback-ui/ui";
+import { Sidebar, SidebarContent, SidebarGroup, SidebarItem, SidebarSection } from "@aback-ui/ui";
 
-import { blocks } from "@/data/blocks";
-import { componentGroups } from "@/data/component-catalog";
+import { blockNav, componentNav, type RegistryNavItem } from "@/data/registry-nav.generated";
 import { guideNav, type NavSection } from "@/data/site";
 
-const componentCount = componentGroups.reduce((count, group) => count + group.items.length, 0);
+/** Items under their category, with the categories in the order the catalogue shows them. */
+function byCategory(items: RegistryNavItem[], order: string[]) {
+  return order
+    .map((category) => ({ category, items: items.filter((item) => item.category === category) }))
+    .filter((group) => group.items.length > 0);
+}
 
-function NavLink({
-  href,
-  active,
-  onNavigate,
-  children,
-  count,
-}: {
-  href: string;
-  active: boolean;
-  onNavigate?: () => void;
-  children: React.ReactNode;
-  count?: number;
-}) {
+const componentGroups = byCategory(componentNav, [
+  "Foundation",
+  "Layout",
+  "Forms",
+  "Feedback",
+  "Overlays",
+  "Navigation",
+  "Data Display",
+  "Application",
+]);
+const blockGroups = byCategory(blockNav, ["Application", "Marketing", "Site"]);
+
+function Guides({ section, pathname }: { section: NavSection; pathname: string }) {
   return (
-    <Link
-      href={href}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "flex items-center justify-between gap-2 px-3 py-1.5 text-sm transition-colors duration-150",
-        "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
-        active
-          ? "bg-brand-wash font-medium text-link"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground",
-      )}
-    >
-      <span className="truncate">{children}</span>
-      {count !== undefined ? (
-        <span className={cn("text-xs tabular-nums", active ? "text-link" : "text-muted-foreground")}>{count}</span>
-      ) : null}
-    </Link>
+    <SidebarSection title={section.title}>
+      {section.items.map((item) => (
+        <SidebarItem key={item.href} href={item.href} active={pathname === item.href}>
+          {item.title}
+        </SidebarItem>
+      ))}
+    </SidebarSection>
   );
 }
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-foreground">
-      {children}
-    </p>
-  );
-}
-
-function GuideSection({
-  section,
+function Catalogue({
+  title,
+  all,
+  base,
+  groups,
   pathname,
-  onNavigate,
 }: {
-  section: NavSection;
+  title: string;
+  all: string;
+  base: string;
+  groups: ReturnType<typeof byCategory>;
   pathname: string;
-  onNavigate?: () => void;
 }) {
   return (
-    <div>
-      <SectionTitle>{section.title}</SectionTitle>
-      <ul className="flex flex-col gap-px">
-        {section.items.map((item) => (
-          <li key={item.href}>
-            <NavLink href={item.href} active={pathname === item.href} onNavigate={onNavigate}>
-              {item.title}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <SidebarSection title={title}>
+      <SidebarItem href={base} active={pathname === base}>
+        {all}
+      </SidebarItem>
+      {groups.map((group) => (
+        <SidebarGroup key={group.category} label={group.category} count={group.items.length}>
+          {group.items.map((item) => {
+            const href = `${base}/${item.name}`;
+            return (
+              <SidebarItem key={item.name} href={href} active={pathname === href}>
+                {item.title}
+              </SidebarItem>
+            );
+          })}
+        </SidebarGroup>
+      ))}
+    </SidebarSection>
   );
 }
 
 /**
- * Every documentation destination, grouped the way the sidebar and the
- * mobile drawer show it. One tree, so the two can never disagree.
+ * Every documentation destination, in the library's own Sidebar. The desktop
+ * column and the phone drawer render this one tree, so they never disagree.
  */
-export function DocsNavTree({ onNavigate }: { onNavigate?: () => void }) {
+export function DocsNav({
+  label,
+  onNavigate,
+  children,
+}: {
+  label: string;
+  onNavigate?: () => void;
+  /** Shown above the tree, and scrolls with it. */
+  children?: React.ReactNode;
+}) {
   const pathname = usePathname();
 
   return (
-    <div className="flex flex-col gap-7">
-      {guideNav.slice(0, 2).map((section) => (
-        <GuideSection key={section.title} section={section} pathname={pathname} onNavigate={onNavigate} />
-      ))}
-
-      <div>
-        <SectionTitle>Components</SectionTitle>
-        <ul className="flex flex-col gap-px">
-          <li>
-            <NavLink
-              href="/docs/components"
-              active={pathname === "/docs/components"}
-              onNavigate={onNavigate}
-              count={componentCount}
-            >
-              All components
-            </NavLink>
-          </li>
-        </ul>
-        {componentGroups.map((group) => (
-          <div key={group.category} className="mt-4">
-            <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">{group.category}</p>
-            <ul className="flex flex-col gap-px border-l border-separator ml-3">
-              {group.items.map((item) => {
-                const href = `/docs/components/${item.name}`;
-                return (
-                  <li key={item.name} className="-ml-px">
-                    <Link
-                      href={href}
-                      onClick={onNavigate}
-                      aria-current={pathname === href ? "page" : undefined}
-                      className={cn(
-                        "block border-l py-1.5 pl-3 pr-3 text-sm transition-colors duration-150",
-                        "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring",
-                        pathname === href
-                          ? "border-primary-500 bg-brand-wash font-medium text-link"
-                          : "border-transparent text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-                      )}
-                    >
-                      {item.title}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+    <Sidebar variant="plain" aria-label={label} linkComponent={Link} onNavigate={onNavigate} className="w-full">
+      <SidebarContent className="px-0 [scrollbar-width:thin]">
+        {children}
+        {guideNav.slice(0, 2).map((section) => (
+          <Guides key={section.title} section={section} pathname={pathname} />
         ))}
-      </div>
-
-      <div>
-        <SectionTitle>Blocks</SectionTitle>
-        <ul className="flex flex-col gap-px">
-          <li>
-            <NavLink
-              href="/docs/blocks"
-              active={pathname === "/docs/blocks"}
-              onNavigate={onNavigate}
-              count={blocks.length}
-            >
-              All blocks
-            </NavLink>
-          </li>
-          {blocks.map((block) => {
-            const href = `/docs/blocks/${block.name}`;
-            return (
-              <li key={block.name}>
-                <NavLink href={href} active={pathname === href} onNavigate={onNavigate}>
-                  {block.title}
-                </NavLink>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      {guideNav.slice(2).map((section) => (
-        <GuideSection key={section.title} section={section} pathname={pathname} onNavigate={onNavigate} />
-      ))}
-    </div>
+        <Catalogue
+          title="Components"
+          all="All components"
+          base="/docs/components"
+          groups={componentGroups}
+          pathname={pathname}
+        />
+        <Catalogue title="Blocks" all="All blocks" base="/docs/blocks" groups={blockGroups} pathname={pathname} />
+        {guideNav.slice(2).map((section) => (
+          <Guides key={section.title} section={section} pathname={pathname} />
+        ))}
+      </SidebarContent>
+    </Sidebar>
   );
 }

@@ -8,9 +8,11 @@ import { cn } from "../lib/utils";
 const buttonVariants = cva(
   [
     "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap text-sm font-medium",
-    "outline-none transition-[color,background-color,border-color,transform,opacity] duration-200",
+    "outline-none transition-[color,background-color,border-color,scale,opacity] duration-200",
     "focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    "disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
+    "disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] motion-reduce:active:scale-100",
+    // A link cannot be `disabled`, so a disabled Button asChild is marked instead.
+    "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
     // While loading the button stays focusable, so the busy state is announced
     // and focus is not dropped. The icon the button already had makes way for
     // the spinner, so the label does not shift.
@@ -21,15 +23,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default: // Mixed with the text colour, so the label keeps its contrast on hover in both themes.
+          "bg-primary text-primary-foreground hover:bg-[color-mix(in_oklab,var(--primary)_86%,var(--foreground))]",
         brand:
           "bg-brand-fill text-on-brand-fill hover:bg-link-hover dark:hover:bg-primary-300",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground hover:bg-[color-mix(in_oklab,var(--destructive)_86%,var(--foreground))]",
         outline:
-          "border border-input bg-background text-foreground shadow-xs hover:bg-muted",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "text-foreground hover:bg-muted",
+          "border border-input bg-background text-foreground shadow-xs hover:bg-muted dark:hover:bg-accent",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_92%,var(--foreground))]",
+        ghost: "text-foreground hover:bg-muted dark:hover:bg-accent",
         link: "text-link underline-offset-4 hover:text-link-hover hover:underline",
       },
       size: {
@@ -37,6 +41,7 @@ const buttonVariants = cva(
         sm: "h-8 gap-1.5 px-3",
         default: "h-9 px-4 has-[>svg]:px-3",
         lg: "h-10 px-6",
+        xl: "h-12 px-7 text-base",
         icon: "size-9",
         "icon-sm": "size-8",
         "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
@@ -71,15 +76,18 @@ function Button({
   asChild = false,
   loading = false,
   loadingText,
-  onClick,
+  disabled,
+  onClickCapture,
   children,
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button";
+  const blocked = loading || (asChild && disabled);
   const spinner = loading ? (
     <IconLoader2 data-slot="button-spinner" aria-hidden="true" className="animate-spin" />
   ) : null;
 
+  // On the way down, so it also comes before a handler on the child itself.
   function ignoreClick(event: React.MouseEvent<HTMLButtonElement>) {
     // Also stops a submit button from submitting its form a second time.
     event.preventDefault();
@@ -93,10 +101,11 @@ function Button({
       data-size={size}
       data-loading={loading ? "" : undefined}
       aria-busy={loading || undefined}
-      aria-disabled={loading || undefined}
+      aria-disabled={blocked || undefined}
+      {...(asChild ? { "data-disabled": disabled ? "" : undefined } : { disabled })}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
-      onClick={loading ? ignoreClick : onClick}
+      onClickCapture={blocked ? ignoreClick : onClickCapture}
     >
       {spinner}
       {asChild ? (

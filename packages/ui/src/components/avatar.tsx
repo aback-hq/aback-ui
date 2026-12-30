@@ -47,10 +47,26 @@ function AvatarImage({
   );
 }
 
-function AvatarFallback({
-  className,
-  ...props
-}: React.ComponentProps<typeof AvatarPrimitive.Fallback>) {
+/**
+ * Up to two initials: "Aditi Rao" is AR, "Prince" is P, and an email address
+ * uses the part before the @.
+ */
+function getInitials(name: string) {
+  const words = (name.includes("@") ? name.split("@")[0]!.replace(/[._+-]+/g, " ") : name)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const picked = words.length > 1 ? [words[0]!, words[words.length - 1]!] : words;
+  // Spread by code point, so an accented or non-Latin first letter stays whole.
+  return picked.map((word) => [...word][0]?.toLocaleUpperCase() ?? "").join("");
+}
+
+export interface AvatarFallbackProps extends React.ComponentProps<typeof AvatarPrimitive.Fallback> {
+  /** Shows this person's initials. Leave it out to pass your own children. */
+  name?: string;
+}
+
+function AvatarFallback({ name, className, children, ...props }: AvatarFallbackProps) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
@@ -59,7 +75,9 @@ function AvatarFallback({
         className,
       )}
       {...props}
-    />
+    >
+      {children ?? (name ? getInitials(name) : null)}
+    </AvatarPrimitive.Fallback>
   );
 }
 
@@ -116,4 +134,4 @@ function AvatarGroup({
   );
 }
 
-export { Avatar, AvatarImage, AvatarFallback, AvatarGroup };
+export { Avatar, AvatarImage, AvatarFallback, AvatarGroup, getInitials };

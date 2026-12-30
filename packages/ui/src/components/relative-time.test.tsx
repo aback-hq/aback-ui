@@ -41,7 +41,27 @@ describe("RelativeTime", () => {
 
     const time = screen.getByText("3 hours ago");
     expect(time.tagName).toBe("TIME");
-    expect(time).toHaveAttribute("title", "Oct 25, 2026, 9:00 AM");
+    // The title is in the visitor's zone, and says which one that is.
+    const expected = new Intl.DateTimeFormat("en", {
+      year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+    })
+      .format(NOW - 3 * 3_600_000)
+      .replace(/[\u202f\u00a0]/g, " ");
+    expect(time).toHaveAttribute("title", expected);
+  });
+
+  it("does not put something new in the future because its clock is behind", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+    const { rerender } = render(<RelativeTime date={NOW - 60_000} locale="en" />);
+    vi.setSystemTime(NOW + 50_000);
+    rerender(
+      <>
+        <RelativeTime date={NOW - 60_000} locale="en" />
+        <RelativeTime date={NOW + 50_000} locale="en" data-testid="new" />
+      </>,
+    );
+    expect(screen.getByTestId("new")).toHaveTextContent("now");
   });
 
   it("updates on the refresh interval", () => {

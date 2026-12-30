@@ -4,6 +4,11 @@
   "type": "registry:ui",
   "title": "Tooltip",
   "description": "A short label for icon-only or ambiguous controls.",
+  "keywords": [
+    "hint",
+    "title",
+    "help"
+  ],
   "dependencies": [
     "radix-ui"
   ],
@@ -14,16 +19,10 @@
     "Overlays"
   ],
   "docs": "https://abackui.com/docs/components/tooltip",
-  "meta": {
-    "usedIn": [
-      "aback-chess",
-      "aback-images"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/tooltip.tsx",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Tooltip as TooltipPrimitive } from \"radix-ui\";\n\nimport { cn } from \"@/lib/utils\";\n\nconst TooltipProvider = TooltipPrimitive.Provider;\nconst TooltipTrigger = TooltipPrimitive.Trigger;\n\nfunction Tooltip({\n  delayDuration = 200,\n  ...props\n}: React.ComponentProps<typeof TooltipPrimitive.Root> & {\n  delayDuration?: number;\n}) {\n  return (\n    <TooltipPrimitive.Provider delayDuration={delayDuration}>\n      <TooltipPrimitive.Root data-slot=\"tooltip\" {...props} />\n    </TooltipPrimitive.Provider>\n  );\n}\n\nfunction TooltipContent({\n  className,\n  sideOffset = 6,\n  ...props\n}: React.ComponentProps<typeof TooltipPrimitive.Content>) {\n  return (\n    <TooltipPrimitive.Portal>\n      <TooltipPrimitive.Content\n        data-slot=\"tooltip-content\"\n        sideOffset={sideOffset}\n        className={cn(\n          \"z-[70] max-w-xs border border-border bg-popover px-2.5 py-1.5\",\n          \"text-xs leading-relaxed text-popover-foreground shadow-md\",\n          \"animate-in fade-in-0 zoom-in-95 duration-150\",\n          \"data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95\",\n          className,\n        )}\n        {...props}\n      />\n    </TooltipPrimitive.Portal>\n  );\n}\n\nexport { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };\n",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Tooltip as TooltipPrimitive } from \"radix-ui\";\n\nimport { cn } from \"@/lib/utils\";\n\nconst DEFAULT_DELAY = 200;\nconst ProviderContext = React.createContext(false);\nconst TooltipTrigger = TooltipPrimitive.Trigger;\n\n/**\n * Optional. Put one near the root of the app to share a delay between every\n * tooltip, and to open the next one at once while moving along a toolbar.\n */\nfunction TooltipProvider({\n  delayDuration = DEFAULT_DELAY,\n  ...props\n}: React.ComponentProps<typeof TooltipPrimitive.Provider>) {\n  return (\n    <ProviderContext.Provider value>\n      <TooltipPrimitive.Provider delayDuration={delayDuration} {...props} />\n    </ProviderContext.Provider>\n  );\n}\n\n/** Works on its own. Inside a TooltipProvider it takes the provider's delay unless it sets one. */\nfunction Tooltip({ delayDuration, ...props }: React.ComponentProps<typeof TooltipPrimitive.Root>) {\n  const provided = React.useContext(ProviderContext);\n  const root = <TooltipPrimitive.Root data-slot=\"tooltip\" delayDuration={delayDuration} {...props} />;\n  return provided ? root : (\n    <TooltipPrimitive.Provider delayDuration={delayDuration ?? DEFAULT_DELAY}>{root}</TooltipPrimitive.Provider>\n  );\n}\n\nfunction TooltipContent({\n  className,\n  sideOffset = 6,\n  ...props\n}: React.ComponentProps<typeof TooltipPrimitive.Content>) {\n  return (\n    <TooltipPrimitive.Portal>\n      <TooltipPrimitive.Content\n        data-slot=\"tooltip-content\"\n        sideOffset={sideOffset}\n        className={cn(\n          \"z-[70] max-w-xs border border-border bg-popover px-2.5 py-1.5\",\n          \"text-xs leading-relaxed text-popover-foreground shadow-md break-words\",\n          \"origin-(--radix-tooltip-content-transform-origin) animate-pop-in data-[state=closed]:animate-pop-out\",\n          className,\n        )}\n        {...props}\n      />\n    </TooltipPrimitive.Portal>\n  );\n}\n\nexport { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };\n",
       "type": "registry:ui",
       "target": "components/ui/tooltip.tsx"
     }

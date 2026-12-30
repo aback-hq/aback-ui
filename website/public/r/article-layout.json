@@ -4,6 +4,10 @@
   "type": "registry:block",
   "title": "Article layout",
   "description": "A long-form page with meta bar, scoped typography, sticky contents, share links, and reading progress.",
+  "keywords": [
+    "blog post",
+    "reading page"
+  ],
   "dependencies": [
     "@tabler/icons-react"
   ],
@@ -17,15 +21,9 @@
     "https://abackui.com/r/table-of-contents.json"
   ],
   "categories": [
-    "Content"
+    "Site"
   ],
   "docs": "https://abackui.com/docs/blocks/article-layout",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch"
-    ]
-  },
   "files": [
     {
       "path": "components/blocks/article-layout.tsx",

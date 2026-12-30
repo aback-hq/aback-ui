@@ -104,12 +104,14 @@ colors:
   marketing-canvas: "#05080f"
   marketing-glow-blue: "#0073e6"
   marketing-glow-cyan: "#06b6d4"
-  # Data visualization (CSS vars --chart-1 ... --chart-5, light values)
-  chart-1: "oklch(0.646 0.222 41.116)"
-  chart-2: "oklch(0.6 0.118 184.704)"
-  chart-3: "oklch(0.398 0.07 227.392)"
-  chart-4: "oklch(0.828 0.189 84.429)"
-  chart-5: "oklch(0.769 0.188 70.08)"
+  # Data visualization (CSS vars --chart-1 ... --chart-5, light values). Chosen in
+  # Aback UI 0.8.0 so that every pair stays apart for colour-blind readers and each
+  # passes 3:1 on the page and on a card. Dark: #3bb7f7 #e67e24 #1a7a53 #7c62f5 #dd3a9b.
+  chart-1: "#007bc4"
+  chart-2: "#d06a0a"
+  chart-3: "#056641"
+  chart-4: "#591cbb"
+  chart-5: "#c7127f"
 
 categoryAccents:
   # src/config/category-accents.ts. Icons and hover only, never body text.
@@ -884,7 +886,7 @@ Rules for every Aback product:
 | Blog and guide prose | `Prose` |
 | `layout-primitives` (`Stack`, `Group`, `Grid`, `Container`) | `Layout` |
 
-- **Tokens the two files do not share yet.** Aback Tools has `--sidebar-*`, `--chart-*`, `--shadow-card` and `--shadow-lift`, which `tokens.css` lacks. `tokens.css` has `--link`, `--link-hover`, `--brand-*`, `--focus-ring`, the status roles (`--success`, `--warning`, `--danger`, `--info` and their soft/strong forms), `--overlay`, `--radius-xs: 0` and a global reduced-motion rule, which Aback Tools lacks. Adopting `tokens.css` brings those in; the Aback Tools-only rules (category accents, the overrides in 4.4, the sidebar mask, the marquee) stay in `globals.css` after the import.
+- **Tokens the two files do not share yet.** Since 0.8.0 `tokens.css` has the Aback Tools roles it lacked: `--sidebar`, `--chart-1` to `--chart-5`, `--shadow-card` and `--shadow-lift`. It also has `--link`, `--link-hover`, `--brand-*`, `--focus-ring`, the status roles (`--success`, `--warning`, `--danger`, `--info` and their soft/strong forms), `--overlay`, `--radius-xs: 0` and a global reduced-motion rule, which Aback Tools lacks. Adopting `tokens.css` brings those in; the Aback Tools-only rules (category accents, the overrides in 4.4, the sidebar mask, the marquee) stay in `globals.css` after the import.
 
 ### 0.4 How to read this document
 
@@ -1480,7 +1482,7 @@ Patterns:
 - **Chrome hover** (nav items, sidebar rows): `transition-colors` at the default duration. Never `transition-all`.
 - **Arrow nudge**: `group-hover:translate-x-0.5` (or `translate-x-1` on 20px arrows).
 - **Press**: `active:scale-[0.98]` on primary actions.
-- **Enter/exit**: `tw-animate-css`. Search dialog `fade-in slide-in-from-top-2` 150ms in, `fade-out` 100ms out; form modals `fade-in zoom-in-95 slide-in-from-bottom-4`; new results `fade-in duration-300`.
+- **Enter/exit**: Aback UI ships its own keyframes in `tokens.css` (`animate-overlay-in/out`, `animate-pop-in/out`, `animate-sheet-in/out-*`, `animate-indeterminate`), so no animation package is needed. Aback Tools still uses `tw-animate-css`: search dialog `fade-in slide-in-from-top-2` 150ms in, `fade-out` 100ms out; form modals `fade-in zoom-in-95 slide-in-from-bottom-4`; new results `fade-in duration-300`.
 - **Loading**: `animate-spin` on `IconRefresh` or `IconLoader2`; `animate-pulse` on skeleton blocks, sponsor placeholders and sidebar loading marks.
 - **Reduced motion (normative)**: every non-essential animation stops under `prefers-reduced-motion` (`motion-reduce:animate-none`, `motion-reduce:transition-none`). The theme reveal and the marquee already do. Aback UI's `tokens.css` does this globally; Aback Tools does it per component until it imports the tokens.
 

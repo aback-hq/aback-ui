@@ -4,12 +4,11 @@ export function TableOfContentsExample() {
   return (
     <div className="grid w-full gap-6 sm:grid-cols-[220px_1fr]">
       <TableOfContents
-        title="On this page"
+        title="Sections"
         items={[
-          { id: "install", title: "Installation" },
-          { id: "preview", title: "Preview" },
+          { id: "installation", title: "Installation" },
           { id: "usage", title: "Usage" },
-          { id: "api", title: "API" },
+          { id: "api", title: "API reference" },
           { id: "accessibility", title: "Accessibility" },
           { id: "used-in", title: "Used in production", depth: 2 },
         ]}

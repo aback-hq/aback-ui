@@ -6,6 +6,7 @@ export function BreadcrumbsExample() {
   return (
     <div className="flex flex-col gap-6">
       <Breadcrumbs
+        aria-label="Component trail"
         items={[
           { label: "Home", href: "/" },
           { label: "Docs", href: "/docs" },
@@ -15,6 +16,7 @@ export function BreadcrumbsExample() {
       />
 
       <Breadcrumbs
+        aria-label="Workspace trail"
         items={[
           { label: "Workspace", href: "/docs" },
           { label: "Settings" },

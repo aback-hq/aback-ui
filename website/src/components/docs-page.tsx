@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
+import { IconArrowLeft, IconArrowRight, IconMarkdown } from "@tabler/icons-react";
 
 import { Breadcrumbs, TableOfContents, cn, type TableOfContentsItem } from "@aback-ui/ui";
 
 import { JsonLd } from "@/components/json-ld";
+import { getRoute } from "@/data/routes";
 import { routeGraph } from "@/lib/schema";
 
 export type TocItem = TableOfContentsItem;
@@ -69,6 +70,7 @@ export function DocsPageHeader({
   children?: React.ReactNode;
   className?: string;
 }) {
+  const markdown = getRoute(path)?.markdown;
   return (
     <header className={cn("flex flex-col gap-3 border-b border-border pb-8", className)}>
       <JsonLd data={routeGraph(path, crumbs, schema)} />
@@ -76,7 +78,18 @@ export function DocsPageHeader({
         <p className="text-xs font-medium uppercase tracking-wide text-link">{eyebrow}</p>
       ) : null}
       <h1 className="text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl">{title}</h1>
-      <Breadcrumbs items={crumbs} />
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <Breadcrumbs items={crumbs} linkComponent={Link} className="[&_a]:py-0.5" />
+        {markdown ? (
+          <a
+            href={markdown}
+            className="inline-flex min-h-6 items-center gap-1.5 text-xs text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            <IconMarkdown aria-hidden="true" className="size-4" />
+            View as Markdown
+          </a>
+        ) : null}
+      </div>
       {description ? (
         <p className="mt-1 max-w-[68ch] text-base leading-relaxed text-pretty text-muted-foreground sm:text-[17px]">
           {description}

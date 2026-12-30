@@ -40,14 +40,14 @@ export default function ViteInstallationPage() {
 
       <div className="mt-10 flex flex-col gap-14">
         <DocsSteps>
-          <DocsStep id="create-the-app" title="Create the app">
+          <DocsStep as="h2" id="create-the-app" title="Create the app">
             <PackageCommand args="create-vite@latest my-app --template react-ts" />
             <p>
               Then <code>cd my-app</code> and install dependencies with your package manager.
             </p>
           </DocsStep>
 
-          <DocsStep id="add-tailwind" title="Add Tailwind CSS">
+          <DocsStep as="h2" id="add-tailwind" title="Add Tailwind CSS">
             <PackageCommand kind="install" args="tailwindcss @tailwindcss/vite" />
             <p>
               Replace everything in <code>src/index.css</code> with the Tailwind import. The template&apos;s
@@ -56,7 +56,7 @@ export default function ViteInstallationPage() {
             <Code language="css" filename="src/index.css" code={`@import "tailwindcss";`} />
           </DocsStep>
 
-          <DocsStep id="add-the-alias" title="Add the @/ alias">
+          <DocsStep as="h2" id="add-the-alias" title="Add the @/ alias">
             <p>
               Installed components import <code>@/components/ui</code> and <code>@/lib/utils</code>, so the
               alias has to resolve in three places. The template splits TypeScript settings across files:
@@ -112,7 +112,7 @@ export default defineConfig({
             />
           </DocsStep>
 
-          <DocsStep id="run-init" title="Run init">
+          <DocsStep as="h2" id="run-init" title="Run init">
             <PackageCommand args={`${site.cli} init`} />
             <p>
               init detects Vite, finds <code>src/index.css</code>, and adds the theme import after
@@ -127,7 +127,7 @@ export default defineConfig({
             />
           </DocsStep>
 
-          <DocsStep id="add-components" title="Add components">
+          <DocsStep as="h2" id="add-components" title="Add components">
             <PackageCommand args={`${site.cli} add button dialog`} />
             <Code
               language="tsx"

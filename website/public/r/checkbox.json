@@ -4,9 +4,14 @@
   "type": "registry:ui",
   "title": "Checkbox",
   "description": "A tri-state checkbox with label support and visible focus.",
+  "keywords": [
+    "tick",
+    "check",
+    "select all"
+  ],
   "dependencies": [
-    "radix-ui",
-    "@tabler/icons-react"
+    "@tabler/icons-react",
+    "radix-ui"
   ],
   "registryDependencies": [
     "https://abackui.com/r/utils.json"
@@ -15,19 +20,10 @@
     "Forms"
   ],
   "docs": "https://abackui.com/docs/components/checkbox",
-  "meta": {
-    "usedIn": [
-      "aback-tools",
-      "aback-launch",
-      "aback-pdf",
-      "aback-images",
-      "aback-sign"
-    ]
-  },
   "files": [
     {
       "path": "components/ui/checkbox.tsx",
-      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Checkbox as CheckboxPrimitive } from \"radix-ui\";\nimport { IconCheck } from \"@tabler/icons-react\";\n\nimport { cn } from \"@/lib/utils\";\n\nfunction Checkbox({\n  className,\n  ...props\n}: React.ComponentProps<typeof CheckboxPrimitive.Root>) {\n  return (\n    <CheckboxPrimitive.Root\n      data-slot=\"checkbox\"\n      className={cn(\n        \"peer size-4 shrink-0 cursor-pointer border border-input bg-transparent shadow-xs outline-none transition-colors duration-200\",\n        \"focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background\",\n        \"disabled:cursor-not-allowed disabled:opacity-50\",\n        \"data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground\",\n        \"data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground\",\n        className,\n      )}\n      {...props}\n    >\n      <CheckboxPrimitive.Indicator\n        data-slot=\"checkbox-indicator\"\n        className=\"flex items-center justify-center text-current\"\n      >\n        <IconCheck aria-hidden=\"true\" className=\"size-3.5\" stroke={3} />\n      </CheckboxPrimitive.Indicator>\n    </CheckboxPrimitive.Root>\n  );\n}\n\nexport { Checkbox };\n",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Checkbox as CheckboxPrimitive } from \"radix-ui\";\nimport { IconCheck, IconMinus } from \"@tabler/icons-react\";\n\nimport { cn } from \"@/lib/utils\";\n\nfunction Checkbox({\n  className,\n  ...props\n}: React.ComponentProps<typeof CheckboxPrimitive.Root>) {\n  return (\n    <CheckboxPrimitive.Root\n      data-slot=\"checkbox\"\n      className={cn(\n        // The edge is all there is of an unchecked box, so it keeps 3:1 against\n        // the page (WCAG 1.4.11). On touch screens the target grows around it.\n        \"peer relative size-4 shrink-0 cursor-pointer border border-foreground/50 bg-background shadow-xs outline-none transition-colors duration-200\",\n        \"hover:border-foreground/70 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']\",\n        \"focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background\",\n        \"disabled:cursor-not-allowed disabled:opacity-50\",\n        \"data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground\",\n        \"data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground\",\n        \"aria-invalid:border-destructive\",\n        className,\n      )}\n      {...props}\n    >\n      <CheckboxPrimitive.Indicator\n        data-slot=\"checkbox-indicator\"\n        className=\"group/indicator flex size-full items-center justify-center text-current\"\n      >\n        <IconCheck\n          aria-hidden=\"true\"\n          className=\"size-3.5 group-data-[state=indeterminate]/indicator:hidden\"\n          stroke={3}\n        />\n        <IconMinus\n          aria-hidden=\"true\"\n          className=\"hidden size-3.5 group-data-[state=indeterminate]/indicator:block\"\n          stroke={3}\n        />\n      </CheckboxPrimitive.Indicator>\n    </CheckboxPrimitive.Root>\n  );\n}\n\nexport { Checkbox };\n",
       "type": "registry:ui",
       "target": "components/ui/checkbox.tsx"
     }

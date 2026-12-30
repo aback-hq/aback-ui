@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -14,11 +14,11 @@ const OPTIONS: ComboboxOption[] = [
 ];
 
 function trigger() {
-  return screen.getByRole("button", { name: "Framework" });
+  return document.querySelector<HTMLElement>("[data-slot=combobox-trigger]")!;
 }
 
 function search() {
-  return screen.getByRole("combobox", { name: "Framework" });
+  return within(screen.getByRole("dialog")).getByRole("combobox");
 }
 
 describe("Combobox", () => {
@@ -52,6 +52,85 @@ describe("Combobox", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
+  });
+
+  it("is a combobox named by its label, with the choice as its value", () => {
+    render(
+      <>
+        <label htmlFor="framework">Framework</label>
+        <Combobox id="framework" options={OPTIONS} value="astro" />
+      </>,
+    );
+    // A plain button would be named "Framework" and never say "Astro".
+    const field = screen.getByRole("combobox", { name: "Framework" });
+    expect(field).toHaveTextContent("Astro");
+  });
+
+  it("marks the choice, and opens on it", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Combobox aria-label="Framework" options={OPTIONS} value="sveltekit" onValueChange={onValueChange} />);
+    await user.click(trigger());
+
+    expect(await screen.findByRole("option", { name: /SvelteKit/ })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("option", { name: /Remix/ })).toHaveAttribute("aria-checked", "false");
+    // The highlight starts on the choice, so one arrow moves to the next option.
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onValueChange).toHaveBeenCalledWith("astro");
+  });
+
+  it("points aria-controls at the open panel", async () => {
+    const user = userEvent.setup();
+    render(<Combobox aria-label="Framework" options={OPTIONS} />);
+    await user.click(trigger());
+    expect(document.getElementById(trigger().getAttribute("aria-controls")!)).toBe(screen.getByRole("dialog"));
+  });
+
+  it("keeps its own value when it is not controlled", async () => {
+    const user = userEvent.setup();
+    render(<Combobox aria-label="Framework" options={OPTIONS} defaultValue="next" />);
+    expect(trigger()).toHaveTextContent("Next.js");
+    await user.click(trigger());
+    await user.click(await screen.findByRole("option", { name: /Astro/ }));
+    expect(trigger()).toHaveTextContent("Astro");
+  });
+
+  it("takes several choices, stays open, and submits each one", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <form>
+        <Combobox multiple aria-label="Frameworks" name="framework" options={OPTIONS} defaultValue={["next"]} onValueChange={onValueChange} />
+      </form>,
+    );
+    await user.click(trigger());
+    await user.click(await screen.findByRole("option", { name: /Astro/ }));
+    expect(onValueChange).toHaveBeenLastCalledWith(["next", "astro"]);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(trigger()).toHaveTextContent("Next.js, Astro");
+    expect(new FormData(container.querySelector("form")!).getAll("framework")).toEqual(["next", "astro"]);
+
+    await user.click(screen.getByRole("option", { name: /Next.js/ }));
+    expect(onValueChange).toHaveBeenLastCalledWith(["astro"]);
+  });
+
+  it("clears, groups, and shows a loading state", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const grouped = OPTIONS.map((option, index) => ({ ...option, group: index < 2 ? "React" : "Other" }));
+    const { rerender } = render(
+      <Combobox aria-label="Framework" options={grouped} defaultValue="next" clearable onValueChange={onValueChange} />,
+    );
+    await user.click(trigger());
+    expect(await screen.findByRole("group", { name: "React" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Other" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    expect(onValueChange).toHaveBeenLastCalledWith("");
+    expect(trigger()).toHaveTextContent("Select an option");
+
+    rerender(<Combobox aria-label="Framework" options={[]} loading />);
+    await user.click(trigger());
+    expect(await screen.findByText("Loading options")).toBeInTheDocument();
   });
 
   it("filters by label and keywords", async () => {

@@ -77,17 +77,31 @@ function Rating({
   getValueLabel = (value, total) => `Rated ${value} out of ${total}`,
   className,
   onMouseLeave,
+  ref,
   ...props
 }: RatingProps) {
   const generatedName = React.useId();
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
   const [hovered, setHovered] = React.useState<number | null>(null);
   const value = valueProp ?? uncontrolled;
+  const group = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => group.current!, []);
+
+  // A native form reset restores the radios, so the stars have to follow.
+  React.useEffect(() => {
+    const form = group.current?.closest("form");
+    if (!form) return;
+    const reset = () => setUncontrolled(defaultValue);
+    form.addEventListener("reset", reset);
+    return () => form.removeEventListener("reset", reset);
+  }, [defaultValue]);
+
   const stars = Array.from({ length: max }, (_, index) => index + 1);
 
   if (readOnly) {
     return (
       <div
+        ref={group}
         role="img"
         aria-label={getValueLabel(value, max)}
         data-slot="rating"
@@ -111,6 +125,7 @@ function Rating({
 
   return (
     <div
+      ref={group}
       role="radiogroup"
       data-slot="rating"
       data-disabled={disabled ? "" : undefined}
@@ -145,7 +160,10 @@ function Rating({
             disabled={disabled}
             onChange={() => commit(star)}
             onClick={() => {
-              if (clearable && value === star) commit(0);
+              if (!clearable || value !== star) return;
+              commit(0);
+              // The pointer is still on the star; show the cleared state, not a preview.
+              setHovered(null);
             }}
           />
           <Star fill={star <= shown ? 1 : 0} size={size} />

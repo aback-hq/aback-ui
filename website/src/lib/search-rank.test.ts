@@ -2,55 +2,81 @@ import { describe, expect, it } from "vitest";
 
 import { searchItems } from "@/data/search";
 
-import { rankSearch } from "./search-rank";
+import { isOneTypoAway, searchEntries, type SearchItem } from "./search-rank";
 
-function results(query: string) {
-  return searchItems
-    .map((item) => ({ item, score: rankSearch(query, item.title, item.description, item.group) }))
-    .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .map((entry) => entry.item.title);
-}
+const titles = (query: string) => searchEntries(query, searchItems).map((item) => item.title);
 
-describe("rankSearch", () => {
-  it("matches everything for an empty query", () => {
-    expect(rankSearch("", "Button")).toBe(1);
-    expect(rankSearch("   ", "Button")).toBe(1);
+describe("searchEntries", () => {
+  it("returns nothing for an empty query", () => {
+    expect(titles("")).toEqual([]);
+    expect(titles("   ")).toEqual([]);
   });
 
   it("puts the entry whose name was typed first", () => {
-    expect(results("meter")[0]).toBe("Meter");
-    expect(results("button")[0]).toBe("Button");
-    expect(results("Dialog")[0]).toBe("Dialog");
+    expect(titles("meter")[0]).toBe("Meter");
+    expect(titles("button")[0]).toBe("Button");
+    expect(titles("Dialog")[0]).toBe("Dialog");
+    expect(titles("theming")[0]).toBe("Theming");
   });
 
-  it("orders exact, prefix, word, and inner title matches before description matches", () => {
-    const exact = rankSearch("button", "Button");
-    const prefix = rankSearch("but", "Button");
-    const word = rankSearch("but", "Copy Button");
-    const inner = rankSearch("utto", "Button");
-    const description = rankSearch("button", "Dialog", "Opens from a button.");
-    expect(exact).toBeGreaterThan(prefix);
-    expect(prefix).toBeGreaterThan(word);
-    expect(word).toBeGreaterThan(inner);
-    expect(inner).toBeGreaterThan(description);
-    expect(description).toBeGreaterThan(0);
+  it("finds an entry by its other names", () => {
+    expect(titles("modal").slice(0, 3)).toContain("Dialog");
+    expect(titles("drawer")[0]).toBe("Sheet");
+    expect(titles("autocomplete")[0]).toBe("Combobox");
+    expect(titles("snackbar")[0]).toBe("Toast");
+    expect(titles("navbar")[0]).toBe("Site header");
+    expect(titles("404")[0]).toBe("Not found");
+    expect(titles("login")[0]).toBe("Sign in");
+    expect(titles("dark mode")[0]).toBe("Dark mode");
   });
 
-  it("does not match letters scattered through a description", () => {
-    expect(rankSearch("meter", "Theming", "Semantic colour roles and how to override them safely.")).toBe(0);
+  it("forgives one typo, and a missing space", () => {
+    expect(titles("buton")[0]).toBe("Button");
+    expect(titles("dilaog")[0]).toBe("Dialog");
+    expect(titles("accordian")[0]).toBe("Accordion");
+    expect(titles("calender")[0]).toBe("Calendar");
+    expect(titles("datepicker")[0]).toBe("Date Picker");
   });
 
-  it("needs every word of the query", () => {
-    expect(rankSearch("date picker", "Date Picker", "A date field.")).toBeGreaterThan(0);
-    expect(rankSearch("date zebra", "Date Picker", "A date field.")).toBe(0);
+  it("finds a component by one of its props", () => {
+    expect(titles("loadingText")).toContain("Button");
   });
 
-  it("finds an entry by what it is for", () => {
-    expect(results("drag")).toContain("Dropzone");
+  it("matches descriptions from the start of a word only", () => {
+    const items: SearchItem[] = [
+      { title: "Theming", description: "A string of colour roles.", href: "/a", group: "Docs" },
+      { title: "Focus", description: "The ring around a control.", href: "/b", group: "Docs" },
+    ];
+    expect(searchEntries("ring", items).map((item) => item.title)).toEqual(["Focus"]);
+  });
+
+  it("needs every word, and ignores words that carry no meaning", () => {
+    expect(titles("date zebra")).toEqual([]);
+    expect(titles("how do I add a button component")[0]).toBe("Button");
+    expect(titles("react date picker")[0]).toBe("Date Picker");
+    expect(titles("components")[0]).toBe("Components");
   });
 
   it("returns nothing for a query that matches no entry", () => {
-    expect(results("zzzzqqq")).toEqual([]);
+    expect(titles("zzzzqqq")).toEqual([]);
+  });
+
+  it("lists near matches only when there are few exact ones", () => {
+    const items: SearchItem[] = ["Table", "Table row", "Table cell", "Cable"].map((title) => ({
+      title,
+      description: "",
+      href: `/${title}`,
+      group: "Docs",
+    }));
+    expect(searchEntries("table", items).map((item) => item.title)).toEqual(["Table", "Table row", "Table cell"]);
+    expect(searchEntries("cable", items).map((item) => item.title)[0]).toBe("Cable");
+  });
+
+  it("knows what one typo is", () => {
+    expect(isOneTypoAway("buton", "button")).toBe(true);
+    expect(isOneTypoAway("buttno", "button")).toBe(true);
+    expect(isOneTypoAway("bitton", "button")).toBe(true);
+    expect(isOneTypoAway("button", "button")).toBe(false);
+    expect(isOneTypoAway("batten", "button")).toBe(false);
   });
 });

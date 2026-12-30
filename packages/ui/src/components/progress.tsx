@@ -10,6 +10,8 @@ export interface ProgressProps extends React.ComponentProps<typeof ProgressPrimi
   label?: string;
   /** Optional visible value, for example `64%`. Enable when the number matters. */
   showValue?: boolean;
+  /** Shown in place of the percentage while `value` is unknown. */
+  indeterminateLabel?: string;
   indicatorClassName?: string;
 }
 
@@ -19,6 +21,7 @@ function Progress({
   max = 100,
   label,
   showValue = false,
+  indeterminateLabel = "Working",
   indicatorClassName,
   ...props
 }: ProgressProps) {
@@ -32,7 +35,7 @@ function Progress({
           {label ? <span className="text-sm font-medium text-foreground">{label}</span> : <span />}
           {showValue ? (
             <span className="text-xs tabular-nums text-muted-foreground">
-              {bounded === null ? "Working" : `${Math.round(percent)}%`}
+              {bounded === null ? indeterminateLabel : `${Math.round(percent)}%`}
             </span>
           ) : null}
         </div>
@@ -48,11 +51,15 @@ function Progress({
         <ProgressPrimitive.Indicator
           data-slot="progress-indicator"
           className={cn(
-            "h-full w-full flex-1 bg-primary-500 transition-transform duration-300 motion-reduce:transition-none",
-            bounded === null ? "animate-pulse" : "",
+            "h-full bg-primary-500",
+            bounded === null
+              ? // A bar that travels. Standing still it would read as 40%, so
+                // under reduced motion it fills the track, faded, instead.
+                "absolute inset-y-0 left-0 w-2/5 animate-indeterminate motion-reduce:w-full motion-reduce:animate-none motion-reduce:opacity-50"
+              : "transition-[width] duration-300 motion-reduce:transition-none",
             indicatorClassName,
           )}
-          style={{ transform: `translateX(-${100 - percent}%)` }}
+          style={bounded === null ? undefined : { width: `${percent}%` }}
         />
       </ProgressPrimitive.Root>
     </div>

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconArrowRight } from "@tabler/icons-react";
 
 import { Badge } from "@aback-ui/ui";
 
-import { BlockThumbnail } from "@/components/block-thumbnail";
+import { BlockCatalog } from "@/components/block-catalog";
 import { DocsPage, DocsPageHeader } from "@/components/docs-page";
-import { blocks } from "@/data/blocks";
+import { blockComponents, blockHeights, blocks } from "@/data/blocks";
 import { itemListSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -29,41 +28,19 @@ export default function BlocksPage() {
         <Badge variant="outline">{categories.length} categories</Badge>
       </DocsPageHeader>
 
-      <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2">
-        {blocks.map((block) => (
-          <li key={block.name}>
-            <Link
-              href={`/docs/blocks/${block.name}`}
-              className="group flex flex-col gap-4 outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-            >
-              <div className="border border-border transition-colors duration-200 group-hover:border-primary-300 dark:group-hover:border-primary-700">
-                <BlockThumbnail slug={block.name} title={block.title} />
-              </div>
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2">
-                    <span className="text-base font-semibold text-foreground group-hover:text-link">
-                      {block.title}
-                    </span>
-                    {(block.categories ?? []).slice(0, 1).map((category) => (
-                      <Badge key={category} variant="muted">
-                        {category}
-                      </Badge>
-                    ))}
-                  </p>
-                  <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                    {block.description}
-                  </p>
-                </div>
-                <IconArrowRight
-                  aria-hidden="true"
-                  className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-link motion-reduce:transition-none"
-                />
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-10">
+        <BlockCatalog
+          categories={categories}
+          items={blocks.map((block) => ({
+            name: block.name,
+            title: block.title,
+            description: block.description,
+            category: block.categories?.[0] ?? "Application",
+            height: blockHeights[block.name] ?? 800,
+            components: blockComponents(block).length,
+          }))}
+        />
+      </div>
 
       <aside className="mt-16 border border-border bg-muted/30 p-6">
         <h2 className="text-lg font-semibold text-foreground">How blocks differ from components</h2>

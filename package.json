@@ -16,6 +16,7 @@
     "build:ui": "bun --filter @aback-ui/ui build",
     "build:cli": "bun --filter aback-ui build",
     "build:registry": "bun scripts/build-registry.mjs",
+    "build:thumbnails": "bun --filter @aback-ui/website build:thumbnails",
     "check:registry": "bun scripts/build-registry.mjs --check",
     "test": "bun --filter @aback-ui/ui test && bun --filter aback-ui test && bun --filter @aback-ui/website test",
     "test:cli": "bun --filter aback-ui test",

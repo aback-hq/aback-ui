@@ -141,10 +141,12 @@ function ConfirmDialogBody({
   const inputId = React.useId();
   const [typed, setTyped] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
-  const locked = confirmText !== undefined && typed.trim() !== confirmText;
+  const locked = confirmText !== undefined && typed.trim() !== confirmText.trim();
 
   async function confirm(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Keeps the submit away from a form this dialog is rendered inside.
+    event.stopPropagation();
     if (locked || pending) return;
     setPending(true);
     setError(null);
