@@ -18,7 +18,7 @@ export const site = {
    * so, and new items show a command that works before the release. Set it to
    * `version` right after publishing (docs/release-process.md).
    */
-  npmVersion: "0.7.0" as string,
+  npmVersion: "0.8.0" as string,
 } as const;
 
 /** False between deploying the docs for a version and publishing it to npm. */
